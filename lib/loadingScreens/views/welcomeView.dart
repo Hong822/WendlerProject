@@ -13,23 +13,21 @@ class WelcomeView extends StatefulWidget {
 class _WelcomeViewState extends State<WelcomeView> {
   @override
   Widget build(BuildContext context) {
-    final _welcomeanimation =
-        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(0.0, -1.0))
-            .animate(CurvedAnimation(
-      parent: widget.animationController,
-      curve: const Interval(
-        0.0,
-        0.2,
-        curve: Curves.fastOutSlowIn,
-      ),
-    ));
     return SlideTransition(
-      position: _welcomeanimation,
+      position:
+          Tween<Offset>(begin: const Offset(0, 0), end: const Offset(0, -30))
+              .animate(
+        CurvedAnimation(
+          parent: widget.animationController,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
       child: SingleChildScrollView(
         child: Column(
           children: [
             SizedBox(
               width: MediaQuery.of(context).size.width,
+              height: (MediaQuery.of(context).size.height) * 0.7,
               child: Image.asset(
                 'assets/loadingImages/initialScreen.png',
                 fit: BoxFit.cover,
@@ -45,13 +43,15 @@ class _WelcomeViewState extends State<WelcomeView> {
             const Padding(
               padding: EdgeInsets.only(left: 64, right: 64),
               child: Text(
-                "더 멋진 당신과 하루를 위해 오늘도 같이 힘내요. 화이팅가나다라마바사아자차카타파하하하동해물과백두산이마르고",
+                "더 멋져질 당신과 오늘을 위해 응원합니다.",
                 textAlign: TextAlign.center,
               ),
             ),
+            // Divider(),
             const SizedBox(
               height: 48,
             ),
+            // Divider(),
             Padding(
               padding: EdgeInsets.only(
                   bottom: MediaQuery.of(context).padding.bottom + 16),
@@ -81,6 +81,7 @@ class _WelcomeViewState extends State<WelcomeView> {
                 ),
               ),
             ),
+            Divider(),
           ],
         ),
       ),

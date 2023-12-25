@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'views/center_next_button.dart';
+import 'views/configurationFinishView.dart';
+import 'views/programSelectView.dart';
+import 'views/rmInputView.dart';
+import 'views/sexSelectView.dart';
+import 'views/weightInputView.dart';
 import 'views/welcomeView.dart';
 
 class LoadingScreen extends StatefulWidget {
@@ -35,12 +41,57 @@ class _LoadingScreenState extends State<LoadingScreen>
       backgroundColor: Colors.lightBlue,
       body: ClipRect(
         child: Stack(children: [
-          // @ToDo: Change the stack depending on Preset.
           WelcomeView(
             animationController: _animationController!,
+          ),
+          SexSelectView(
+            animationController: _animationController!,
+          ),
+          WeightInputView(
+            animationController: _animationController!,
+          ),
+          RMInputView(
+            animationController: _animationController!,
+          ),
+          ProgramSelectView(
+            animationController: _animationController!,
+          ),
+          ConfigurationFinishView(
+            animationController: _animationController!,
+          ),
+          // TopBackSkipView(
+          //   onBackClick: _onBackClick,
+          //   onSkipClick: _onSkipClick,
+          //   animationController: _animationController!,
+          // ),
+          Divider(),
+          CenterNextButton(
+            animationController: _animationController!,
+            onNextClick: _onNextClick,
           ),
         ]),
       ),
     );
+  }
+
+  void _onNextClick() {
+    if (_animationController!.value >= 0 &&
+        _animationController!.value <= 0.2) {
+      _animationController?.animateTo(0.0);
+    } else if (_animationController!.value > 0.2 &&
+        _animationController!.value <= 0.4) {
+      _animationController?.animateTo(0.6);
+    } else if (_animationController!.value > 0.4 &&
+        _animationController!.value <= 0.6) {
+      _animationController?.animateTo(0.8);
+    } else if (_animationController!.value > 0.6 &&
+        _animationController!.value <= 0.8) {
+      _ReadyClickButton();
+    }
+  }
+
+  void _ReadyClickButton() {
+    // Navigator.pop(context);
+    _animationController?.animateTo(0.0);
   }
 }
