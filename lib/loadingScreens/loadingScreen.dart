@@ -64,7 +64,7 @@ class _LoadingScreenState extends State<LoadingScreen>
           //   onSkipClick: _onSkipClick,
           //   animationController: _animationController!,
           // ),
-          Divider(),
+          const Divider(),
           CenterNextButton(
             animationController: _animationController!,
             onNextClick: _onNextClick,

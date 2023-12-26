@@ -54,7 +54,7 @@ class _SexSelectViewState extends State<SexSelectView> {
               color: Colors.red,
               width: 200,
               height: 200,
-              constraints: BoxConstraints(maxWidth: 350, maxHeight: 250),
+              constraints: const BoxConstraints(maxWidth: 350, maxHeight: 250),
               // child: Image.asset(
               //   'assets/loadingImages/relax_image.png',
               //   fit: BoxFit.contain,

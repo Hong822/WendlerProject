@@ -81,7 +81,7 @@ class _WelcomeViewState extends State<WelcomeView> {
                 ),
               ),
             ),
-            Divider(),
+            const Divider(),
           ],
         ),
       ),
