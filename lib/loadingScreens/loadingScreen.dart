@@ -41,34 +41,34 @@ class _LoadingScreenState extends State<LoadingScreen>
       backgroundColor: Colors.lightBlue,
       body: ClipRect(
         child: Stack(children: [
-          WelcomeView(
-            animationController: _animationController!,
-          ),
-          SexSelectView(
-            animationController: _animationController!,
-          ),
-          WeightInputView(
-            animationController: _animationController!,
-          ),
-          RMInputView(
-            animationController: _animationController!,
-          ),
-          ProgramSelectView(
-            animationController: _animationController!,
-          ),
-          ConfigurationFinishView(
-            animationController: _animationController!,
-          ),
-          // TopBackSkipView(
-          //   onBackClick: _onBackClick,
-          //   onSkipClick: _onSkipClick,
+          // WelcomeView(
           //   animationController: _animationController!,
           // ),
-          const Divider(),
-          CenterNextButton(
-            animationController: _animationController!,
-            onNextClick: _onNextClick,
-          ),
+          // SexSelectView(
+          //   animationController: _animationController!,
+          // ),
+          // WeightInputView(
+          //   animationController: _animationController!,
+          // ),
+          // RMInputView(
+          //   animationController: _animationController!,
+          // ),
+          // ProgramSelectView(
+          //   animationController: _animationController!,
+          // ),
+          // ConfigurationFinishView(
+          //   animationController: _animationController!,
+          // ),
+          // // TopBackSkipView(
+          // //   onBackClick: _onBackClick,
+          // //   onSkipClick: _onSkipClick,
+          // //   animationController: _animationController!,
+          // // ),
+          // const Divider(),
+          // CenterNextButton(
+          //   animationController: _animationController!,
+          //   onNextClick: _onNextClick,
+          // ),
         ]),
       ),
     );

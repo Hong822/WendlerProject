@@ -1,5 +1,8 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'welcomeView.dart';
 
 class CenterNextButton extends StatelessWidget {
   final AnimationController animationController;
@@ -59,7 +62,7 @@ class CenterNextButton extends StatelessWidget {
                     ? 1
                     : 0,
                 duration: const Duration(milliseconds: 480),
-                child: _pageView(),
+                child: progressButton(1, 2),
               ),
             ),
           ),
@@ -96,18 +99,20 @@ class CenterNextButton extends StatelessWidget {
                     },
                     child: signUpMoveAnimation.value > 0.7
                         ? Column(
-                          children: [
-                            const Divider(),
-                            InkWell(
+                            children: [
+                              const Divider(),
+                              InkWell(
                                 key: const ValueKey('Ready button'),
                                 onTap: onNextClick,
                                 child: const Padding(
-                                  padding: EdgeInsets.only(left: 16.0, right: 16.0),
+                                  padding:
+                                      EdgeInsets.only(left: 16.0, right: 16.0),
                                   child: Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text('준비 완료 :-)',
+                                      Text(
+                                        '준비 완료 :-)',
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 18,
@@ -120,13 +125,13 @@ class CenterNextButton extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            const Divider(),
-                          ],
-                        )
+                              const Divider(),
+                            ],
+                          )
                         : Column(
-                          children: [
-                            const Divider(),
-                            InkWell(
+                            children: [
+                              const Divider(),
+                              InkWell(
                                 key: const ValueKey('next button'),
                                 onTap: onNextClick,
                                 child: const Padding(
@@ -135,9 +140,9 @@ class CenterNextButton extends StatelessWidget {
                                       color: Colors.white),
                                 ),
                               ),
-                            const Divider(),
-                          ],
-                        ),
+                              const Divider(),
+                            ],
+                          ),
                   ),
                 ),
               ),
@@ -147,42 +152,81 @@ class CenterNextButton extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _pageView() {
-    int selectedIndex = 0;
-
-    if (animationController.value >= 0.7) {
-      selectedIndex = 3;
-    } else if (animationController.value >= 0.5) {
-      selectedIndex = 2;
-    } else if (animationController.value >= 0.3) {
-      selectedIndex = 1;
-    } else if (animationController.value >= 0.1) {
-      selectedIndex = 0;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 4; i++)
-            Padding(
-              padding: const EdgeInsets.all(4),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 480),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(32),
-                  color: selectedIndex == i
-                      ? const Color(0xff132137)
-                      : const Color(0xffE3E4E4),
-                ),
-                width: 10,
-                height: 10,
+Widget progressButton(int selectedIndex, int max) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < max; i++)
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 480),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                color: selectedIndex == i
+                    ? const Color(0xff132137)
+                    : const Color(0xffE3E4E4),
               ),
-            )
-        ],
-      ),
+              width: 10,
+              height: 10,
+            ),
+          )
+      ],
+    ),
+  );
+}
+
+Widget nextOrFinishButton(bool bNext, Widget _nextScreen) {
+  if (bNext == false) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+          child: Material(
+            child: InkWell(
+              onTap: () {},
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '준비 완료 :-)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  } else {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Material(
+            child: InkWell(
+                onTap: () {
+                  Get.to(
+                    () => _nextScreen,
+                    duration: const Duration(milliseconds: 500),
+                    transition: Transition.rightToLeftWithFade,
+                  );
+                },
+                child:
+                    Icon(Icons.arrow_forward_ios_rounded, color: Colors.white)),
+          ),
+        ),
+      ],
     );
   }
 }

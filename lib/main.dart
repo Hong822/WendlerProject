@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:wendler_fitness/loadingScreens/views/welcomeView.dart';
 
 import 'app_theme.dart';
 import 'loadingScreens/loadingScreen.dart';
@@ -28,7 +30,7 @@ class MyApp extends StatelessWidget {
       systemNavigationBarDividerColor: Colors.transparent,
       systemNavigationBarIconBrightness: Brightness.dark,
     ));
-    return MaterialApp(
+    return GetMaterialApp(
       title: 'You are Beautiful!',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -39,7 +41,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
         useMaterial3: true,
       ),
-      home: const LoadingScreen(),
+      home: const WelcomeView(),
     );
   }
 }
