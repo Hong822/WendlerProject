@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:wendler_fitness/loadingScreens/views/rmInputView.dart';
 
-class WelcomeView extends StatefulWidget {
-  const WelcomeView({Key? key}) : super(key: key);
+import '../../globals.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({Key? key}) : super(key: key);
 
   @override
-  State<WelcomeView> createState() => _WelcomeViewState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _WelcomeViewState extends State<WelcomeView> {
+class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -20,7 +21,7 @@ class _WelcomeViewState extends State<WelcomeView> {
             width: MediaQuery.of(context).size.width,
             height: (MediaQuery.of(context).size.height) * 0.7,
             child: Image.asset(
-              'assets/loadingImages/initialScreen.png',
+              g_LoadingScreenList[g_LoadingScreenIdx].imagePath,
               fit: BoxFit.cover,
             ),
           ),
@@ -31,11 +32,12 @@ class _WelcomeViewState extends State<WelcomeView> {
               color: Colors.lightBlue,
               child: InkWell(
                 onTap: () {
-                  // Get.off(
-                  Get.to(
-                    () => const RMInputView(),
-                    transition: Transition.fade,
-                    duration: const Duration(milliseconds: 500),
+                  Navigator.push<dynamic>(
+                    context,
+                    MaterialPageRoute<dynamic>(
+                      builder: (BuildContext context) =>
+                      g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!,
+                    ),
                   );
                 },
                 child: Container(

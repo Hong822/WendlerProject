@@ -2,7 +2,8 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'welcomeView.dart';
+import '../../globals.dart';
+import 'splashScreen.dart';
 
 class CenterNextButton extends StatelessWidget {
   final AnimationController animationController;
@@ -180,7 +181,7 @@ Widget progressButton(int selectedIndex, int max) {
   );
 }
 
-Widget nextOrFinishButton(bool bNext, Widget _nextScreen) {
+Widget nextOrFinishButton(context, bool bNext, dynamic _nextScreen) {
   if (bNext == false) {
     return Column(
       children: [
@@ -216,10 +217,18 @@ Widget nextOrFinishButton(bool bNext, Widget _nextScreen) {
           child: Material(
             child: InkWell(
                 onTap: () {
-                  Get.to(
-                    () => _nextScreen,
-                    duration: const Duration(milliseconds: 500),
-                    transition: Transition.rightToLeftWithFade,
+                  // Get.to(
+                  //   () {
+                  //     return _nextScreen;
+                  //   },
+                  //   duration: const Duration(milliseconds: 500),
+                  //   transition: Transition.rightToLeftWithFade,
+                  // );
+                  Navigator.push<dynamic>(
+                    context,
+                    MaterialPageRoute<dynamic>(
+                      builder: (BuildContext context) => _nextScreen!,
+                    ),
                   );
                 },
                 child:

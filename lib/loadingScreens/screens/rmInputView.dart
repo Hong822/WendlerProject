@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:wendler_fitness/loadingScreens/views/sexSelectView.dart';
+import '../../globals.dart';
 import 'center_next_button.dart';
 
-class RMInputView extends StatefulWidget {
-  const RMInputView({
+class RMInputScreen extends StatefulWidget {
+  const RMInputScreen({
     Key? key,
   }) : super(key: key);
 
   @override
-  State<RMInputView> createState() => _RMInputViewState();
+  State<RMInputScreen> createState() => _RMInputScreenState();
 }
 
-class _RMInputViewState extends State<RMInputView> {
+class _RMInputScreenState extends State<RMInputScreen> {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -24,7 +24,7 @@ class _RMInputViewState extends State<RMInputView> {
         Container(
           constraints: const BoxConstraints(maxWidth: 350, maxHeight: 250),
           child: Image.asset(
-            'assets/loadingImages/mood_dairy_image.png',
+            g_LoadingScreenList[g_LoadingScreenIdx].imagePath,
             fit: BoxFit.contain,
           ),
         ),
@@ -33,7 +33,7 @@ class _RMInputViewState extends State<RMInputView> {
           style: TextStyle(fontSize: 26.0, fontWeight: FontWeight.bold),
         ),
         progressButton(0, 5),
-        nextOrFinishButton(true, const SexSelectView()),
+        nextOrFinishButton(context, true, g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!),
       ],
     );
   }
