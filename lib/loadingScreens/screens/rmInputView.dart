@@ -32,8 +32,15 @@ class _RMInputScreenState extends State<RMInputScreen> {
           "RM Input",
           style: TextStyle(fontSize: 26.0, fontWeight: FontWeight.bold),
         ),
-        progressButton(0, 5),
-        nextOrFinishButton(context, true, g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!),
+        progressButton(
+          g_LoadingScreenIdx - 1,
+          g_LoadingScreenList.length - 1,
+        ),
+        nextOrFinishButton(
+          context,
+          true,
+          g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!,
+        ),
       ],
     );
   }

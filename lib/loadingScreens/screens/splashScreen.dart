@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../globals.dart';
 
@@ -13,9 +12,9 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.lightBlue,
-      child: Column(
+    return Scaffold(
+      // backgroundColor: const Color(0xffF7EBE1),
+      body: Column(
         children: [
           SizedBox(
             width: MediaQuery.of(context).size.width,
@@ -36,7 +35,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     context,
                     MaterialPageRoute<dynamic>(
                       builder: (BuildContext context) =>
-                      g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!,
+                          g_LoadingScreenList[++g_LoadingScreenIdx]
+                              .navigateScreen!,
                     ),
                   );
                 },

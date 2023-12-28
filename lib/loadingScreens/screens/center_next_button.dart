@@ -1,9 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import '../../globals.dart';
-import 'splashScreen.dart';
+import 'package:wendler_fitness/globals.dart';
+import 'package:wendler_fitness/loadingScreens/screens/splashScreen.dart';
 
 class CenterNextButton extends StatelessWidget {
   final AnimationController animationController;
@@ -156,32 +154,29 @@ class CenterNextButton extends StatelessWidget {
 }
 
 Widget progressButton(int selectedIndex, int max) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < max; i++)
-          Padding(
-            padding: const EdgeInsets.all(4),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 480),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(32),
-                color: selectedIndex == i
-                    ? const Color(0xff132137)
-                    : const Color(0xffE3E4E4),
-              ),
-              width: 10,
-              height: 10,
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < max; i++)
+        Padding(
+          padding: const EdgeInsets.only(left: 4, right: 4),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 480),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(32),
+              color: selectedIndex == i
+                  ? const Color(0xff132137)
+                  : const Color(0xffE3E4E4),
             ),
-          )
-      ],
-    ),
+            width: 15,
+            height: 15,
+          ),
+        )
+    ],
   );
 }
 
-Widget nextOrFinishButton(context, bool bNext, dynamic _nextScreen) {
+Widget nextOrFinishButton(context, bool bNext, dynamic nextScreen) {
   if (bNext == false) {
     return Column(
       children: [
@@ -189,7 +184,15 @@ Widget nextOrFinishButton(context, bool bNext, dynamic _nextScreen) {
           padding: const EdgeInsets.only(left: 16.0, right: 16.0),
           child: Material(
             child: InkWell(
-              onTap: () {},
+              onTap: () {
+                g_LoadingScreenIdx = 0;
+                Navigator.push<dynamic>(
+                  context,
+                  MaterialPageRoute<dynamic>(
+                    builder: (BuildContext context) => const SplashScreen(),
+                  ),
+                );
+              },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -212,27 +215,30 @@ Widget nextOrFinishButton(context, bool bNext, dynamic _nextScreen) {
   } else {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Material(
-            child: InkWell(
-                onTap: () {
-                  // Get.to(
-                  //   () {
-                  //     return _nextScreen;
-                  //   },
-                  //   duration: const Duration(milliseconds: 500),
-                  //   transition: Transition.rightToLeftWithFade,
-                  // );
-                  Navigator.push<dynamic>(
-                    context,
-                    MaterialPageRoute<dynamic>(
-                      builder: (BuildContext context) => _nextScreen!,
-                    ),
-                  );
-                },
-                child:
-                    Icon(Icons.arrow_forward_ios_rounded, color: Colors.white)),
+        Material(
+          child: InkWell(
+            onTap: () {
+              // Get.to(
+              //   () {
+              //     return _nextScreen;
+              //   },
+              //   duration: const Duration(milliseconds: 500),
+              //   transition: Transition.rightToLeftWithFade,
+              // );
+              Navigator.push<dynamic>(
+                context,
+                MaterialPageRoute<dynamic>(
+                  builder: (BuildContext context) => nextScreen!,
+                ),
+              );
+            },
+            child: SizedBox(
+              height: 60,
+              width: 60,
+              child: Icon(
+                Icons.arrow_circle_right,
+              ),
+            ),
           ),
         ),
       ],

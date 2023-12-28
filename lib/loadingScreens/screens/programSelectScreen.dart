@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../globals.dart';
+import 'center_next_button.dart';
+
 class ProgramSelectScreen extends StatefulWidget {
   const ProgramSelectScreen({
     Key? key,
@@ -64,7 +67,7 @@ class _ProgramSelectScreenState extends State<ProgramSelectScreen> {
           Container(
             constraints: const BoxConstraints(maxWidth: 350, maxHeight: 350),
             child: Image.asset(
-              'assets/loadingImages/welcome.png',
+              g_LoadingScreenList[g_LoadingScreenIdx].imagePath,
               fit: BoxFit.contain,
             ),
           ),
@@ -72,13 +75,14 @@ class _ProgramSelectScreenState extends State<ProgramSelectScreen> {
             "Program을 선택해 주세요",
             style: TextStyle(fontSize: 25.0, fontWeight: FontWeight.bold),
           ),
-          const Padding(
-            padding:
-                EdgeInsets.only(left: 64, right: 64, top: 16, bottom: 16),
-            child: Text(
-              "Stay organised and live stress-free with you-do app",
-              textAlign: TextAlign.center,
-            ),
+          progressButton(
+            g_LoadingScreenIdx - 1,
+            g_LoadingScreenList.length - 1,
+          ),
+          nextOrFinishButton(
+            context,
+            true,
+            g_LoadingScreenList[++g_LoadingScreenIdx].navigateScreen!,
           ),
         ],
       ),

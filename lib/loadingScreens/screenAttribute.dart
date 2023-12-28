@@ -6,7 +6,6 @@ import 'package:wendler_fitness/loadingScreens/screens/sexSelectScreen.dart';
 import 'package:wendler_fitness/loadingScreens/screens/splashScreen.dart';
 import 'package:wendler_fitness/loadingScreens/screens/weightInputScreen.dart';
 
-
 class LoadingScreenList {
   LoadingScreenList({
     this.navigateScreen,
@@ -22,10 +21,6 @@ class LoadingScreenList {
       navigateScreen: const SplashScreen(),
     ),
     LoadingScreenList(
-      imagePath: 'assets/loadingImages/relax_image.png',
-      navigateScreen: const RMInputScreen(),
-    ),
-    LoadingScreenList(
       imagePath: 'assets/loadingImages/care_image.png',
       navigateScreen: const SexSelectScreen(),
     ),
@@ -34,11 +29,15 @@ class LoadingScreenList {
       navigateScreen: const WeightInputScreen(),
     ),
     LoadingScreenList(
-      imagePath: 'assets/design_course/relax_image.png',
+      imagePath: 'assets/loadingImages/relax_image.png',
+      navigateScreen: const RMInputScreen(),
+    ),
+    LoadingScreenList(
+      imagePath: 'assets/loadingImages/relax_image.png',
       navigateScreen: const ProgramSelectScreen(),
     ),
     LoadingScreenList(
-      imagePath: 'assets/design_course/welcome.png',
+      imagePath: 'assets/loadingImages/welcome.png',
       navigateScreen: const ConfigurationFinishScreen(),
     ),
   ];
