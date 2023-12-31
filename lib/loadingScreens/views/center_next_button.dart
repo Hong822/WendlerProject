@@ -1,7 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/globals.dart';
-import 'package:wendler_fitness/loadingScreens/screens/splashScreen.dart';
+import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
 
 class CenterNextButton extends StatelessWidget {
   final AnimationController animationController;
@@ -168,8 +168,8 @@ Widget progressButton(int selectedIndex, int max) {
                   ? const Color(0xff132137)
                   : const Color(0xffE3E4E4),
             ),
-            width: 15,
-            height: 15,
+            width: 20,
+            height: 20,
           ),
         )
     ],
@@ -178,70 +178,55 @@ Widget progressButton(int selectedIndex, int max) {
 
 Widget nextOrFinishButton(context, bool bNext, dynamic nextScreen) {
   if (bNext == false) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-          child: Material(
-            child: InkWell(
-              onTap: () {
-                g_LoadingScreenIdx = 0;
-                Navigator.push<dynamic>(
-                  context,
-                  MaterialPageRoute<dynamic>(
-                    builder: (BuildContext context) => const SplashScreen(),
-                  ),
-                );
-              },
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '준비 완료 :-)',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+      child: InkWell(
+        onTap: () {
+          g_PreConfigViewIdx = 0;
+          Navigator.push<dynamic>(
+            context,
+            MaterialPageRoute<dynamic>(
+              builder: (BuildContext context) => const SplashScreen(),
+            ),
+          );
+        },
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '준비 완료 :-)',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
               ),
             ),
-          ),
+            Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ],
         ),
-      ],
+      ),
     );
   } else {
-    return Column(
-      children: [
-        Material(
-          child: InkWell(
-            onTap: () {
-              // Get.to(
-              //   () {
-              //     return _nextScreen;
-              //   },
-              //   duration: const Duration(milliseconds: 500),
-              //   transition: Transition.rightToLeftWithFade,
-              // );
-              Navigator.push<dynamic>(
-                context,
-                MaterialPageRoute<dynamic>(
-                  builder: (BuildContext context) => nextScreen!,
-                ),
-              );
-            },
-            child: SizedBox(
-              height: 60,
-              width: 60,
-              child: Icon(
-                Icons.arrow_circle_right,
-              ),
-            ),
+    return InkWell(
+      onTap: () {
+        // Get.to(
+        //   () {
+        //     return _nextScreen;
+        //   },
+        //   duration: const Duration(milliseconds: 500),
+        //   transition: Transition.rightToLeftWithFade,
+        // );
+        Navigator.push<dynamic>(
+          context,
+          MaterialPageRoute<dynamic>(
+            builder: (BuildContext context) => nextScreen!,
           ),
-        ),
-      ],
+        );
+      },
+      child: Icon(
+        Icons.arrow_circle_right,
+        size: 60,
+      ),
     );
   }
 }

@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import '../../globals.dart';
 import 'center_next_button.dart';
 
-class ConfigurationFinishScreen extends StatefulWidget {
-  const ConfigurationFinishScreen({
+class ConfigurationFinishView extends StatefulWidget {
+  const ConfigurationFinishView({
     Key? key,
   }) : super(key: key);
 
   @override
-  State<ConfigurationFinishScreen> createState() =>
-      _ConfigurationFinishScreenState();
+  State<ConfigurationFinishView> createState() =>
+      _ConfigurationFinishViewState();
 }
 
-class _ConfigurationFinishScreenState extends State<ConfigurationFinishScreen> {
+class _ConfigurationFinishViewState extends State<ConfigurationFinishView> {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -23,18 +23,18 @@ class _ConfigurationFinishScreenState extends State<ConfigurationFinishScreen> {
         children: [
           Container(
             constraints: const BoxConstraints(maxWidth: 350, maxHeight: 350),
-            child: Image.asset(
-              g_LoadingScreenList[g_LoadingScreenIdx].imagePath,
-              fit: BoxFit.contain,
-            ),
+            // child: Image.asset(
+            //   g_PreConfigViewList[g_PreConfigViewIdx].imagePath,
+            //   fit: BoxFit.contain,
+            // ),
           ),
           const Text(
             "Program을 선택해 주세요",
             style: TextStyle(fontSize: 25.0, fontWeight: FontWeight.bold),
           ),
           progressButton(
-            g_LoadingScreenIdx - 1,
-            g_LoadingScreenList.length - 1,
+            g_PreConfigViewIdx - 1,
+            g_PreConfigViewList.length - 1,
           ),
           nextOrFinishButton(
             context,

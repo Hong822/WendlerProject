@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:wendler_fitness/loadingScreens/screens/sexSelectScreen.dart';
+import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
 
 import 'globals.dart';
 
@@ -40,12 +40,13 @@ class MyApp extends StatelessWidget {
         // platform: TargetPlatform.android,
         // platform: TargetPlatform.iOS,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.redAccent,
+          seedColor: Colors.white,
+          primary: Colors.black,
+          // secondary: Colors.blue,
         ),
         useMaterial3: true,
       ),
-      // home: g_LoadingScreenList[g_LoadingScreenIdx].navigateScreen!,
-      home: SexSelectScreen(),
+      home: const SplashScreen(),
     );
   }
 }

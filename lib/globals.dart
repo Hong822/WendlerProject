@@ -1,4 +1,4 @@
-import 'loadingScreens/screenAttribute.dart';
+import 'loadingScreens/views/viewAttribute.dart';
 
-final List<LoadingScreenList> g_LoadingScreenList = LoadingScreenList.screenList;
-int g_LoadingScreenIdx = 0;
+final List<PreConfigViewList> g_PreConfigViewList = PreConfigViewList.viewList;
+int g_PreConfigViewIdx = 0;
