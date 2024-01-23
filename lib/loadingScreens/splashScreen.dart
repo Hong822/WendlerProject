@@ -19,12 +19,10 @@ class _SplashScreenState extends State<SplashScreen>
   DateTime? startTick;
 
   loadPref() async {
-    print("in");
     await SharedPreferenceSingleTon.init(); // SharedPreferences 초기화
-    print("out");
     GlobalVariables.setPreferenceData();
     bLoadingFinish = true;
-    print("bLoadingFinish = $bLoadingFinish");
+    setState(() {});
   }
 
   void settingAnimation() {
@@ -99,7 +97,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    print("build");
     return Scaffold(
       // backgroundColor: const Color(0xffF7EBE1),
       body: SlideTransition(
@@ -122,7 +119,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   AddStartButton() {
-    print("AddStartButton / bLoadingFinish = $bLoadingFinish");
     if (bLoadingFinish) {
       return Padding(
         padding:
