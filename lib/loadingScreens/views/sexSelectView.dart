@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../globals.dart';
+
 class SexSelectView extends StatefulWidget {
   final AnimationController animationController;
+  final void Function(double) navigateToNextScreen;
 
   const SexSelectView({
     Key? key,
     required this.animationController,
+    required this.navigateToNextScreen,
   }) : super(key: key);
 
   @override
@@ -13,69 +17,138 @@ class SexSelectView extends StatefulWidget {
 }
 
 class _SexSelectViewState extends State<SexSelectView> {
-  @override
-  Widget build(BuildContext context) {
-    final animation = Tween<Offset>(
-      begin: const Offset(3, 0),
-      end: const Offset(0, 0),
-    ).animate(
+  late Animation<double> _enterOpaqueAnimation;
+  late Animation<Offset> _exitSlideAnimation;
+
+  void settingAnimation() {
+    Tween<double> opaqueTransition = Tween<double>(begin: 0.0, end: 1.0);
+    _enterOpaqueAnimation = opaqueTransition.animate(
       CurvedAnimation(
         parent: widget.animationController,
-        curve: Curves.fastOutSlowIn,
-        // curve: Interval(
-        //   0.0,
-        //   0.2,
-        //   curve: Curves.fastOutSlowIn,
-        // ),
+        curve: Interval(
+          GlobalVariables.get_loadingScreen_Screen0(),
+          GlobalVariables.get_loadingScreen_Screen1(),
+          curve: Curves.easeIn,
+        ),
       ),
     );
-    widget.animationController.animateTo(0.3);
 
-    return SlideTransition(
-      position: animation,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 100),
-        child: Column(
-          // mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Text(
-            //   "Relax",
-            //   style: TextStyle(fontSize: 26.0, fontWeight: FontWeight.bold),
-            // ),
-            // Padding(
-            //   padding:
-            //       EdgeInsets.only(left: 64, right: 64, top: 16, bottom: 16),
-            //   child: Text(
-            //     "성별을 선택해 주세요             asdasdssssss           ",
-            //     textAlign: TextAlign.center,
-            //   ),
-            // ),
-            Container(
-              color: Colors.red,
-              width: 200,
-              height: 200,
-              constraints: const BoxConstraints(maxWidth: 350, maxHeight: 250),
-              // child: Image.asset(
-              //   'assets/loadingImages/relax_image.png',
-              //   fit: BoxFit.contain,
-              // ),
+    Tween<Offset> exitTransition =
+        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(-1, 0));
+    _exitSlideAnimation = exitTransition.animate(
+      CurvedAnimation(
+        parent: widget.animationController,
+        curve: Interval(
+          GlobalVariables.get_loadingScreen_Screen1(),
+          GlobalVariables.get_loadingScreen_Screen2(),
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    settingAnimation();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double fullDeviceHeight = MediaQuery.of(context).size.height -
+        MediaQuery.of(context).viewPadding.top;
+    double fullDeviceWidth = MediaQuery.of(context).size.width;
+    double heightUnit =
+        fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
+
+    double topPadding = MediaQuery.of(context).viewPadding.top + 8;
+
+    return FadeTransition(
+      opacity: _enterOpaqueAnimation,
+      child: SlideTransition(
+        position: _exitSlideAnimation,
+        child: Container(
+          color: Colors.blue,
+          constraints: BoxConstraints(
+              maxHeight:
+                  heightUnit * GlobalVariables.get_loadingScreen_RatioUpper()),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(8, topPadding, 8, 8),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      const Text(
+                        "성별을 선택해주세요",
+                        // g_PreConfigViewList[g_PreConfigViewIdx].introText,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      Image.asset(
+                        "assets/loadingImages/relax_image.png",
+                        fit: BoxFit.cover,
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    SizedBox(
+                      height: heightUnit,
+                      width: (fullDeviceWidth - 100 - 10) / 2,
+                      child: FilledButton(
+                        onPressed: () {
+                          SharedPreferenceSingleTon.setString('SEX', "male");
+                          SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
+                          widget.navigateToNextScreen(
+                              GlobalVariables.get_loadingScreen_Screen2());
+                        },
+                        child: const Text(
+                          '남자',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: heightUnit,
+                      width: (fullDeviceWidth - 100 - 10) / 2,
+                      child: FilledButton(
+                        onPressed: () {
+                          SharedPreferenceSingleTon.setString('SEX', "female");
+                          SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
+                          widget.navigateToNextScreen(
+                            GlobalVariables
+                                .get_loadingScreen_Screen2(),
+                          );
+                        },
+                        child: const Text(
+                          '여자',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            // Divider(),
-            // SizedBox(height: 50),
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-            //   children: [
-            //     ElevatedButton(
-            //       onPressed: () {},
-            //       child: Text("남자"),
-            //     ),
-            //     ElevatedButton(
-            //       onPressed: () {},
-            //       child: Text("여자"),
-            //     )
-            //   ],
-            // )
-          ],
+          ),
         ),
       ),
     );
