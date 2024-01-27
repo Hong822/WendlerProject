@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'views/previewView.dart';
+import '../globals.dart';
 import 'views/trainingView.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
@@ -17,7 +17,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   @override
   void initState() {
-    _retreiveTodayWorkoutRoutine();
     _animationController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 5000));
     _animationController?.addListener(
@@ -31,10 +30,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         // }
       },
     );
-
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +58,5 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         ),
       ),
     );
-  }
-
-  void _retreiveTodayWorkoutRoutine() {
-
   }
 }

@@ -33,8 +33,8 @@ class _PreConfigScreenState extends State<PreConfigScreen>
     _animationController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 5000));
     _animationController?.addListener(() {
-      print(
-          "[${_animationController?.status}] ${_animationController?.value}");
+      // print(
+      //     "[${_animationController?.status}] ${_animationController?.value}");
 
       if (_animationController?.status == AnimationStatus.completed) {
       }

@@ -3,6 +3,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:wendler_fitness/loadingScreens/preConfigScreen.dart';
 import 'package:wendler_fitness/globals.dart';
 
+import '../HomeScreen.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
 
@@ -31,8 +33,8 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 500),
     );
     _animationController.addListener(() {
-      print(
-          "Splash Value ${_animationController.value} / Status ${_animationController.status}");
+      // print(
+      //     "Splash Value ${_animationController.value} / Status ${_animationController.status}");
 
       // Check if the animation has completed
       if (_animationController.status == AnimationStatus.completed) {
@@ -44,8 +46,10 @@ class _SplashScreenState extends State<SplashScreen>
           context,
           MaterialPageRoute<dynamic>(
             builder: (BuildContext context) =>
-                // (sex == '') ? const PreConfigScreen() : const HomeScreen(),
-                const PreConfigScreen(),
+                (GlobalVariables.get_Preference_Sex() == '')
+                    ? const PreConfigScreen()
+                    : const HomeScreen(),
+            // const PreConfigScreen(),
             // const HomeScreen(),
           ),
         );
@@ -157,7 +161,7 @@ class _SplashScreenState extends State<SplashScreen>
         ),
       );
     } else {
-      return Stack(
+      return const Stack(
         alignment: Alignment.center,
         children: [
           Text("로딩 중..."),

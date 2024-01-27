@@ -76,7 +76,7 @@ class _WeightInputViewState extends State<WeightInputView> {
       position: _enterAnimation,
       child: SlideTransition(
         position: _exitAnimation,
-        child: Container(
+        child: SizedBox(
           // color: Colors.red,
           width: fullDeviceWidth,
           // constraints: BoxConstraints(
@@ -114,7 +114,10 @@ class _WeightInputViewState extends State<WeightInputView> {
                 ElevatedButton(
                   onPressed: () {
                     SharedPreferenceSingleTon.setString(
-                        "WEIGHT", weightController.text);
+                        "WEIGHT",
+                        (weightController.text == '')
+                            ? '0'
+                            : weightController.text);
                     widget.navigateToNextScreen(
                       GlobalVariables.get_loadingScreen_Screen3(),
                     );

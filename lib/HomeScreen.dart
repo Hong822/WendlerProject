@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/TrainingHomeScreen.dart';
 
+import 'globals.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -9,6 +11,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+
+  @override
+  void initState() {
+    _retreiveTodayWorkoutRoutine();
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 alignment: Alignment.centerRight,
                 child: Icon(Icons.settings),
               ),
-              const Text(
-                "6주차 4일째 입니다.",
-              ),
+              getPreviewText(),
               const Text(
                 "오늘은 데드리프트.",
               ),
@@ -82,5 +94,31 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  void _retreiveTodayWorkoutRoutine() {
+    int today = GlobalVariables.get_Preference_LastDayNumber();
+    int curWeek = GlobalVariables.get_Preference_WeekNumber();
+    List<String> routineOrder = GlobalVariables.get_Preference_RoutineOrder();
+    String workoutOfToday = routineOrder[today];
+    int rmOfTodayworkout = 0;
+
+    print("Today = $today");
+    print("workoutOfToday = $workoutOfToday");
+
+    if (workoutOfToday == "Squat") {
+      rmOfTodayworkout = GlobalVariables.get_Preference_SquatRM();
+    } else if (workoutOfToday == "MilPress")
+      rmOfTodayworkout = GlobalVariables.get_Preference_MilitaryPressRM();
+    else if (workoutOfToday == "DeadLift")
+      rmOfTodayworkout = GlobalVariables.get_Preference_DeadLiftRM();
+    else // if (workoutOfToday == "BenchPress")
+      rmOfTodayworkout = GlobalVariables.get_Preference_BenchPressRM();
+
+    print(rmOfTodayworkout);
+  }
+
+  Widget getPreviewText() {
+    return Text("Testsetsetset");
   }
 }

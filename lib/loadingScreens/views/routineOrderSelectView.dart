@@ -20,7 +20,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
   late Animation<Offset> _enterAnimation;
   late Animation<Offset> _exitAnimation;
 
-  List<String> RoutineOrder = new List.empty(growable: true);
+  List<String> RoutineOrder = List.empty(growable: true);
 
   void settingAnimation() {
     Tween<Offset> enterTransition =
@@ -125,8 +125,23 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                 ElevatedButton(
                   onPressed: () {
                     findMissingRoutine();
+
+                    List<String> routines = [
+                      'Squat',
+                      'MilPress',
+                      'DeadLift',
+                      'BenchPress'
+                    ];
+                    print(RoutineOrder);
+
+                    List<String> workoutOrder = List.filled(4, '');
+                    for (int i = 0; i < 4; i++) {
+                      int index = int.parse(RoutineOrder[i]);
+                      workoutOrder[index] = routines[i];
+                    }
+                    print(workoutOrder);
                     SharedPreferenceSingleTon.setStringList(
-                        "ROUTINEORDER", RoutineOrder);
+                        "ROUTINEORDER", workoutOrder);
                     setState(() {});
                     widget.navigateToNextScreen(
                       GlobalVariables.get_loadingScreen_Screen5(),
@@ -172,7 +187,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                 splashColor: Colors.white24,
                 borderRadius: const BorderRadius.all(Radius.circular(24.0)),
                 onTap: () {
-                  print("Button Tapped: ${nButtonID}");
+                  print("Button Tapped: $nButtonID");
                   print(RoutineOrder);
                   setState(() {
                     if (nIdxInOrderList == -1) {
@@ -209,7 +224,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
           if (nIdxInOrderList != -1)
             Text(
               "${nIdxInOrderList + 1}",
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),

@@ -107,6 +107,7 @@ class _SexSelectViewState extends State<SexSelectView> {
                         onPressed: () {
                           SharedPreferenceSingleTon.setString('SEX', "male");
                           SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
+                          SharedPreferenceSingleTon.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                               GlobalVariables.get_loadingScreen_Screen2());
                         },
@@ -128,6 +129,7 @@ class _SexSelectViewState extends State<SexSelectView> {
                         onPressed: () {
                           SharedPreferenceSingleTon.setString('SEX', "female");
                           SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
+                          SharedPreferenceSingleTon.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                             GlobalVariables
                                 .get_loadingScreen_Screen2(),

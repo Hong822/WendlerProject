@@ -72,8 +72,8 @@ class _RMInputViewState extends State<RMInputView> {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
-    double heightUnit = fullDeviceHeight /
-        GlobalVariables.get_loadingScreen_SizeUnitDivider();
+    double heightUnit =
+        fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
     const MainAxisAlignment configColumnAlign = MainAxisAlignment.spaceAround;
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 
@@ -177,13 +177,25 @@ class _RMInputViewState extends State<RMInputView> {
                   ElevatedButton(
                     onPressed: () {
                       SharedPreferenceSingleTon.setString(
-                          "SQUAT_RM", squatRMtController.text);
+                          "SQUAT_RM",
+                          (squatRMtController.text == '')
+                              ? '0'
+                              : squatRMtController.text);
                       SharedPreferenceSingleTon.setString(
-                          "MILITARYPRESS_RM", militarypressRMController.text);
+                          "MILITARYPRESS_RM",
+                          (militarypressRMController.text == '')
+                              ? '0'
+                              : militarypressRMController.text);
                       SharedPreferenceSingleTon.setString(
-                          "DEADLIFT_RM", deadliftRMController.text);
+                          "DEADLIFT_RM",
+                          (deadliftRMController.text == '')
+                              ? '0'
+                              : deadliftRMController.text);
                       SharedPreferenceSingleTon.setString(
-                          "BENCHPRESS_RM", benchpressRMController.text);
+                          "BENCHPRESS_RM",
+                          (benchpressRMController.text == '')
+                              ? '0'
+                              : benchpressRMController.text);
 
                       widget.navigateToNextScreen(
                           GlobalVariables.get_loadingScreen_Screen4());

@@ -6,10 +6,13 @@ class SharedPreferenceSingleTon {
   // 싱글톤 인스턴스를 가져오는 메서드
   static Future<void> init() async {
     _preferences = await SharedPreferences.getInstance();
+    // await _preferences.clear();
   }
 
   // SharedPreferences에 값을 저장하는 메서드
   static void setString(String key, String value) {
+    // if (value == '') value = '0';
+    // print("setString = $key, $value");
     _preferences.setString(key, value);
   }
 
@@ -19,7 +22,13 @@ class SharedPreferenceSingleTon {
 
   // SharedPreferences에서 값을 가져오는 메서드
   static String getString(String key, String defaultValue) {
+    print("$key = ${_preferences.getString(key)}");
     return _preferences.getString(key) ?? defaultValue;
+  }
+
+  static List<String> getStringList(String key) {
+    print("$key = ${_preferences.getStringList(key)}");
+    return _preferences.getStringList(key) ?? [];
   }
 }
 
@@ -79,45 +88,53 @@ class GlobalVariables {
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
   static String _gSex = "";
-  static String _gWeight = "";
-  static String _gDeadLift_RM = "";
-  static String _gBenchPress_RM = "";
-  static String _gSquat_RM = "";
-  static String _gMilitaryPress_RM = "";
-  static String _gWorkoutProgram = "";
+  static double _gWeight = 0;
+  static int _gDeadLift_RM = 0;
+  static int _gBenchPress_RM = 0;
+  static int _gSquat_RM = 0;
+  static int _gMilitaryPress_RM = 0;
   static int _gWeekNumber = 0;
+  static int _gLastDayNumber = 0;
+  static String _gWorkoutProgram = "";
+  static List<String> _gRoutineOrder = [];
 
   static setPreferenceData() {
     _gSex = SharedPreferenceSingleTon.getString('SEX', '');
-
-    _gSquat_RM = SharedPreferenceSingleTon.getString('SQUAT_RM', '');
+    _gSquat_RM =
+        int.parse(SharedPreferenceSingleTon.getString('SQUAT_RM', '0'));
     _gMilitaryPress_RM =
-        SharedPreferenceSingleTon.getString('MILITARYPRESS_RM', '');
-    _gDeadLift_RM = SharedPreferenceSingleTon.getString('DEADLIFT_RM', '');
-    _gBenchPress_RM = SharedPreferenceSingleTon.getString('BENCHPRESS_RM', '');
-
-    _gWeight = SharedPreferenceSingleTon.getString('WEIGHT', '');
-
-    _gWorkoutProgram =
-        SharedPreferenceSingleTon.getString('WORKOUTPROGRAM', '');
-
+        int.parse(SharedPreferenceSingleTon.getString('MILITARYPRESS_RM', '0'));
+    _gDeadLift_RM =
+        int.parse(SharedPreferenceSingleTon.getString('DEADLIFT_RM', '0'));
+    _gBenchPress_RM =
+        int.parse(SharedPreferenceSingleTon.getString('BENCHPRESS_RM', '0'));
+    _gWeight = double.parse(SharedPreferenceSingleTon.getString('WEIGHT', '0'));
     _gWeekNumber =
         int.parse(SharedPreferenceSingleTon.getString('WEEKNUMBER', '0'));
+    _gLastDayNumber =
+        int.parse(SharedPreferenceSingleTon.getString('LASTDAYNUMBER', '0'));
+    _gWorkoutProgram =
+        SharedPreferenceSingleTon.getString('WORKOUTPROGRAM', '');
+    _gRoutineOrder = SharedPreferenceSingleTon.getStringList('ROUTINEORDER');
   }
 
   static String get_Preference_Sex() => _gSex;
 
-  static String get_Preference_SquatRM() => _gSquat_RM;
+  static int get_Preference_SquatRM() => _gSquat_RM;
 
-  static String get_Preference_MilitaryPressRM() => _gMilitaryPress_RM;
+  static int get_Preference_MilitaryPressRM() => _gMilitaryPress_RM;
 
-  static String get_Preference_DeadLiftRM() => _gDeadLift_RM;
+  static int get_Preference_DeadLiftRM() => _gDeadLift_RM;
 
-  static String get_Preference_BenchPressRM() => _gBenchPress_RM;
+  static int get_Preference_BenchPressRM() => _gBenchPress_RM;
 
-  static String get_Preference_WeightRM() => _gWeight;
+  static double get_Preference_WeightRM() => _gWeight;
+
+  static int get_Preference_WeekNumber() => _gWeekNumber;
+
+  static int get_Preference_LastDayNumber() => _gLastDayNumber;
 
   static String get_Preference_WorkoutProgramRM() => _gWorkoutProgram;
 
-  static int get_Preference_WeekNumber() => _gWeekNumber;
+  static List<String> get_Preference_RoutineOrder() => _gRoutineOrder;
 }
