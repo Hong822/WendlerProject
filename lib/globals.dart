@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferenceSingleTon {
+class PreferenceController {
   static late SharedPreferences _preferences;
 
   // 싱글톤 인스턴스를 가져오는 메서드
@@ -8,6 +8,15 @@ class SharedPreferenceSingleTon {
     _preferences = await SharedPreferences.getInstance();
     // await _preferences.clear();
   }
+
+  // KEY List for Preference
+  // 'SEX',   - String
+  // 'WEIGHT',  - String
+  // 'SQUAT_RM', 'MILITARYPRESS_RM', 'DEADLIFT_RM', 'BENCHPRESS_RM',   - String
+  // 'WEEKNUMBER',  - String
+  // 'LASTDAYNUMBER', - String
+  // 'WORKOUTPROGRAM',  - String
+  // 'ROUTINEORDER';   - List<String>
 
   // SharedPreferences에 값을 저장하는 메서드
   static void setString(String key, String value) {
@@ -18,16 +27,17 @@ class SharedPreferenceSingleTon {
 
   static void setStringList(String key, List<String> value) {
     _preferences.setStringList(key, value);
+    // print("inSetStingList = $value");
   }
 
   // SharedPreferences에서 값을 가져오는 메서드
   static String getString(String key, String defaultValue) {
-    print("$key = ${_preferences.getString(key)}");
+    // print("InGetString : $key = ${_preferences.getString(key)}");
     return _preferences.getString(key) ?? defaultValue;
   }
 
   static List<String> getStringList(String key) {
-    print("$key = ${_preferences.getStringList(key)}");
+    // print("inGetStringList: $key = ${_preferences.getStringList(key)}");
     return _preferences.getStringList(key) ?? [];
   }
 }
@@ -87,54 +97,187 @@ class GlobalVariables {
 
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
-  static String _gSex = "";
-  static double _gWeight = 0;
-  static int _gDeadLift_RM = 0;
-  static int _gBenchPress_RM = 0;
-  static int _gSquat_RM = 0;
-  static int _gMilitaryPress_RM = 0;
-  static int _gWeekNumber = 0;
-  static int _gLastDayNumber = 0;
-  static String _gWorkoutProgram = "";
-  static List<String> _gRoutineOrder = [];
+  static List<List<double>> weightPercentages = [
+    [
+      // Week1
+      0.4, // warming up
+      0, // warming up
+      0.5, // warming up
+      0, // warming up
+      0.6, // warming up
+      0, // warming up
+      0.65, // main set
+      0, // main set
+      0.75, // main set
+      0, // main set
+      0.85, // PR set
+      0, // PR set
+      0.95, // Joker
+      0, // Joker
+      1.05, // Joker
+      0, // Joker
+      1.1, // Joker
+      0, // Joker
+      0.65, // F.S.L
+      0.75, // S.S.L
+      0.5, // B.B.B
+    ],
+    [
+      // Week 2
+      0.4, // warming up
+      0, // warming up
+      0.5, // warming up
+      0, // warming up
+      0.6, // warming up
+      0, // warming up
+      0.7, // main set
+      0, // main set
+      0.8, // main set
+      0, // main set
+      0.9, // PR set
+      0, // PR set
+      1.0, // Joker
+      0, // Joker
+      1.05, // Joker
+      0, // Joker
+      1.15, // Joker
+      0, // Joker
+      0.7, // F.S.L
+      0.8, // S.S.L
+      0.5, // B.B.B
+    ],
+    [
+      // Week 3
+      0.4, // warming up
+      0, // warming up
+      0.5, // warming up
+      0, // warming up
+      0.6, // warming up
+      0, // warming up
+      0.75, // main set
+      0, // main set
+      0.85, // main set
+      0, // main set
+      0.95, // PR set
+      0, // PR set
+      1.05, // Joker
+      0, // Joker
+      1.15, // Joker
+      0, // Joker
+      1.20, // Joker
+      0, // Joker
+      0.75, // F.S.L
+      0.85, // S.S.L
+      0.5, // B.B.B
+    ],
+    [
+      // Week 4
+      0.4, // Deloading
+      0, // Deloading
+      0.5, // Deloading
+      0, // Deloading
+      0.6, // Deloading
+    ]
+  ];
 
-  static setPreferenceData() {
-    _gSex = SharedPreferenceSingleTon.getString('SEX', '');
-    _gSquat_RM =
-        int.parse(SharedPreferenceSingleTon.getString('SQUAT_RM', '0'));
-    _gMilitaryPress_RM =
-        int.parse(SharedPreferenceSingleTon.getString('MILITARYPRESS_RM', '0'));
-    _gDeadLift_RM =
-        int.parse(SharedPreferenceSingleTon.getString('DEADLIFT_RM', '0'));
-    _gBenchPress_RM =
-        int.parse(SharedPreferenceSingleTon.getString('BENCHPRESS_RM', '0'));
-    _gWeight = double.parse(SharedPreferenceSingleTon.getString('WEIGHT', '0'));
-    _gWeekNumber =
-        int.parse(SharedPreferenceSingleTon.getString('WEEKNUMBER', '0'));
-    _gLastDayNumber =
-        int.parse(SharedPreferenceSingleTon.getString('LASTDAYNUMBER', '0'));
-    _gWorkoutProgram =
-        SharedPreferenceSingleTon.getString('WORKOUTPROGRAM', '');
-    _gRoutineOrder = SharedPreferenceSingleTon.getStringList('ROUTINEORDER');
+  static List<List<int>> setCounter = [
+    [
+      // Week1
+      5, // warming up
+      0, // warming up
+      5, // warming up
+      0, // warming up
+      3, // warming up
+      0, // warming up
+      5, // main set
+      0, // main set
+      5, // main set
+      0, // main set
+      5, // PR set
+      0, // PR set
+      5, // Joker
+      0, // Joker
+      5, // Joker
+      0, // Joker
+      2, // Joker
+      0, // Joker
+      5, // F.S.L
+      5, // S.S.L
+      10, // B.B.B
+    ],
+    [
+      // Week 2
+      5, // warming up
+      0, // warming up
+      5, // warming up
+      0, // warming up
+      3, // warming up
+      0, // warming up
+      3, // main set
+      0, // main set
+      3, // main set
+      0, // main set
+      3, // PR set
+      0, // PR set
+      3, // Joker
+      0, // Joker
+      3, // Joker
+      0, // Joker
+      1, // Joker
+      0, // Joker
+      5, // F.S.L
+      5, // S.S.L
+      10, // B.B.B
+    ],
+    [
+      // Week 3
+      5, // warming up
+      0, // warming up
+      5, // warming up
+      0, // warming up
+      3, // warming up
+      0, // warming up
+      5, // main set
+      0, // main set
+      3, // main set
+      0, // main set
+      1, // PR set
+      0, // PR set
+      1, // Joker
+      0, // Joker
+      1, // Joker
+      0, // Joker
+      1, // Joker
+      0, // Joker
+      5, // F.S.L
+      5, // S.S.L
+      10, // B.B.B
+    ],
+    [
+      // Week 4
+      5, // Deloading
+      0, // Deloading
+      5, // Deloading
+      0, // Deloading
+      5, // Deloading
+    ]
+  ];
+
+  static List<List<double>> get_weightPercentage() => weightPercentages;
+
+  static List<List<int>> get_setCounter() => setCounter;
+}
+
+class Util {
+  int mRound(double input, int diff) {
+    return (input / diff).floor() * diff;
   }
 
-  static String get_Preference_Sex() => _gSex;
-
-  static int get_Preference_SquatRM() => _gSquat_RM;
-
-  static int get_Preference_MilitaryPressRM() => _gMilitaryPress_RM;
-
-  static int get_Preference_DeadLiftRM() => _gDeadLift_RM;
-
-  static int get_Preference_BenchPressRM() => _gBenchPress_RM;
-
-  static double get_Preference_WeightRM() => _gWeight;
-
-  static int get_Preference_WeekNumber() => _gWeekNumber;
-
-  static int get_Preference_LastDayNumber() => _gLastDayNumber;
-
-  static String get_Preference_WorkoutProgramRM() => _gWorkoutProgram;
-
-  static List<String> get_Preference_RoutineOrder() => _gRoutineOrder;
+  void printCallStack() {
+    try {
+      throw Exception('Printing call stack');
+    } catch (e, stack) {
+      print('Call Stack:\n$stack');
+    }
+  }
 }

@@ -11,7 +11,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
+  late List<int> _weightList;
+  late String _workoutOfToday;
+  late int _today;
+  late int _curWeek;
+  static List<List<int>> _setCounter = GlobalVariables.get_setCounter();
 
   @override
   void initState() {
@@ -38,28 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 alignment: Alignment.centerRight,
                 child: Icon(Icons.settings),
               ),
-              getPreviewText(),
-              const Text(
-                "오늘은 데드리프트.",
-              ),
-              const Text(
-                "워밍업 1: 25kg, 5 * 1",
-              ),
-              const Text(
-                "워밍업 2: 25kg, 5 * 1",
-              ),
-              const Text(
-                "워밍업 3: 25kg, 5 * 1",
-              ),
-              const Text(
-                "본세트 1: 25kg, 5 * 1",
-              ),
-              const Text(
-                "본세트 2: 25kg, 5 * 1",
-              ),
-              const Text(
-                "PR 세트: 25kg, 5 * 1",
-              ),
+              getRoutineOfToday(),
               const Text(
                 "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
               ),
@@ -74,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 },
-                child: const Text("오늘의 운동"),
+                child: const Text("운동 시작"),
               ),
               OutlinedButton(
                 onPressed: () {
@@ -97,28 +80,110 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _retreiveTodayWorkoutRoutine() {
-    int today = GlobalVariables.get_Preference_LastDayNumber();
-    int curWeek = GlobalVariables.get_Preference_WeekNumber();
-    List<String> routineOrder = GlobalVariables.get_Preference_RoutineOrder();
-    String workoutOfToday = routineOrder[today];
+    _today = int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
+    _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
+    List<String> routineOrder =
+        PreferenceController.getStringList('ROUTINEORDER');
+    _workoutOfToday = routineOrder[_today];
     int rmOfTodayworkout = 0;
 
-    print("Today = $today");
-    print("workoutOfToday = $workoutOfToday");
+    if (_workoutOfToday == "SQUAT") {
+      rmOfTodayworkout =
+          int.parse(PreferenceController.getString('SQUAT_RM', '0'));
+    } else if (_workoutOfToday == "MILPRESS") {
+      rmOfTodayworkout =
+          int.parse(PreferenceController.getString('MILITARYPRESS_RM', '0'));
+    } else if (_workoutOfToday == "DEADLIFT") {
+      rmOfTodayworkout =
+          int.parse(PreferenceController.getString('DEADLIFT_RM', '0'));
+    } else {
+      // if (workoutOfToday == "BENCHPRESS")
+      rmOfTodayworkout =
+          int.parse(PreferenceController.getString('BENCHPRESS_RM', '0'));
+    }
 
-    if (workoutOfToday == "Squat") {
-      rmOfTodayworkout = GlobalVariables.get_Preference_SquatRM();
-    } else if (workoutOfToday == "MilPress")
-      rmOfTodayworkout = GlobalVariables.get_Preference_MilitaryPressRM();
-    else if (workoutOfToday == "DeadLift")
-      rmOfTodayworkout = GlobalVariables.get_Preference_DeadLiftRM();
-    else // if (workoutOfToday == "BenchPress")
-      rmOfTodayworkout = GlobalVariables.get_Preference_BenchPressRM();
+    const int weighStep = 5;
+    int tm = Util().mRound(rmOfTodayworkout * 0.9, weighStep);
 
+    List<List<double>> weightPercentage =
+        GlobalVariables.get_weightPercentage();
+    _weightList = List.filled(weightPercentage[_curWeek].length, 0);
+
+    for (int i = 0; i < weightPercentage[_curWeek].length; i++) {
+      _weightList[i] =
+          Util().mRound(tm * weightPercentage[_curWeek][i], weighStep);
+    }
+
+    print("tm = $tm");
     print(rmOfTodayworkout);
+    print(_weightList);
   }
 
-  Widget getPreviewText() {
-    return Text("Testsetsetset");
+  Widget getRoutineOfToday() {
+    String returnString = "오늘은 ";
+    if (_workoutOfToday == "SQUAT") {
+      returnString += "스쿼트입니다.\n";
+    } else if (_workoutOfToday == "MILPRESS") {
+      returnString += "밀리터리 프레스입니다.\n";
+    } else if (_workoutOfToday == "DEADLIFT") {
+      returnString += "데드리프트입니다.\n";
+    } else {
+      // if (workoutOfToday == "BENCHPRESS")
+      returnString += "벤치 프레스입니다.\n";
+    }
+
+    if (_curWeek % 3 == 0) {
+    } else {
+      int setCnt = 1;
+      int _weightIdx = 0;
+      for (_weightIdx; _weightIdx < 6; _weightIdx++) {
+        if (_weightList[_weightIdx] == 0) continue;
+
+        returnString +=
+            "워밍업 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+        setCnt++;
+      }
+
+      setCnt = 1;
+      for (_weightIdx; _weightIdx < 10; _weightIdx++) {
+        if (_weightList[_weightIdx] == 0) continue;
+
+        returnString +=
+            "본세트 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+        setCnt++;
+      }
+
+      setCnt = 1;
+      for (_weightIdx; _weightIdx < 12; _weightIdx++) {
+        if (_weightList[_weightIdx] == 0) continue;
+        returnString +=
+            "PR세트: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+        setCnt++;
+      }
+
+      setCnt = 1;
+      for (_weightIdx; _weightIdx < 18; _weightIdx++) {
+        if (_weightList[_weightIdx] == 0) continue;
+        returnString +=
+            "조커세트 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+        setCnt++;
+      }
+
+      returnString +=
+          "F.S.L: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+
+      _weightIdx++;
+      returnString +=
+          "S.S.L: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+
+      _weightIdx++;
+      returnString +=
+          "B.B.B: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+    }
+
+    return Text(
+      returnString,
+      textAlign: TextAlign.center,
+    );
   }
 }

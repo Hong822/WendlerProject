@@ -113,7 +113,7 @@ class _WeightInputViewState extends State<WeightInputView> {
                 ...numberPadButtons(),
                 ElevatedButton(
                   onPressed: () {
-                    SharedPreferenceSingleTon.setString(
+                    PreferenceController.setString(
                         "WEIGHT",
                         (weightController.text == '')
                             ? '0'

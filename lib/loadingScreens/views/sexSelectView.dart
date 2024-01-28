@@ -105,9 +105,9 @@ class _SexSelectViewState extends State<SexSelectView> {
                       width: (fullDeviceWidth - 100 - 10) / 2,
                       child: FilledButton(
                         onPressed: () {
-                          SharedPreferenceSingleTon.setString('SEX', "male");
-                          SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
-                          SharedPreferenceSingleTon.setString('LASTDAYNUMBER', "0");
+                          PreferenceController.setString('SEX', "male");
+                          PreferenceController.setString('WEEKNUMBER', "1");
+                          PreferenceController.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                               GlobalVariables.get_loadingScreen_Screen2());
                         },
@@ -127,9 +127,9 @@ class _SexSelectViewState extends State<SexSelectView> {
                       width: (fullDeviceWidth - 100 - 10) / 2,
                       child: FilledButton(
                         onPressed: () {
-                          SharedPreferenceSingleTon.setString('SEX', "female");
-                          SharedPreferenceSingleTon.setString('WEEKNUMBER', "1");
-                          SharedPreferenceSingleTon.setString('LASTDAYNUMBER', "0");
+                          PreferenceController.setString('SEX', "female");
+                          PreferenceController.setString('WEEKNUMBER', "1");
+                          PreferenceController.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                             GlobalVariables
                                 .get_loadingScreen_Screen2(),

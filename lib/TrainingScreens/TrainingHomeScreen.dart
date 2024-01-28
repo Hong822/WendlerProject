@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../globals.dart';
 import 'views/trainingView.dart';
 
 class TrainingHomeScreen extends StatefulWidget {

@@ -21,8 +21,7 @@ class _SplashScreenState extends State<SplashScreen>
   DateTime? startTick;
 
   loadPref() async {
-    await SharedPreferenceSingleTon.init(); // SharedPreferences 초기화
-    GlobalVariables.setPreferenceData();
+    await PreferenceController.init(); // SharedPreferences 초기화
     bLoadingFinish = true;
     setState(() {});
   }
@@ -46,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen>
           context,
           MaterialPageRoute<dynamic>(
             builder: (BuildContext context) =>
-                (GlobalVariables.get_Preference_Sex() == '')
+                (PreferenceController.getString('SEX', '') == '')
                     ? const PreConfigScreen()
                     : const HomeScreen(),
             // const PreConfigScreen(),
@@ -149,7 +148,7 @@ class _SplashScreenState extends State<SplashScreen>
               color: const Color(0xff132137),
             ),
             child: Text(
-              (GlobalVariables.get_Preference_Sex() == '')
+              (PreferenceController.getString('SEX', '') == '')
                   ? "초기 설정화면으로 이동"
                   : "운동 시작",
               style: const TextStyle(

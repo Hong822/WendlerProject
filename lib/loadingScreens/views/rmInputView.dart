@@ -176,22 +176,22 @@ class _RMInputViewState extends State<RMInputView> {
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      SharedPreferenceSingleTon.setString(
+                      PreferenceController.setString(
                           "SQUAT_RM",
                           (squatRMtController.text == '')
                               ? '0'
                               : squatRMtController.text);
-                      SharedPreferenceSingleTon.setString(
+                      PreferenceController.setString(
                           "MILITARYPRESS_RM",
                           (militarypressRMController.text == '')
                               ? '0'
                               : militarypressRMController.text);
-                      SharedPreferenceSingleTon.setString(
+                      PreferenceController.setString(
                           "DEADLIFT_RM",
                           (deadliftRMController.text == '')
                               ? '0'
                               : deadliftRMController.text);
-                      SharedPreferenceSingleTon.setString(
+                      PreferenceController.setString(
                           "BENCHPRESS_RM",
                           (benchpressRMController.text == '')
                               ? '0'

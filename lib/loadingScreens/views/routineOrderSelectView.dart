@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../globals.dart';
 
@@ -108,41 +109,27 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    setRoutineButton("Squat", 0),
+                    setRoutineButton("Squat", "SQUAT"),
                     const SizedBox(width: 10),
-                    setRoutineButton("Military Press", 1),
+                    setRoutineButton("Military Press", "MILPRESS"),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    setRoutineButton("Dead Lift", 2),
+                    setRoutineButton("Dead Lift", "DEADLIFT"),
                     const SizedBox(width: 10),
-                    setRoutineButton("Bench Press", 3),
+                    setRoutineButton("Bench Press", "BENCHPRESS"),
                   ],
                 ),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async{
                     findMissingRoutine();
-
-                    List<String> routines = [
-                      'Squat',
-                      'MilPress',
-                      'DeadLift',
-                      'BenchPress'
-                    ];
-                    print(RoutineOrder);
-
-                    List<String> workoutOrder = List.filled(4, '');
-                    for (int i = 0; i < 4; i++) {
-                      int index = int.parse(RoutineOrder[i]);
-                      workoutOrder[index] = routines[i];
-                    }
-                    print(workoutOrder);
-                    SharedPreferenceSingleTon.setStringList(
-                        "ROUTINEORDER", workoutOrder);
+                    PreferenceController.setStringList(
+                        "ROUTINEORDER", RoutineOrder);
                     setState(() {});
+
                     widget.navigateToNextScreen(
                       GlobalVariables.get_loadingScreen_Screen5(),
                       // GlobalVariables.get_loadingScreen_Screen3(),
@@ -168,17 +155,16 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
     );
   }
 
-  Widget setRoutineButton(String sButtonText, int nButtonID) {
-    int nIdxInOrderList = RoutineOrder.indexOf(nButtonID
-        .toString()); // -1 means not in the list, which means not selected.
-
+  Widget setRoutineButton(String buttonText, String buttonID) {
     return Expanded(
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
             decoration: BoxDecoration(
-                color: (nIdxInOrderList == -1) ? Colors.blue : Colors.blueGrey,
+                color: (RoutineOrder.indexOf(buttonID) == -1)
+                    ? Colors.blue
+                    : Colors.blueGrey,
                 borderRadius: const BorderRadius.all(Radius.circular(24.0)),
                 border: Border.all(color: Colors.black)),
             child: Material(
@@ -187,15 +173,14 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                 splashColor: Colors.white24,
                 borderRadius: const BorderRadius.all(Radius.circular(24.0)),
                 onTap: () {
-                  print("Button Tapped: $nButtonID");
-                  print(RoutineOrder);
+                  print("Button Tapped: $buttonID");
                   setState(() {
-                    if (nIdxInOrderList == -1) {
-                      print(nButtonID);
-                      RoutineOrder.add(nButtonID.toString());
+                    if (RoutineOrder.indexOf(buttonID) == -1) {
+                      print(buttonID);
+                      RoutineOrder.add(buttonID);
                     } else {
-                      print(nButtonID);
-                      RoutineOrder.remove(nButtonID.toString());
+                      print(buttonID);
+                      RoutineOrder.remove(buttonID);
                     }
                     print(RoutineOrder);
                   });
@@ -205,13 +190,13 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                       top: 12, bottom: 12, left: 18, right: 18),
                   child: Center(
                     child: Text(
-                      sButtonText,
+                      buttonText,
                       textAlign: TextAlign.left,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 18,
                         letterSpacing: 0.27,
-                        color: (nIdxInOrderList == -1)
+                        color: (RoutineOrder.indexOf(buttonID) == -1)
                             ? Colors.white
                             : Colors.blue,
                       ),
@@ -221,9 +206,9 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
               ),
             ),
           ),
-          if (nIdxInOrderList != -1)
+          if (RoutineOrder.indexOf(buttonID) != -1)
             Text(
-              "${nIdxInOrderList + 1}",
+              "${RoutineOrder.indexOf(buttonID) + 1}",
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -235,9 +220,10 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
   }
 
   void findMissingRoutine() {
-    for (int i = 0; i < 4; i++) {
-      if (RoutineOrder.contains(i.toString()) == false) {
-        RoutineOrder.add(i.toString());
+    List<String> buttonIDList = ["SQUAT", "MILPRESS", "DEADLIFT", "BENCHPRESS"];
+    for (int i = 0; i < buttonIDList.length; i++) {
+      if (RoutineOrder.contains(buttonIDList[i]) == false) {
+        RoutineOrder.add(buttonIDList[i]);
       }
     }
     print(RoutineOrder);

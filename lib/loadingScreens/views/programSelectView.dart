@@ -108,7 +108,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                   children: [
                     FilledButton(
                       onPressed: () {
-                        SharedPreferenceSingleTon.setString(
+                        PreferenceController.setString(
                             'WORKOUTPROGRAM', "FSL");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
@@ -117,7 +117,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     ),
                     FilledButton(
                       onPressed: () {
-                        SharedPreferenceSingleTon.setString(
+                        PreferenceController.setString(
                             'WORKOUTPROGRAM', "SSL");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
@@ -126,7 +126,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     ),
                     FilledButton(
                       onPressed: () {
-                        SharedPreferenceSingleTon.setString(
+                        PreferenceController.setString(
                             'WORKOUTPROGRAM', "BBB");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
@@ -135,7 +135,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     ),
                     FilledButton(
                       onPressed: () {
-                        SharedPreferenceSingleTon.setString(
+                        PreferenceController.setString(
                             'WORKOUTPROGRAM', "DAD");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
