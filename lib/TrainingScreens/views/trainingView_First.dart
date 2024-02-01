@@ -2,17 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-class TrainingView extends StatefulWidget {
+class TrainingViewFirst extends StatefulWidget {
+  final List<int> weightList;
   final AnimationController animationController;
 
-  const TrainingView({Key? key, required this.animationController})
-      : super(key: key);
+  const TrainingViewFirst({
+    Key? key,
+    required this.weightList,
+    required this.animationController,
+  }) : super(key: key);
 
   @override
-  State<TrainingView> createState() => _TrainingViewState();
+  State<TrainingViewFirst> createState() => _TrainingViewFirstState();
 }
 
-class _TrainingViewState extends State<TrainingView> {
+class _TrainingViewFirstState extends State<TrainingViewFirst> {
   late Animation<Offset> _enterAnimation;
   late Animation<Offset> _exitAnimation;
   late Stopwatch stopwatch;

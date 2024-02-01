@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/TrainingHomeScreen.dart';
-
+import 'package:intl/intl.dart';
 import 'globals.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     MaterialPageRoute<dynamic>(
                       // builder: (BuildContext context) => HomeScreen(),
                       builder: (BuildContext context) =>
-                          const TrainingHomeScreen(),
+                          TrainingHomeScreen(weightList: _weightList),
                     ),
                   );
                 },
@@ -132,6 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
       returnString += "벤치 프레스입니다.\n";
     }
 
+    var f = NumberFormat('###,###,###', 'en_US');
+
     if (_curWeek % 3 == 0) {
     } else {
       int setCnt = 1;
@@ -140,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (_weightList[_weightIdx] == 0) continue;
 
         returnString +=
-            "워밍업 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "워밍업 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
         setCnt++;
       }
 
@@ -149,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (_weightList[_weightIdx] == 0) continue;
 
         returnString +=
-            "본세트 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "본세트 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
         setCnt++;
       }
 
@@ -157,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
       for (_weightIdx; _weightIdx < 12; _weightIdx++) {
         if (_weightList[_weightIdx] == 0) continue;
         returnString +=
-            "PR세트: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "PR세트: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
         setCnt++;
       }
 
@@ -165,20 +167,21 @@ class _HomeScreenState extends State<HomeScreen> {
       for (_weightIdx; _weightIdx < 18; _weightIdx++) {
         if (_weightList[_weightIdx] == 0) continue;
         returnString +=
-            "조커세트 $setCnt: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "조커세트 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
         setCnt++;
       }
 
       returnString +=
-          "F.S.L: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "F.S.L: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
 
       _weightIdx++;
       returnString +=
-          "S.S.L: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "S.S.L: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
 
       _weightIdx++;
+      print(f.format(_weightList[_weightIdx]));
       returnString +=
-          "B.B.B: ${_weightList[_weightIdx]}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "B.B.B: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
     }
 
     return Text(

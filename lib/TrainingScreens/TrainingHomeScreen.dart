@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:wendler_fitness/TrainingScreens/views/trainingView_Second.dart';
 
-import 'views/trainingView.dart';
+import 'views/trainingView_First.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
-  const TrainingHomeScreen({super.key});
+  final List<int> weightList;
+  final String workoutOfToday;
+
+  const TrainingHomeScreen({
+    Key? key,
+    required this.weightList,
+    required this.workoutOfToday,
+  }) : super(key: key);
 
   @override
   State<TrainingHomeScreen> createState() => _TrainingHomeScreenState();
@@ -48,7 +56,14 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             ClipRect(
               child: Stack(
                 children: [
-                  TrainingView(animationController: _animationController!),
+                  TrainingViewFirst(
+                    weightList: widget.weightList,
+                    animationController: _animationController!,
+                  ),
+                  TrainingViewSecond(
+                    weightList: widget.weightList,
+                    animationController: _animationController!,
+                  ),
                   // BottomButton(),
                 ],
               ),
