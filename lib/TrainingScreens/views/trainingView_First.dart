@@ -2,21 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-class TrainingViewFirst extends StatefulWidget {
+class TrainingView extends StatefulWidget {
   final List<int> weightList;
+  final String workoutOfToday;
+  final Animation<Offset> enterAnimation;
+  final Animation<Offset> exitAnimation;
   final AnimationController animationController;
 
-  const TrainingViewFirst({
+  const TrainingView({
     Key? key,
     required this.weightList,
+    required this.workoutOfToday,
+    required this.enterAnimation,
+    required this.exitAnimation,
     required this.animationController,
   }) : super(key: key);
 
   @override
-  State<TrainingViewFirst> createState() => _TrainingViewFirstState();
+  State<TrainingView> createState() => _TrainingViewState();
 }
 
-class _TrainingViewFirstState extends State<TrainingViewFirst> {
+class _TrainingViewState extends State<TrainingView> {
   late Animation<Offset> _enterAnimation;
   late Animation<Offset> _exitAnimation;
   late Stopwatch stopwatch;
@@ -42,46 +48,50 @@ class _TrainingViewFirstState extends State<TrainingViewFirst> {
       },
     );
   }
-
-  void settingAnimation() {
-    Tween<Offset> enterTransition =
-        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(0, 0));
-    _enterAnimation = enterTransition.animate(
-      CurvedAnimation(
-        parent: widget.animationController,
-        curve: const Interval(
-          0.0,
-          0.0,
-          curve: Curves.fastOutSlowIn,
-        ),
-      ),
-    );
-
-    Tween<Offset> exitTransition =
-        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(0, 0));
-    _exitAnimation = exitTransition.animate(
-      CurvedAnimation(
-        parent: widget.animationController,
-        curve: const Interval(
-          0.0,
-          0.0,
-          curve: Curves.fastOutSlowIn,
-        ),
-      ),
-    );
-  }
+  //
+  // void settingAnimation() {
+  //   Tween<Offset> enterTransition =
+  //       Tween<Offset>(begin: const Offset(1, 0), end: const Offset(0, 0));
+  //   _enterAnimation = enterTransition.animate(
+  //     CurvedAnimation(
+  //       parent: widget.animationController,
+  //       curve: const Interval(
+  //         0.0,
+  //         0.5,
+  //         curve: Curves.fastOutSlowIn,
+  //       ),
+  //     ),
+  //   );
+  //
+  //   Tween<Offset> exitTransition =
+  //       Tween<Offset>(begin: const Offset(0, 0), end: const Offset(1, 0));
+  //   _exitAnimation = exitTransition.animate(
+  //     CurvedAnimation(
+  //       parent: widget.animationController,
+  //       curve: const Interval(
+  //         0.5,
+  //         1.0,
+  //         curve: Curves.fastOutSlowIn,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   void initState() {
     super.initState();
 
     settingStopwatch();
-    settingAnimation();
+    // settingAnimation();
   }
 
   @override
   Widget build(BuildContext context) {
+    // print("Trainving View");
     double fullDeviceWidth = MediaQuery.of(context).size.width;
+    return Container(
+      color: Colors.red,
+    );
     return SlideTransition(
       position: _enterAnimation,
       child: SlideTransition(
@@ -94,7 +104,7 @@ class _TrainingViewFirstState extends State<TrainingViewFirst> {
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("데드리프트"),
+                  Text("${widget.workoutOfToday}"),
                   const Text("25KG"),
                   ShowStopWatch(),
                   // FilledButton(

@@ -28,9 +28,9 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         vsync: this, duration: const Duration(milliseconds: 5000));
     _animationController?.addListener(
       () {
-        // print(
-        //     "[${_animationController?.status}] ${_animationController?.value}");
-        //
+        print(
+            "[${_animationController?.status}] ${_animationController?.value}");
+
         // if (_animationController?.status == AnimationStatus.completed) {
         //   print(
         //       "Animation Finish / (${DateTime.now().difference(StartTick!).inMilliseconds})");
@@ -44,6 +44,55 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   Widget build(BuildContext context) {
     double statusBar = MediaQuery.of(context).viewPadding.top;
 
+    Tween<Offset> enterTransition =
+        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(0, 0));
+    Tween<Offset> exitTransition =
+        Tween<Offset>(begin: const Offset(0, 0), end: const Offset(-1, 0));
+
+    Animation<Offset> enterAnimationOfFirstView = enterTransition.animate(
+      CurvedAnimation(
+        parent: _animationController!,
+        curve: const Interval(
+          0.0,
+          1.0,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+
+    Animation<Offset> exitAnimationOfFirstView = exitTransition.animate(
+      CurvedAnimation(
+        parent: _animationController!,
+        curve: const Interval(
+          0.3,
+          0.6,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+
+    Animation<Offset> enterAnimationOfSecondView = enterTransition.animate(
+      CurvedAnimation(
+        parent: _animationController!,
+        curve: const Interval(
+          0.3,
+          0.6,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+
+    Animation<Offset> exitAnimationOfSecondView = exitTransition.animate(
+      CurvedAnimation(
+        parent: _animationController!,
+        curve: const Interval(
+          0.6,
+          1.0,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+
     return Scaffold(
       body: Padding(
         padding: EdgeInsets.only(top: statusBar),
@@ -56,14 +105,25 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             ClipRect(
               child: Stack(
                 children: [
-                  TrainingViewFirst(
+                  TrainingView(
                     weightList: widget.weightList,
+                    workoutOfToday: widget.workoutOfToday,
+                    enterAnimation: enterAnimationOfFirstView,
+                    exitAnimation: exitAnimationOfFirstView,
                     animationController: _animationController!,
                   ),
-                  TrainingViewSecond(
+                  TrainingView(
                     weightList: widget.weightList,
+                    workoutOfToday: widget.workoutOfToday,
+                    enterAnimation: enterAnimationOfSecondView,
+                    exitAnimation: exitAnimationOfSecondView,
                     animationController: _animationController!,
                   ),
+                  // TrainingViewSecond(
+                  //   weightList: widget.weightList,
+                  //   workoutOfToday: widget.workoutOfToday,
+                  //   animationController: _animationController!,
+                  // ),
                   // BottomButton(),
                 ],
               ),

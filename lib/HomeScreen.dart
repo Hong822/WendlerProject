@@ -52,8 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     context,
                     MaterialPageRoute<dynamic>(
                       // builder: (BuildContext context) => HomeScreen(),
-                      builder: (BuildContext context) =>
-                          TrainingHomeScreen(weightList: _weightList),
+                      builder: (BuildContext context) => TrainingHomeScreen(
+                          weightList: _weightList,
+                          workoutOfToday: _workoutOfToday),
                     ),
                   );
                 },
