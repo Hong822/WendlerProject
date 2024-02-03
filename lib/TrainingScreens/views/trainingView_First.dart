@@ -89,9 +89,6 @@ class _TrainingViewState extends State<TrainingView> {
   Widget build(BuildContext context) {
     // print("Trainving View");
     double fullDeviceWidth = MediaQuery.of(context).size.width;
-    return Container(
-      color: Colors.red,
-    );
     return SlideTransition(
       position: _enterAnimation,
       child: SlideTransition(

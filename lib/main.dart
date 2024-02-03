@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
 
+import 'TrainingScreens/TrainingHomeScreen.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
@@ -51,7 +53,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
-      // home: const TrainingHomeScreen(),
+      // home: const TrainingHomeScreen(weightList: [],workoutOfToday: "",),
     );
   }
 }
