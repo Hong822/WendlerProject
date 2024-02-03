@@ -30,7 +30,11 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   late Timer t;
   bool bShowReadyPopup = false;
 
-  String TodayRoutinePreview = "";
+  String CurrentRoutineContent = "";
+  String NextRoutineContent = "";
+  int curRoutineIdx = 0;
+
+  int _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
 
   void handleStartStop() {
     if (stopwatch.isRunning) {
@@ -44,12 +48,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   void settingStopwatch() {
     stopwatch = Stopwatch();
-    t = Timer.periodic(
-      const Duration(milliseconds: 100),
-      (timer) {
-        setState(() {});
-      },
-    );
+    // t = Timer.periodic(
+    //   const Duration(milliseconds: 100),
+    //   (timer) {
+    //     setState(() {});
+    //   },
+    // );
   }
 
   void settingAnimation() {
@@ -86,7 +90,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     _animationController.forward();
 
     settingStopwatch();
-    handleStartStop();
+    // handleStartStop();
 
     super.initState();
   }
@@ -107,12 +111,14 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             ClipRect(
               child: Stack(
                 children: [
-                  trainingView(_offsetAnimationPage1, "Page 1"),
-                  trainingView(_offsetAnimationPage2, "Page 2"),
+                  trainingView(_offsetAnimationPage1, true),
+                  trainingView(_offsetAnimationPage2, false),
                 ],
               ),
             ),
-            Expanded(child: SizedBox()),
+            SizedBox(
+              height: 50,
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -126,7 +132,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  Widget trainingView(Animation<Offset> _offsetAnimation, String _title) {
+  Widget trainingView(Animation<Offset> _offsetAnimation, bool bPage1) {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
@@ -140,13 +146,54 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text("${widget.workoutOfToday}"),
+              Text(_getRoutineContent(bPage1)),
               // const Text("25KG"),
             ],
           ),
         ),
       ),
     );
+  }
+
+  String _getRoutineContent(bool bPage1) {
+    CurrentRoutineContent = "${widget.workoutOfToday}\n";
+    if ((bPage1 == true && bPage1Visible == true) ||
+        (bPage1 == false && bPage1Visible == false)) {
+      if (widget.weightList[curRoutineIdx] == 0) {
+        CurrentRoutineContent += "휴식 시간입니다.";
+      } else {
+        if (curRoutineIdx < 6)
+          CurrentRoutineContent += "워밍업 세트입니다.";
+        else if (6 <= curRoutineIdx && curRoutineIdx < 10)
+          CurrentRoutineContent += "메인 세트입니다.";
+        else if (10 <= curRoutineIdx && curRoutineIdx < 13)
+          CurrentRoutineContent += "PR 세트입니다.";
+        else if (13 <= curRoutineIdx && curRoutineIdx < 19)
+          CurrentRoutineContent += "Joker 세트입니다.";
+
+        CurrentRoutineContent +=
+            "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
+      }
+
+      int nextViewIdx = curRoutineIdx + 1;
+      NextRoutineContent = "${widget.workoutOfToday}\n";
+      if (widget.weightList[nextViewIdx] == 0) {
+        NextRoutineContent += "휴식 시간입니다.";
+      } else {
+        NextRoutineContent +=
+            "${widget.weightList[nextViewIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][nextViewIdx]}";
+      }
+    } else {
+      ; // no need to calculate
+    }
+    print("------");
+    print("Cur = $CurrentRoutineContent");
+    print("Nex = $NextRoutineContent");
+    return CurrentRoutineContent;
+    return ((bPage1 == true && bPage1Visible == true) ||
+            (bPage1 == false && bPage1Visible == false))
+        ? CurrentRoutineContent
+        : NextRoutineContent;
   }
 
   BottomButton() {
@@ -188,6 +235,10 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
               bPage1Visible = !bPage1Visible;
               _animationController.forward(from: 0.0);
             });
+            print(curRoutineIdx);
+            print(widget.weightList.length);
+            if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
+                curRoutineIdx) curRoutineIdx++;
           },
           child: const Text("완료"),
         ),
