@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 class PreferenceController {
   static late SharedPreferences _preferences;
@@ -266,6 +267,57 @@ class GlobalVariables {
   static List<List<double>> get_weightPercentage() => weightPercentages;
 
   static List<List<int>> get_setCounter() => setCounter;
+
+  static Database? database;
+
+  openSQFDB() async {
+    // 데이터베이스 경로 설정
+    String databasePath = await getDatabasesPath();
+    String path = "$databasePath/WorkoutHistory.db";
+    print(path);
+    // 데이터베이스 열기
+    database = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (Database db, int version) async {
+        // 테이블 생성
+        await db.execute('''
+            CREATE TABLE my_table(
+                id INTEGER PRIMARY KEY, 
+                date TEXT, 
+                routine TEXT,
+                weight REAL,
+                rm4 INTEGER,
+                rm3 INTEGER,
+                routineRM INTEGER,
+                wh_Week INTEGER,
+                wh_Day INTEGER,
+                wh_SetInfo_WarmUp1 INTEGER,
+                wh_SetInfo_WarmUp2 INTEGER,
+                wh_SetInfo_WarmUp3 INTEGER,
+                wh_SetInfo_Main1 INTEGER,
+                wh_SetInfo_Main2 INTEGER,
+                wh_SetInfo_PR INTEGER,
+                wh_SetInfo_Joker1 INTEGER,
+                wh_SetInfo_Joker2 INTEGER,
+                wh_SetInfo_Joker3 INTEGER,
+                wh_Additional_Type TEXT,
+                wh_Additional_Set1 INTEGER,
+                wh_Additional_Set2 INTEGER,
+                wh_Additional_Set3 INTEGER,
+                wh_Additional_Set4 INTEGER,
+                wh_Additional_Set5 INTEGER,
+                wh_Additional_Set6 INTEGER,
+                wh_Additional_Set7 INTEGER,
+                wh_Additional_Set8 INTEGER,
+                wh_Additional_Set9 INTEGER,
+                wh_Additional_Set10 INTEGER            
+                )
+            ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) {},
+    );
+  }
 }
 
 class Util {

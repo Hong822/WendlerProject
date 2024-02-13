@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:wendler_fitness/loadingScreens/preConfigScreen.dart';
 import 'package:wendler_fitness/globals.dart';
 
@@ -65,31 +64,12 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  openSQFDB() async {
-    // 데이터베이스 경로 설정
-    String databasePath = await getDatabasesPath();
-    String path = "$databasePath/example.db";
-
-    print(path);
-    // 데이터베이스 열기
-    Database database = await openDatabase(
-      path,
-      version: 1,
-      onCreate: (Database db, int version) async {
-        // 테이블 생성
-        await db.execute(
-            "CREATE TABLE my_table(id INTEGER PRIMARY KEY, name TEXT, age INTEGER)");
-      },
-      onUpgrade: (db, oldVersion, newVersion) {},
-    );
-  }
-
   @override
   void initState() {
     super.initState();
     loadPref();
     settingAnimation();
-    openSQFDB();
+
   }
 
   @override
