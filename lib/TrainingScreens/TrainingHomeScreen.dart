@@ -5,14 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:wendler_fitness/globals.dart';
 
+import '../sqlData/dataModel.dart';
+
 class TrainingHomeScreen extends StatefulWidget {
   final List<int> weightList;
   final String workoutOfToday;
+  final HistoryData historyData;
 
   const TrainingHomeScreen({
     Key? key,
     required this.weightList,
     required this.workoutOfToday,
+    required this.historyData,
   }) : super(key: key);
 
   @override
@@ -30,8 +34,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   late Timer t;
   bool bShowReadyPopup = false;
 
-  String CurrentRoutineContent = "";
-  String NextRoutineContent = "";
+  String contentOfPage1 = "";
+  String contentOfPage2 = "";
   int curRoutineIdx = 0;
 
   int _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
@@ -73,7 +77,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   void initState() {
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(seconds: 1),
     );
     // _animationController?.addListener(
     //   () {
@@ -142,11 +146,14 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       child: SlideTransition(
         position: _offsetAnimation,
         child: Container(
-          color: Colors.green,
+          color: (bPage1 == true) ? Colors.green : Colors.blue,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(_getRoutineContent(bPage1)),
+              Text(
+                _getRoutineContent(bPage1),
+                textAlign: TextAlign.center,
+              ),
               // const Text("25KG"),
             ],
           ),
@@ -156,44 +163,33 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   String _getRoutineContent(bool bPage1) {
-    CurrentRoutineContent = "${widget.workoutOfToday}\n";
-    if ((bPage1 == true && bPage1Visible == true) ||
-        (bPage1 == false && bPage1Visible == false)) {
-      if (widget.weightList[curRoutineIdx] == 0) {
-        CurrentRoutineContent += "휴식 시간입니다.";
-      } else {
-        if (curRoutineIdx < 6)
-          CurrentRoutineContent += "워밍업 세트입니다.";
-        else if (6 <= curRoutineIdx && curRoutineIdx < 10)
-          CurrentRoutineContent += "메인 세트입니다.";
-        else if (10 <= curRoutineIdx && curRoutineIdx < 13)
-          CurrentRoutineContent += "PR 세트입니다.";
-        else if (13 <= curRoutineIdx && curRoutineIdx < 19)
-          CurrentRoutineContent += "Joker 세트입니다.";
-
-        CurrentRoutineContent +=
-            "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
-      }
-
-      int nextViewIdx = curRoutineIdx + 1;
-      NextRoutineContent = "${widget.workoutOfToday}\n";
-      if (widget.weightList[nextViewIdx] == 0) {
-        NextRoutineContent += "휴식 시간입니다.";
-      } else {
-        NextRoutineContent +=
-            "${widget.weightList[nextViewIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][nextViewIdx]}";
-      }
+    String contentOfPage = "${widget.workoutOfToday}\n";
+    if (widget.weightList[curRoutineIdx] == 0) {
+      contentOfPage += "휴식 시간입니다.";
     } else {
-      ; // no need to calculate
+      if (curRoutineIdx < 6) {
+        contentOfPage += "워밍업 세트입니다.\n";
+      } else if (6 <= curRoutineIdx && curRoutineIdx < 10) {
+        contentOfPage += "메인 세트입니다.\n";
+      } else if (10 <= curRoutineIdx && curRoutineIdx < 13) {
+        contentOfPage += "PR 세트입니다.\n";
+      } else if (13 <= curRoutineIdx && curRoutineIdx < 19) {
+        contentOfPage += "Joker 세트입니다.\n";
+      }
+      contentOfPage +=
+          "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
     }
-    print("------");
-    print("Cur = $CurrentRoutineContent");
-    print("Nex = $NextRoutineContent");
-    return CurrentRoutineContent;
-    return ((bPage1 == true && bPage1Visible == true) ||
-            (bPage1 == false && bPage1Visible == false))
-        ? CurrentRoutineContent
-        : NextRoutineContent;
+
+    print("bPage1 = $bPage1, bPage1Visible = $bPage1Visible");
+    print(contentOfPage);
+
+    if (bPage1 == true) {
+      return contentOfPage1 =
+          (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
+    } else {
+      return contentOfPage2 =
+          (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
+    }
   }
 
   BottomButton() {
@@ -235,8 +231,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
               bPage1Visible = !bPage1Visible;
               _animationController.forward(from: 0.0);
             });
-            print(curRoutineIdx);
-            print(widget.weightList.length);
             if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
                 curRoutineIdx) curRoutineIdx++;
           },

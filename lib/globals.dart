@@ -295,7 +295,7 @@ class GlobalSQLDB {
         // 테이블 생성
         await db.execute('''
             CREATE TABLE historyData(
-                id INTEGER PRIMARY KEY, 
+                id INTEGER PRIMARY KEY AUTOINCREMENT, 
                 date TEXT, 
                 routine TEXT,
                 weight REAL,
@@ -329,14 +329,28 @@ class GlobalSQLDB {
       },
       onUpgrade: (db, oldVersion, newVersion) {},
     );
+
+    final List<Map<String, dynamic>> maps =
+        await database!.query('historyData');
+
+    print("getDB in Open");
+    if (maps.isEmpty) {
+      print("Empty");
+      return [];
+    }
+    print(maps[0]["id"]);
+    print(maps[0]["date"]);
   }
 
-  Future<List<HistoryData>> getDB() async {
+  static Future<List<HistoryData>> getDB() async {
     final db = database;
     final List<Map<String, dynamic>> maps = await db!.query('historyData');
 
     if (maps.isEmpty) return [];
 
+    print("getDB");
+    print(maps[0]["id"]);
+    print(maps[0]["date"]);
     List<HistoryData> list = List.generate(maps.length, (index) {
       List<bool> setInfo_WarmUp = List.filled(3, false);
       setInfo_WarmUp[0] = maps[index]["wh_SetInfo_WarmUp1"] as bool;
@@ -356,13 +370,13 @@ class GlobalSQLDB {
       additional_Set[0] = maps[index]["wh_Additional_Set1"] as bool;
       additional_Set[1] = maps[index]["wh_Additional_Set2"] as bool;
       additional_Set[2] = maps[index]["wh_Additional_Set3"] as bool;
-      additional_Set[4] = maps[index]["wh_Additional_Set4"] as bool;
-      additional_Set[5] = maps[index]["wh_Additional_Set5"] as bool;
-      additional_Set[6] = maps[index]["wh_Additional_Set6"] as bool;
-      additional_Set[7] = maps[index]["wh_Additional_Set7"] as bool;
-      additional_Set[8] = maps[index]["wh_Additional_Set8"] as bool;
-      additional_Set[9] = maps[index]["wh_Additional_Set9"] as bool;
-      additional_Set[10] = maps[index]["wh_Additional_Set10"] as bool;
+      additional_Set[3] = maps[index]["wh_Additional_Set4"] as bool;
+      additional_Set[4] = maps[index]["wh_Additional_Set5"] as bool;
+      additional_Set[5] = maps[index]["wh_Additional_Set6"] as bool;
+      additional_Set[6] = maps[index]["wh_Additional_Set7"] as bool;
+      additional_Set[7] = maps[index]["wh_Additional_Set8"] as bool;
+      additional_Set[8] = maps[index]["wh_Additional_Set9"] as bool;
+      additional_Set[9] = maps[index]["wh_Additional_Set10"] as bool;
 
       return HistoryData(
         id: maps[index]["id"] as int,
@@ -383,6 +397,51 @@ class GlobalSQLDB {
       );
     });
     return list;
+  }
+
+  static Future<void> insertHistoryData(HistoryData historyData) async {
+    // Get a reference to the database.
+    final db = database;
+
+    // Insert the Dog into the correct table. You might also specify the
+    // `conflictAlgorithm` to use in case the same dog is inserted twice.
+    //
+    // In this case, replace any previous data.
+    await db?.insert(
+      'historyData',
+      historyData.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    print("Data Insert! ${historyData.date}");
+  }
+
+  static Future<void> updateHistoryData(HistoryData historyData) async {
+    // Get a reference to the database.
+    final db = database;
+
+    // Update the given Dog.
+    await db?.update(
+      'historyData',
+      historyData.toMap(),
+      // Ensure that the Dog has a matching id.
+      where: 'id = ?',
+      // Pass the Dog's id as a whereArg to prevent SQL injection.
+      whereArgs: [historyData.id],
+    );
+  }
+
+  static Future<void> deleteHistoryData(HistoryData historyData) async {
+    // Get a reference to the database.
+    final db = database;
+
+    // Remove the Dog from the database.
+    await db?.delete(
+      'historyData',
+      // Use a `where` clause to delete a specific dog.
+      where: 'id = ?',
+      // Pass the Dog's id as a whereArg to prevent SQL injection.
+      whereArgs: [historyData.id],
+    );
   }
 }
 
