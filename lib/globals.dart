@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:wendler_fitness/sqlData/dataModel.dart';
 
 class PreferenceController {
   static late SharedPreferences _preferences;
@@ -267,10 +268,21 @@ class GlobalVariables {
   static List<List<double>> get_weightPercentage() => weightPercentages;
 
   static List<List<int>> get_setCounter() => setCounter;
+}
+
+class GlobalSQLDB {
+  GlobalSQLDB._privateConstructor();
+
+  static final GlobalSQLDB _instance = GlobalSQLDB._privateConstructor();
+
+  // 외부에서 접근할 수 있는 팩토리 메서드
+  factory GlobalSQLDB() {
+    return _instance;
+  }
 
   static Database? database;
 
-  openSQFDB() async {
+  static openSQFDB() async {
     // 데이터베이스 경로 설정
     String databasePath = await getDatabasesPath();
     String path = "$databasePath/WorkoutHistory.db";
@@ -282,7 +294,7 @@ class GlobalVariables {
       onCreate: (Database db, int version) async {
         // 테이블 생성
         await db.execute('''
-            CREATE TABLE my_table(
+            CREATE TABLE historyData(
                 id INTEGER PRIMARY KEY, 
                 date TEXT, 
                 routine TEXT,
@@ -317,6 +329,60 @@ class GlobalVariables {
       },
       onUpgrade: (db, oldVersion, newVersion) {},
     );
+  }
+
+  Future<List<HistoryData>> getDB() async {
+    final db = database;
+    final List<Map<String, dynamic>> maps = await db!.query('historyData');
+
+    if (maps.isEmpty) return [];
+
+    List<HistoryData> list = List.generate(maps.length, (index) {
+      List<bool> setInfo_WarmUp = List.filled(3, false);
+      setInfo_WarmUp[0] = maps[index]["wh_SetInfo_WarmUp1"] as bool;
+      setInfo_WarmUp[1] = maps[index]["wh_SetInfo_WarmUp2"] as bool;
+      setInfo_WarmUp[2] = maps[index]["wh_SetInfo_WarmUp3"] as bool;
+
+      List<bool> setInfo_Main = List.filled(2, false);
+      setInfo_Main[0] = maps[index]["wh_SetInfo_Main1"] as bool;
+      setInfo_Main[1] = maps[index]["wh_SetInfo_Main2"] as bool;
+
+      List<bool> setInfo_Joker = List.filled(3, false);
+      setInfo_Joker[0] = maps[index]["wh_SetInfo_Joker1"] as bool;
+      setInfo_Joker[1] = maps[index]["wh_SetInfo_Joker2"] as bool;
+      setInfo_Joker[2] = maps[index]["wh_SetInfo_Joker3"] as bool;
+
+      List<bool> additional_Set = List.filled(10, false);
+      additional_Set[0] = maps[index]["wh_Additional_Set1"] as bool;
+      additional_Set[1] = maps[index]["wh_Additional_Set2"] as bool;
+      additional_Set[2] = maps[index]["wh_Additional_Set3"] as bool;
+      additional_Set[4] = maps[index]["wh_Additional_Set4"] as bool;
+      additional_Set[5] = maps[index]["wh_Additional_Set5"] as bool;
+      additional_Set[6] = maps[index]["wh_Additional_Set6"] as bool;
+      additional_Set[7] = maps[index]["wh_Additional_Set7"] as bool;
+      additional_Set[8] = maps[index]["wh_Additional_Set8"] as bool;
+      additional_Set[9] = maps[index]["wh_Additional_Set9"] as bool;
+      additional_Set[10] = maps[index]["wh_Additional_Set10"] as bool;
+
+      return HistoryData(
+        id: maps[index]["id"] as int,
+        date: maps[index]["date"] as String,
+        routine: maps[index]["routine"] as String,
+        weight: maps[index]["weight"] as double,
+        rm4: maps[index]["rm4"] as int,
+        rm3: maps[index]["rm3"] as int,
+        routineRM: maps[index]["routineRM"] as int,
+        wh_Week: maps[index]["wh_Week"] as int,
+        wh_Day: maps[index]["wh_Day"] as int,
+        wh_SetInfo_WarmUp: setInfo_WarmUp,
+        wh_SetInfo_Main: setInfo_Main,
+        wh_SetInfo_PR: maps[index]["wh_SetInfo_PR"] as bool,
+        wh_SetInfo_Joker: setInfo_Joker,
+        wh_Additional_Type: maps[index]["wh_Additional_Type"] as String,
+        wh_Additional_Set: additional_Set,
+      );
+    });
+    return list;
   }
 }
 

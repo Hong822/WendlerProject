@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OutlinedButton(
                 onPressed: () {
-                  GlobalVariables.openSQFDB(); // Open DB
+                  GlobalSQLDB.openSQFDB(); // Open DB
 
                   Navigator.push<dynamic>(
                     context,

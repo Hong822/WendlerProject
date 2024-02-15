@@ -1,4 +1,4 @@
-class Data {
+class HistoryData {
   int id;
   String date;
   String routine;
@@ -15,7 +15,7 @@ class Data {
   String wh_Additional_Type;
   List<bool> wh_Additional_Set = List.filled(10, false);
 
-  Data({
+  HistoryData({
     required this.id,
     required this.date,
     required this.routine,
