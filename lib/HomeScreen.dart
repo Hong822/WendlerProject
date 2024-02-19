@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/TrainingHomeScreen.dart';
 import 'package:intl/intl.dart';
+import 'package:wendler_fitness/sqlData/dataModel.dart';
 import 'globals.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,9 +14,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late List<int> _weightList;
   late String _workoutOfToday;
-  late int _today;
+  late List<int> _rmList = List.filled(4, 0);
+  late int _rmToday;
+
+  late int _curDay;
   late int _curWeek;
-  static List<List<int>> _setCounter = GlobalVariables.get_setCounter();
+  List<List<int>> _setCounter = GlobalVariables.get_setCounter();
 
   @override
   void initState() {
@@ -50,13 +54,40 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   GlobalSQLDB.openSQFDB(); // Open DB
 
+                  int rm4 = 0;
+                  for (int i = 0; i < _rmList.length; i++) {
+                    rm4 += _rmList[i];
+                  }
+                  int rm3 = rm4 - _rmList[1];
+
+                  HistoryData newHistoryData = HistoryData(
+                    id: 10,
+                    date: DateTime.now().day.toString(),
+                    routine: _workoutOfToday,
+                    weight: double.parse(
+                        PreferenceController.getString('WEIGHT', '0')),
+                    rm4: rm4,
+                    rm3: rm3,
+                    routineRM: _rmToday,
+                    wh_Week: _curWeek,
+                    wh_Day: _curDay,
+                  );
+
+                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  // GlobalSQLDB.getDB();
+
                   Navigator.push<dynamic>(
                     context,
                     MaterialPageRoute<dynamic>(
                       // builder: (BuildContext context) => HomeScreen(),
                       builder: (BuildContext context) => TrainingHomeScreen(
-                          weightList: _weightList,
-                          workoutOfToday: _workoutOfToday),
+                        weightList: _weightList,
+                        workoutOfToday: _workoutOfToday,
+                        historyData: newHistoryData,
+                      ),
                     ),
                   );
                 },
@@ -83,30 +114,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _retreiveTodayWorkoutRoutine() {
-    _today = int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
+    _curDay = int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
     _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
     List<String> routineOrder =
         PreferenceController.getStringList('ROUTINEORDER');
-    _workoutOfToday = routineOrder[_today];
-    int rmOfTodayworkout = 0;
+    _workoutOfToday = routineOrder[_curDay];
+
+    _rmList[0] = int.parse(PreferenceController.getString('SQUAT_RM', '0'));
+    _rmList[1] =
+        int.parse(PreferenceController.getString('MILITARYPRESS_RM', '0'));
+    _rmList[2] = int.parse(PreferenceController.getString('DEADLIFT_RM', '0'));
+    _rmList[3] =
+        int.parse(PreferenceController.getString('BENCHPRESS_RM', '0'));
 
     if (_workoutOfToday == "SQUAT") {
-      rmOfTodayworkout =
-          int.parse(PreferenceController.getString('SQUAT_RM', '0'));
+      _rmToday = _rmList[0];
     } else if (_workoutOfToday == "MILPRESS") {
-      rmOfTodayworkout =
-          int.parse(PreferenceController.getString('MILITARYPRESS_RM', '0'));
+      _rmToday = _rmList[1];
     } else if (_workoutOfToday == "DEADLIFT") {
-      rmOfTodayworkout =
-          int.parse(PreferenceController.getString('DEADLIFT_RM', '0'));
+      _rmToday = _rmList[2];
     } else {
       // if (workoutOfToday == "BENCHPRESS")
-      rmOfTodayworkout =
-          int.parse(PreferenceController.getString('BENCHPRESS_RM', '0'));
+      _rmToday = _rmList[3];
     }
-
     const int weighStep = 5;
-    int tm = Util().mRound(rmOfTodayworkout * 0.9, weighStep);
+    int tm = Util().mRound(_rmToday * 0.9, weighStep);
 
     List<List<double>> weightPercentage =
         GlobalVariables.get_weightPercentage();
@@ -118,7 +150,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     print("tm = $tm");
-    print(rmOfTodayworkout);
     print(_weightList);
   }
 

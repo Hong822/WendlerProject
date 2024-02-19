@@ -1,5 +1,5 @@
 class HistoryData {
-  int id;
+  int? id;
   String date;
   String routine;
   double weight;
@@ -8,15 +8,15 @@ class HistoryData {
   int routineRM;
   int wh_Week;
   int wh_Day;
-  List<bool> wh_SetInfo_WarmUp = List.filled(3, false);
-  List<bool> wh_SetInfo_Main = List.filled(2, false);
-  bool wh_SetInfo_PR;
-  List<bool> wh_SetInfo_Joker = List.filled(3, false);
-  String wh_Additional_Type;
-  List<bool> wh_Additional_Set = List.filled(10, false);
+  List<bool>? wh_SetInfo_WarmUp = List.filled(3, false);
+  List<bool>? wh_SetInfo_Main = List.filled(2, false);
+  bool? wh_SetInfo_PR;
+  List<bool>? wh_SetInfo_Joker = List.filled(3, false);
+  String? wh_Additional_Type;
+  List<bool>? wh_Additional_Set = List.filled(10, false);
 
   HistoryData({
-    required this.id,
+    this.id,
     required this.date,
     required this.routine,
     required this.weight,
@@ -25,31 +25,45 @@ class HistoryData {
     required this.routineRM,
     required this.wh_Week,
     required this.wh_Day,
-    required this.wh_SetInfo_WarmUp,
-    required this.wh_SetInfo_Main,
-    required this.wh_SetInfo_PR,
-    required this.wh_SetInfo_Joker,
-    required this.wh_Additional_Type,
-    required this.wh_Additional_Set,
+     this.wh_SetInfo_WarmUp,
+     this.wh_SetInfo_Main,
+     this.wh_SetInfo_PR,
+     this.wh_SetInfo_Joker,
+     this.wh_Additional_Type,
+     this.wh_Additional_Set,
   });
 
   Map<String, dynamic> toMap() {
     return {
-      'ID': id,
-      'DATE': date,
-      'ROUTINE': routine,
-      'WEIGHT': weight,
-      'RM4': rm4,
-      'RM3': rm3,
-      'ROUTINERM': routineRM,
-      'WH_WEEK': wh_Week,
-      'WH_DAY': wh_Day,
-      'WH_SETINFO_WARMUP': wh_SetInfo_WarmUp,
-      'WH_SETINFO_MAIN': wh_SetInfo_Main,
-      'WH_SETINFO_PR': wh_SetInfo_PR,
-      'WH_SETINFO_JOKER': wh_SetInfo_Joker,
-      'WH_ADDITIONAL_TYPE': wh_Additional_Type,
-      'WH_ADDITIONAL_SET': wh_Additional_Set,
+      // 'id': id,
+      'date': date,
+      'routine': routine,
+      'weight': weight,
+      'rm4': rm4,
+      'rm3': rm3,
+      'routineRM': routineRM,
+      'wh_Week': wh_Week,
+      'wh_Day': wh_Day,
+      'wh_SetInfo_WarmUp1': wh_SetInfo_WarmUp?[0],
+      'wh_SetInfo_WarmUp2': wh_SetInfo_WarmUp?[1],
+      'wh_SetInfo_WarmUp3': wh_SetInfo_WarmUp?[2],
+      'wh_SetInfo_Main1': wh_SetInfo_Main?[0],
+      'wh_SetInfo_Main2': wh_SetInfo_Main?[1],
+      'wh_SetInfo_PR': wh_SetInfo_PR,
+      'wh_SetInfo_Joker1': wh_SetInfo_Joker?[0],
+      'wh_SetInfo_Joker2': wh_SetInfo_Joker?[1],
+      'wh_SetInfo_Joker3': wh_SetInfo_Joker?[2],
+      'wh_Additional_Type': wh_Additional_Type,
+      'wh_Additional_Set1': wh_Additional_Set?[0],
+      'wh_Additional_Set2': wh_Additional_Set?[1],
+      'wh_Additional_Set3': wh_Additional_Set?[2],
+      'wh_Additional_Set4': wh_Additional_Set?[3],
+      'wh_Additional_Set5': wh_Additional_Set?[4],
+      'wh_Additional_Set6': wh_Additional_Set?[5],
+      'wh_Additional_Set7': wh_Additional_Set?[6],
+      'wh_Additional_Set8': wh_Additional_Set?[7],
+      'wh_Additional_Set9': wh_Additional_Set?[8],
+      'wh_Additional_Set10': wh_Additional_Set?[9],
     };
   }
 }
