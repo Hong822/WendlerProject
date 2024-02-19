@@ -177,12 +177,9 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
       int nextViewIdx = curRoutineIdx + 1;
       NextRoutineContent = "${widget.workoutOfToday}\n";
-      if (widget.weightList[nextViewIdx] == 0) {
-        NextRoutineContent += "휴식 시간입니다.";
-      } else {
-        NextRoutineContent +=
-            "${widget.weightList[nextViewIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][nextViewIdx]}";
-      }
+      NextRoutineContent += (widget.weightList[nextViewIdx] == 0)
+          ? "휴식 시간입니다."
+          : "${widget.weightList[nextViewIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][nextViewIdx]}";
     } else {
       ; // no need to calculate
     }
