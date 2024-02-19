@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
 
-import 'TrainingScreens/TrainingHomeScreen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

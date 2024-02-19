@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:wendler_fitness/globals.dart';
 
 import '../sqlData/dataModel.dart';
@@ -38,7 +36,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   String contentOfPage2 = "";
   int curRoutineIdx = 0;
 
-  int _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
+  final int _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
 
   void handleStartStop() {
     if (stopwatch.isRunning) {
@@ -62,14 +60,14 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   void settingAnimation() {
     _offsetAnimationPage1 = Tween<Offset>(
-      begin: Offset(1.0, 0.0),
+      begin: const Offset(1.0, 0.0),
       // begin: Offset.zero,
       end: Offset.zero,
     ).animate(_animationController);
 
     _offsetAnimationPage2 = Tween<Offset>(
-      begin: Offset(1.0, 0.0),
-      end: Offset(1.0, 0.0),
+      begin: const Offset(1.0, 0.0),
+      end: const Offset(1.0, 0.0),
     ).animate(_animationController);
   }
 
@@ -120,7 +118,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 50,
             ),
             Column(
@@ -136,7 +134,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  Widget trainingView(Animation<Offset> _offsetAnimation, bool bPage1) {
+  Widget trainingView(Animation<Offset> offsetAnimation, bool bPage1) {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
@@ -144,7 +142,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     return SizedBox(
       width: fullDeviceWidth,
       child: SlideTransition(
-        position: _offsetAnimation,
+        position: offsetAnimation,
         child: Container(
           color: (bPage1 == true) ? Colors.green : Colors.blue,
           child: Column(
@@ -209,23 +207,23 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             setState(() {
               if (bPage1Visible) {
                 _offsetAnimationPage1 = Tween<Offset>(
-                  begin: Offset(0, 0),
-                  end: Offset(-1.0, 0.0),
+                  begin: const Offset(0, 0),
+                  end: const Offset(-1.0, 0.0),
                 ).animate(_animationController);
 
                 _offsetAnimationPage2 = Tween<Offset>(
-                  begin: Offset(1.0, 0.0),
-                  end: Offset(0, 0),
+                  begin: const Offset(1.0, 0.0),
+                  end: const Offset(0, 0),
                 ).animate(_animationController);
               } else {
                 _offsetAnimationPage1 = Tween<Offset>(
-                  begin: Offset(1.0, 0.0),
-                  end: Offset(0, 0),
+                  begin: const Offset(1.0, 0.0),
+                  end: const Offset(0, 0),
                 ).animate(_animationController);
 
                 _offsetAnimationPage2 = Tween<Offset>(
-                  begin: Offset(0, 0),
-                  end: Offset(-1.0, 0.0),
+                  begin: const Offset(0, 0),
+                  end: const Offset(-1.0, 0.0),
                 ).animate(_animationController);
               }
               bPage1Visible = !bPage1Visible;

@@ -14,12 +14,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late List<int> _weightList;
   late String _workoutOfToday;
-  late List<int> _rmList = List.filled(4, 0);
+  late final List<int> _rmList = List.filled(4, 0);
   late int _rmToday;
 
   late int _curDay;
   late int _curWeek;
-  List<List<int>> _setCounter = GlobalVariables.get_setCounter();
+  final List<List<int>> _setCounter = GlobalVariables.get_setCounter();
 
   @override
   void initState() {
@@ -73,11 +73,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     wh_Day: _curDay,
                   );
 
-                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  GlobalSQLDB.getDB();
+                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  // List<HistoryData> getData = await GlobalSQLDB.getDB();
 
                   Navigator.push<dynamic>(
                     context,
@@ -171,51 +171,51 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_curWeek % 3 == 0) {
     } else {
       int setCnt = 1;
-      int _weightIdx = 0;
-      for (_weightIdx; _weightIdx < 6; _weightIdx++) {
-        if (_weightList[_weightIdx] == 0) continue;
+      int weightIdx = 0;
+      for (weightIdx; weightIdx < 6; weightIdx++) {
+        if (_weightList[weightIdx] == 0) continue;
 
         returnString +=
-            "워밍업 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "워밍업 $setCnt: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
         setCnt++;
       }
 
       setCnt = 1;
-      for (_weightIdx; _weightIdx < 10; _weightIdx++) {
-        if (_weightList[_weightIdx] == 0) continue;
+      for (weightIdx; weightIdx < 10; weightIdx++) {
+        if (_weightList[weightIdx] == 0) continue;
 
         returnString +=
-            "본세트 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "본세트 $setCnt: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
         setCnt++;
       }
 
       setCnt = 1;
-      for (_weightIdx; _weightIdx < 12; _weightIdx++) {
-        if (_weightList[_weightIdx] == 0) continue;
+      for (weightIdx; weightIdx < 12; weightIdx++) {
+        if (_weightList[weightIdx] == 0) continue;
         returnString +=
-            "PR세트: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "PR세트: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
         setCnt++;
       }
 
       setCnt = 1;
-      for (_weightIdx; _weightIdx < 18; _weightIdx++) {
-        if (_weightList[_weightIdx] == 0) continue;
+      for (weightIdx; weightIdx < 18; weightIdx++) {
+        if (_weightList[weightIdx] == 0) continue;
         returnString +=
-            "조커세트 $setCnt: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+            "조커세트 $setCnt: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
         setCnt++;
       }
 
       returnString +=
-          "F.S.L: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "F.S.L: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
 
-      _weightIdx++;
+      weightIdx++;
       returnString +=
-          "S.S.L: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "S.S.L: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
 
-      _weightIdx++;
-      print(f.format(_weightList[_weightIdx]));
+      weightIdx++;
+      print(f.format(_weightList[weightIdx]));
       returnString +=
-          "B.B.B: ${f.format(_weightList[_weightIdx])}kg, ${_setCounter[_curWeek][_weightIdx]}세트\n";
+          "B.B.B: ${f.format(_weightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
     }
 
     return Text(

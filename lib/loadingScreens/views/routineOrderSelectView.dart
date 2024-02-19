@@ -161,7 +161,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
         children: [
           Container(
             decoration: BoxDecoration(
-                color: (RoutineOrder.indexOf(buttonID) == -1)
+                color: (!RoutineOrder.contains(buttonID))
                     ? Colors.blue
                     : Colors.blueGrey,
                 borderRadius: const BorderRadius.all(Radius.circular(24.0)),
@@ -174,7 +174,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                 onTap: () {
                   print("Button Tapped: $buttonID");
                   setState(() {
-                    if (RoutineOrder.indexOf(buttonID) == -1) {
+                    if (!RoutineOrder.contains(buttonID)) {
                       print(buttonID);
                       RoutineOrder.add(buttonID);
                     } else {
@@ -195,7 +195,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
                         fontWeight: FontWeight.w600,
                         fontSize: 18,
                         letterSpacing: 0.27,
-                        color: (RoutineOrder.indexOf(buttonID) == -1)
+                        color: (!RoutineOrder.contains(buttonID))
                             ? Colors.white
                             : Colors.blue,
                       ),
@@ -205,7 +205,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
               ),
             ),
           ),
-          if (RoutineOrder.indexOf(buttonID) != -1)
+          if (RoutineOrder.contains(buttonID))
             Text(
               "${RoutineOrder.indexOf(buttonID) + 1}",
               style: const TextStyle(

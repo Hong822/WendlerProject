@@ -344,32 +344,47 @@ class GlobalSQLDB {
     print(maps[1]["id"]);
     print(maps[1]["date"]);
     List<HistoryData> list = List.generate(maps.length, (index) {
-      List<bool> setInfo_WarmUp = List.filled(3, false);
-      print(index);
-      setInfo_WarmUp[0] = maps[index]["wh_SetInfo_WarmUp1"] ? true : false;
-      setInfo_WarmUp[1] = maps[index]["wh_SetInfo_WarmUp2"] ? true : false;
-      setInfo_WarmUp[2] = maps[index]["wh_SetInfo_WarmUp3"] ? true : false;
+      List<bool> setinfoWarmup = List.filled(3, false);
+      setinfoWarmup[0] =
+          (maps[index]["wh_SetInfo_WarmUp1"] != null) ? true : false;
+      setinfoWarmup[1] =
+          (maps[index]["wh_SetInfo_WarmUp2"] != null) ? true : false;
+      setinfoWarmup[2] =
+          (maps[index]["wh_SetInfo_WarmUp3"] != null) ? true : false;
 
-      List<bool> setInfo_Main = List.filled(2, false);
-      setInfo_Main[0] = maps[index]["wh_SetInfo_Main1"] ? true : false;
-      setInfo_Main[1] = maps[index]["wh_SetInfo_Main2"] ? true : false;
+      List<bool> setinfoMain = List.filled(2, false);
+      setinfoMain[0] = maps[index]["wh_SetInfo_Main1"] != null ? true : false;
+      setinfoMain[1] = maps[index]["wh_SetInfo_Main2"] != null ? true : false;
 
-      List<bool> setInfo_Joker = List.filled(3, false);
-      setInfo_Joker[0] = maps[index]["wh_SetInfo_Joker1"] ? true : false;
-      setInfo_Joker[1] = maps[index]["wh_SetInfo_Joker2"] ? true : false;
-      setInfo_Joker[2] = maps[index]["wh_SetInfo_Joker3"] ? true : false;
+      List<bool> setinfoJoker = List.filled(3, false);
+      setinfoJoker[0] = maps[index]["wh_SetInfo_Joker1"] != null ? true : false;
+      setinfoJoker[1] = maps[index]["wh_SetInfo_Joker2"] != null ? true : false;
+      setinfoJoker[2] = maps[index]["wh_SetInfo_Joker3"] != null ? true : false;
 
-      List<bool> additional_Set = List.filled(10, false);
-      additional_Set[0] = maps[index]["wh_Additional_Set1"] ? true : false;
-      additional_Set[1] = maps[index]["wh_Additional_Set2"] ? true : false;
-      additional_Set[2] = maps[index]["wh_Additional_Set3"] ? true : false;
-      additional_Set[3] = maps[index]["wh_Additional_Set4"] ? true : false;
-      additional_Set[4] = maps[index]["wh_Additional_Set5"] ? true : false;
-      additional_Set[5] = maps[index]["wh_Additional_Set6"] ? true : false;
-      additional_Set[6] = maps[index]["wh_Additional_Set7"] ? true : false;
-      additional_Set[7] = maps[index]["wh_Additional_Set8"] ? true : false;
-      additional_Set[8] = maps[index]["wh_Additional_Set9"] ? true : false;
-      additional_Set[9] = maps[index]["wh_Additional_Set10"] ? true : false;
+      List<bool> additionalSet = List.filled(10, false);
+      additionalSet[0] =
+          maps[index]["wh_Additional_Set1"] != null ? true : false;
+      additionalSet[1] =
+          maps[index]["wh_Additional_Set2"] != null ? true : false;
+      additionalSet[2] =
+          maps[index]["wh_Additional_Set3"] != null ? true : false;
+      additionalSet[3] =
+          maps[index]["wh_Additional_Set4"] != null ? true : false;
+      additionalSet[4] =
+          maps[index]["wh_Additional_Set5"] != null ? true : false;
+      additionalSet[5] =
+          maps[index]["wh_Additional_Set6"] != null ? true : false;
+      additionalSet[6] =
+          maps[index]["wh_Additional_Set7"] != null ? true : false;
+      additionalSet[7] =
+          maps[index]["wh_Additional_Set8"] != null ? true : false;
+      additionalSet[8] =
+          maps[index]["wh_Additional_Set9"] != null ? true : false;
+      additionalSet[9] =
+          maps[index]["wh_Additional_Set10"] != null ? true : false;
+
+      bool setInfo_PR = maps[index]["wh_SetInfo_PR"] != null ? true : false;
+      String additional_Type = maps[index]["wh_Additional_Type"] ?? "";
 
       return HistoryData(
         id: maps[index]["id"] as int,
@@ -381,12 +396,12 @@ class GlobalSQLDB {
         routineRM: maps[index]["routineRM"] as int,
         wh_Week: maps[index]["wh_Week"] as int,
         wh_Day: maps[index]["wh_Day"] as int,
-        wh_SetInfo_WarmUp: setInfo_WarmUp,
-        wh_SetInfo_Main: setInfo_Main,
-        wh_SetInfo_PR: maps[index]["wh_SetInfo_PR"] as bool,
-        wh_SetInfo_Joker: setInfo_Joker,
-        wh_Additional_Type: maps[index]["wh_Additional_Type"] as String,
-        wh_Additional_Set: additional_Set,
+        wh_SetInfo_WarmUp: setinfoWarmup,
+        wh_SetInfo_Main: setinfoMain,
+        wh_SetInfo_PR: setInfo_PR,
+        wh_SetInfo_Joker: setinfoJoker,
+        wh_Additional_Type: additional_Type,
+        wh_Additional_Set: additionalSet,
       );
     });
     return list;

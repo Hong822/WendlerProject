@@ -101,7 +101,7 @@ class _TrainingViewState extends State<TrainingView> {
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("${widget.workoutOfToday}"),
+                  Text(widget.workoutOfToday),
                   const Text("25KG"),
                   ShowStopWatch(),
                   // FilledButton(
