@@ -51,8 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
               ),
               OutlinedButton(
-                onPressed: () {
-                  GlobalSQLDB.openSQFDB(); // Open DB
+                onPressed: () async {
+                  await GlobalSQLDB.openSQFDB(); // Open DB
 
                   int rm4 = 0;
                   for (int i = 0; i < _rmList.length; i++) {
@@ -73,11 +73,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     wh_Day: _curDay,
                   );
 
-                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // GlobalSQLDB.getDB();
+                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
+                  GlobalSQLDB.getDB();
 
                   Navigator.push<dynamic>(
                     context,

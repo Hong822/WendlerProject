@@ -329,17 +329,6 @@ class GlobalSQLDB {
       },
       onUpgrade: (db, oldVersion, newVersion) {},
     );
-
-    final List<Map<String, dynamic>> maps =
-        await database!.query('historyData');
-
-    print("getDB in Open");
-    if (maps.isEmpty) {
-      print("Empty");
-      return [];
-    }
-    print(maps[0]["id"]);
-    print(maps[0]["date"]);
   }
 
   static Future<List<HistoryData>> getDB() async {
@@ -351,32 +340,36 @@ class GlobalSQLDB {
     print("getDB");
     print(maps[0]["id"]);
     print(maps[0]["date"]);
+    print("============");
+    print(maps[1]["id"]);
+    print(maps[1]["date"]);
     List<HistoryData> list = List.generate(maps.length, (index) {
       List<bool> setInfo_WarmUp = List.filled(3, false);
-      setInfo_WarmUp[0] = maps[index]["wh_SetInfo_WarmUp1"] as bool;
-      setInfo_WarmUp[1] = maps[index]["wh_SetInfo_WarmUp2"] as bool;
-      setInfo_WarmUp[2] = maps[index]["wh_SetInfo_WarmUp3"] as bool;
+      print(index);
+      setInfo_WarmUp[0] = maps[index]["wh_SetInfo_WarmUp1"] ? true : false;
+      setInfo_WarmUp[1] = maps[index]["wh_SetInfo_WarmUp2"] ? true : false;
+      setInfo_WarmUp[2] = maps[index]["wh_SetInfo_WarmUp3"] ? true : false;
 
       List<bool> setInfo_Main = List.filled(2, false);
-      setInfo_Main[0] = maps[index]["wh_SetInfo_Main1"] as bool;
-      setInfo_Main[1] = maps[index]["wh_SetInfo_Main2"] as bool;
+      setInfo_Main[0] = maps[index]["wh_SetInfo_Main1"] ? true : false;
+      setInfo_Main[1] = maps[index]["wh_SetInfo_Main2"] ? true : false;
 
       List<bool> setInfo_Joker = List.filled(3, false);
-      setInfo_Joker[0] = maps[index]["wh_SetInfo_Joker1"] as bool;
-      setInfo_Joker[1] = maps[index]["wh_SetInfo_Joker2"] as bool;
-      setInfo_Joker[2] = maps[index]["wh_SetInfo_Joker3"] as bool;
+      setInfo_Joker[0] = maps[index]["wh_SetInfo_Joker1"] ? true : false;
+      setInfo_Joker[1] = maps[index]["wh_SetInfo_Joker2"] ? true : false;
+      setInfo_Joker[2] = maps[index]["wh_SetInfo_Joker3"] ? true : false;
 
       List<bool> additional_Set = List.filled(10, false);
-      additional_Set[0] = maps[index]["wh_Additional_Set1"] as bool;
-      additional_Set[1] = maps[index]["wh_Additional_Set2"] as bool;
-      additional_Set[2] = maps[index]["wh_Additional_Set3"] as bool;
-      additional_Set[3] = maps[index]["wh_Additional_Set4"] as bool;
-      additional_Set[4] = maps[index]["wh_Additional_Set5"] as bool;
-      additional_Set[5] = maps[index]["wh_Additional_Set6"] as bool;
-      additional_Set[6] = maps[index]["wh_Additional_Set7"] as bool;
-      additional_Set[7] = maps[index]["wh_Additional_Set8"] as bool;
-      additional_Set[8] = maps[index]["wh_Additional_Set9"] as bool;
-      additional_Set[9] = maps[index]["wh_Additional_Set10"] as bool;
+      additional_Set[0] = maps[index]["wh_Additional_Set1"] ? true : false;
+      additional_Set[1] = maps[index]["wh_Additional_Set2"] ? true : false;
+      additional_Set[2] = maps[index]["wh_Additional_Set3"] ? true : false;
+      additional_Set[3] = maps[index]["wh_Additional_Set4"] ? true : false;
+      additional_Set[4] = maps[index]["wh_Additional_Set5"] ? true : false;
+      additional_Set[5] = maps[index]["wh_Additional_Set6"] ? true : false;
+      additional_Set[6] = maps[index]["wh_Additional_Set7"] ? true : false;
+      additional_Set[7] = maps[index]["wh_Additional_Set8"] ? true : false;
+      additional_Set[8] = maps[index]["wh_Additional_Set9"] ? true : false;
+      additional_Set[9] = maps[index]["wh_Additional_Set10"] ? true : false;
 
       return HistoryData(
         id: maps[index]["id"] as int,
