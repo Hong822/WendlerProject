@@ -337,12 +337,6 @@ class GlobalSQLDB {
 
     if (maps.isEmpty) return [];
 
-    print("getDB");
-    print(maps[0]["id"]);
-    print(maps[0]["date"]);
-    print("============");
-    print(maps[1]["id"]);
-    print(maps[1]["date"]);
     List<HistoryData> list = List.generate(maps.length, (index) {
       List<bool> setinfoWarmup = List.filled(3, false);
       setinfoWarmup[0] =
@@ -420,7 +414,6 @@ class GlobalSQLDB {
       historyData.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
-    print("Data Insert! ${historyData.date}");
   }
 
   static Future<void> updateHistoryData(HistoryData historyData) async {
@@ -438,6 +431,15 @@ class GlobalSQLDB {
     );
   }
 
+  static Future<void> updateSpecificHistoryData(
+      int historyDataID, String updateCol, dynamic updateHistoryData) async {
+    // Get a reference to the database.
+    final db = database;
+
+    await db?.rawUpdate('UPDATE historyData SET $updateCol = ? WHERE id = ?',
+        [updateHistoryData, historyDataID]);
+  }
+
   static Future<void> deleteHistoryData(HistoryData historyData) async {
     // Get a reference to the database.
     final db = database;
@@ -450,6 +452,14 @@ class GlobalSQLDB {
       // Pass the Dog's id as a whereArg to prevent SQL injection.
       whereArgs: [historyData.id],
     );
+  }
+
+  static Future<void> ClearHistoryData() async {
+    // Get a reference to the database.
+    final db = database;
+
+    // Remove the Dog from the database.
+    await db?.rawDelete("DELETE FROM historyData");
   }
 }
 

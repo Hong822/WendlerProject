@@ -54,6 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () async {
                   await GlobalSQLDB.openSQFDB(); // Open DB
 
+                  // GlobalSQLDB.ClearHistoryData();
+
                   int rm4 = 0;
                   for (int i = 0; i < _rmList.length; i++) {
                     rm4 += _rmList[i];
@@ -62,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   HistoryData newHistoryData = HistoryData(
                     id: 10,
-                    date: DateTime.now().day.toString(),
+                    date: DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
                     routine: _workoutOfToday,
                     weight: double.parse(
                         PreferenceController.getString('WEIGHT', '0')),
@@ -73,11 +75,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     wh_Day: _curDay,
                   );
 
+                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
                   // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
                   // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // List<HistoryData> getData = await GlobalSQLDB.getDB();
+                  // await GlobalSQLDB.updateSpecificHistoryData(3, "date", "test"); // 데이터 넣기
+                  List<HistoryData> getData = await GlobalSQLDB.getDB();
+                  for(int i = 0; i< getData.length; i++){
+                    print(getData[i].date);
+                  }
 
                   Navigator.push<dynamic>(
                     context,
