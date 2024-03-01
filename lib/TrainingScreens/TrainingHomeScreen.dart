@@ -36,7 +36,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   String contentOfPage2 = "";
   int curRoutineIdx = 0;
 
-  final int _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
+  final int _curWeek =
+      int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
 
   void handleStartStop() {
     if (stopwatch.isRunning) {
@@ -124,8 +125,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                ShowStopWatch(),
-                BottomButton(),
+                showStopWatch(),
+                bottomButton(),
               ],
             )
           ],
@@ -165,15 +166,22 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     if (widget.weightList[curRoutineIdx] == 0) {
       contentOfPage += "휴식 시간입니다.";
     } else {
-      if (curRoutineIdx < 6) {
+      if (curRoutineIdx <= 5) {
         contentOfPage += "워밍업 세트입니다.\n";
-      } else if (6 <= curRoutineIdx && curRoutineIdx < 10) {
+      } else if (6 <= curRoutineIdx && curRoutineIdx <= 9) {
         contentOfPage += "메인 세트입니다.\n";
-      } else if (10 <= curRoutineIdx && curRoutineIdx < 13) {
+      } else if (10 <= curRoutineIdx && curRoutineIdx <= 11) {
         contentOfPage += "PR 세트입니다.\n";
-      } else if (13 <= curRoutineIdx && curRoutineIdx < 19) {
+      } else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
         contentOfPage += "Joker 세트입니다.\n";
       }
+      //
+      // String workoutProgram = PreferenceController.getString('WORKOUTPROGRAM', "FSL");
+      // if (workoutProgram == "FSL"){}
+      // else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
+      //   contentOfPage += "Joker 세트입니다.\n";
+      // }
+
       contentOfPage +=
           "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
     }
@@ -190,7 +198,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     }
   }
 
-  BottomButton() {
+  bottomButton() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -203,7 +211,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         //   child: const Text("타이머 리셋"),
         // ),
         FilledButton(
-          onPressed: () {
+          onPressed: () async {
+            if (widget.weightList[curRoutineIdx] != 0) {
+              setHistoryData(widget.historyData);
+              await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
+              // await Global
+            }
             setState(() {
               if (bPage1Visible) {
                 _offsetAnimationPage1 = Tween<Offset>(
@@ -238,7 +251,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  ShowStopWatch() {
+  showStopWatch() {
     var milli = stopwatch.elapsed.inMilliseconds;
 
     // String milliseconds = (milli % 1000)
@@ -254,7 +267,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     return Text("$minutes:$seconds");
   }
 
-  ShowGetReadyPopup() {
+  showGetReadyPopup() {
     if (bShowReadyPopup) {
       var milli = stopwatch.elapsed.inMilliseconds;
 
@@ -272,5 +285,27 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       );
     }
     return;
+  }
+
+  void setHistoryData(HistoryData historyData) {
+    if (curRoutineIdx == 0) {
+      historyData.wh_SetInfo_WarmUp![0] = true;
+    } else if (curRoutineIdx == 2) {
+      historyData.wh_SetInfo_WarmUp![1] = true;
+    } else if (curRoutineIdx == 4) {
+      historyData.wh_SetInfo_WarmUp![2] = true;
+    } else if (curRoutineIdx == 6) {
+      historyData.wh_SetInfo_Main![0] = true;
+    } else if (curRoutineIdx == 8) {
+      historyData.wh_SetInfo_Main![1] = true;
+    } else if (curRoutineIdx == 10) {
+      historyData.wh_SetInfo_PR = true;
+    } else if (curRoutineIdx == 12) {
+      historyData.wh_SetInfo_Joker![0] = true;
+    } else if (curRoutineIdx == 14) {
+      historyData.wh_SetInfo_Joker![1] = true;
+    } else if (curRoutineIdx == 16) {
+      historyData.wh_SetInfo_Joker![2] = true;
+    }
   }
 }
