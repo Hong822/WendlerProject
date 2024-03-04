@@ -52,10 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OutlinedButton(
                 onPressed: () async {
-                  // await GlobalSQLDB.ClearHistoryData(); // Open DB
+                  await GlobalSQLDB.ClearHistoryData(); // Open DB
                   await GlobalSQLDB.openSQFDB(); // Open DB
-
-                  // GlobalSQLDB.ClearHistoryData();
 
                   int rm4 = 0;
                   for (int i = 0; i < _rmList.length; i++) {
@@ -65,7 +63,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   HistoryData newHistoryData = HistoryData(
                     id: 10,
-                    date: DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
+                    date:
+                        DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
                     routine: _workoutOfToday,
                     weight: double.parse(
                         PreferenceController.getString('WEIGHT', '0')),
@@ -74,6 +73,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     routineRM: _rmToday,
                     wh_Week: _curWeek,
                     wh_Day: _curDay,
+                    wh_SetInfo_WarmUp: List.filled(3, false),
+                    wh_SetInfo_Main: List.filled(2, false),
+                    wh_SetInfo_PR: false,
+                    wh_SetInfo_Joker: List.filled(3, false),
+                    wh_Additional_Type: "", // ToDo: get Workout Type
+                    wh_Additional_Set: List.filled(10, false),
                   );
 
                   await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
@@ -81,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
                   // await GlobalSQLDB.updateSpecificHistoryData(3, "date", "test"); // 데이터 넣기
                   List<HistoryData> getData = await GlobalSQLDB.getDB();
-                  for(int i = 0; i< getData.length; i++){
+                  for (int i = 0; i < getData.length; i++) {
                     print(getData[i].date);
                   }
 

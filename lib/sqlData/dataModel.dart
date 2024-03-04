@@ -8,12 +8,12 @@ class HistoryData {
   int routineRM;
   int wh_Week;
   int wh_Day;
-  List<bool>? wh_SetInfo_WarmUp = List.filled(3, false);
-  List<bool>? wh_SetInfo_Main = List.filled(2, false);
-  bool? wh_SetInfo_PR;
-  List<bool>? wh_SetInfo_Joker = List.filled(3, false);
-  String? wh_Additional_Type;
-  List<bool>? wh_Additional_Set = List.filled(10, false);
+  List<bool>? wh_SetInfo_WarmUp;
+  List<bool>? wh_SetInfo_Main;
+  bool wh_SetInfo_PR = false;
+  List<bool>? wh_SetInfo_Joker;
+  String wh_Additional_Type = "";
+  List<bool>? wh_Additional_Set;
 
   HistoryData({
     this.id,
@@ -25,12 +25,12 @@ class HistoryData {
     required this.routineRM,
     required this.wh_Week,
     required this.wh_Day,
-     this.wh_SetInfo_WarmUp,
-     this.wh_SetInfo_Main,
-     this.wh_SetInfo_PR,
-     this.wh_SetInfo_Joker,
-     this.wh_Additional_Type,
-     this.wh_Additional_Set,
+    required this.wh_SetInfo_WarmUp,
+    required this.wh_SetInfo_Main,
+    required this.wh_SetInfo_PR,
+    required this.wh_SetInfo_Joker,
+    required this.wh_Additional_Type,
+    required this.wh_Additional_Set,
   });
 
   Map<String, dynamic> toMap() {
