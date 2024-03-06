@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/globals.dart';
 
+import '../HomeScreen.dart';
 import '../sqlData/dataModel.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
@@ -35,6 +36,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   String contentOfPage1 = "";
   String contentOfPage2 = "";
   int curRoutineIdx = 0;
+  bool _bRoutineFinish = false;
 
   final int _curWeek =
       int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
@@ -162,39 +164,46 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   String _getRoutineContent(bool bPage1) {
-    String contentOfPage = "${widget.workoutOfToday}\n";
-    if (widget.weightList[curRoutineIdx] == 0) {
-      contentOfPage += "휴식 시간입니다.";
-    } else {
-      if (curRoutineIdx <= 5) {
-        contentOfPage += "워밍업 세트입니다.\n";
-      } else if (6 <= curRoutineIdx && curRoutineIdx <= 9) {
-        contentOfPage += "메인 세트입니다.\n";
-      } else if (10 <= curRoutineIdx && curRoutineIdx <= 11) {
-        contentOfPage += "PR 세트입니다.\n";
-      } else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
-        contentOfPage += "Joker 세트입니다.\n";
+    if (_bRoutineFinish == false) {
+      print("curRoutineIdx = $curRoutineIdx");
+      print("weight = ${widget.weightList[curRoutineIdx]}");
+      print(widget.weightList);
+      String contentOfPage = "${widget.workoutOfToday}\n";
+      if (widget.weightList[curRoutineIdx] == 0) {
+        contentOfPage += "휴식 시간입니다.";
+      } else {
+        if (curRoutineIdx <= 5) {
+          contentOfPage += "워밍업 세트입니다.\n";
+        } else if (6 <= curRoutineIdx && curRoutineIdx <= 9) {
+          contentOfPage += "메인 세트입니다.\n";
+        } else if (10 <= curRoutineIdx && curRoutineIdx <= 11) {
+          contentOfPage += "PR 세트입니다.\n";
+        } else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
+          contentOfPage += "Joker 세트입니다.\n";
+        }
+        //
+        // String workoutProgram = PreferenceController.getString('WORKOUTPROGRAM', "FSL");
+        // if (workoutProgram == "FSL"){}
+        // else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
+        //   contentOfPage += "Joker 세트입니다.\n";
+        // }
+
+        contentOfPage +=
+            "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
       }
-      //
-      // String workoutProgram = PreferenceController.getString('WORKOUTPROGRAM', "FSL");
-      // if (workoutProgram == "FSL"){}
-      // else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
-      //   contentOfPage += "Joker 세트입니다.\n";
-      // }
 
-      contentOfPage +=
-          "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
-    }
+      print("bPage1 = $bPage1, bPage1Visible = $bPage1Visible");
+      print(contentOfPage);
 
-    print("bPage1 = $bPage1, bPage1Visible = $bPage1Visible");
-    print(contentOfPage);
-
-    if (bPage1 == true) {
-      return contentOfPage1 =
-          (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
+      if (bPage1 == true) {
+        return contentOfPage1 =
+            (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
+      } else {
+        return contentOfPage2 =
+            (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
+      }
     } else {
-      return contentOfPage2 =
-          (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
+      return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
     }
   }
 
@@ -212,38 +221,53 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         // ),
         FilledButton(
           onPressed: () async {
-            if (widget.weightList[curRoutineIdx] != 0) {
-              setHistoryData(widget.historyData);
-              await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
-              // await Global
-            }
-            setState(() {
-              if (bPage1Visible) {
-                _offsetAnimationPage1 = Tween<Offset>(
-                  begin: const Offset(0, 0),
-                  end: const Offset(-1.0, 0.0),
-                ).animate(_animationController);
-
-                _offsetAnimationPage2 = Tween<Offset>(
-                  begin: const Offset(1.0, 0.0),
-                  end: const Offset(0, 0),
-                ).animate(_animationController);
-              } else {
-                _offsetAnimationPage1 = Tween<Offset>(
-                  begin: const Offset(1.0, 0.0),
-                  end: const Offset(0, 0),
-                ).animate(_animationController);
-
-                _offsetAnimationPage2 = Tween<Offset>(
-                  begin: const Offset(0, 0),
-                  end: const Offset(-1.0, 0.0),
-                ).animate(_animationController);
+            if (_bRoutineFinish == false) {
+              if (widget.weightList[curRoutineIdx] != 0) {
+                setHistoryData(widget.historyData);
+                await GlobalSQLDB.updateHistoryData(
+                    widget.historyData); // 데이터 넣기
+                // await Global
               }
-              bPage1Visible = !bPage1Visible;
-              _animationController.forward(from: 0.0);
-            });
-            if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
-                curRoutineIdx) curRoutineIdx++;
+              setState(() {
+                if (bPage1Visible) {
+                  _offsetAnimationPage1 = Tween<Offset>(
+                    begin: const Offset(0, 0),
+                    end: const Offset(-1.0, 0.0),
+                  ).animate(_animationController);
+
+                  _offsetAnimationPage2 = Tween<Offset>(
+                    begin: const Offset(1.0, 0.0),
+                    end: const Offset(0, 0),
+                  ).animate(_animationController);
+                } else {
+                  _offsetAnimationPage1 = Tween<Offset>(
+                    begin: const Offset(1.0, 0.0),
+                    end: const Offset(0, 0),
+                  ).animate(_animationController);
+
+                  _offsetAnimationPage2 = Tween<Offset>(
+                    begin: const Offset(0, 0),
+                    end: const Offset(-1.0, 0.0),
+                  ).animate(_animationController);
+                }
+                bPage1Visible = !bPage1Visible;
+                _animationController.forward(from: 0.0);
+              });
+
+              if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
+                  curRoutineIdx)
+                curRoutineIdx++;
+              else {
+                _bRoutineFinish = true;
+              }
+            } else {
+              Navigator.push<dynamic>(
+                context,
+                MaterialPageRoute<dynamic>(
+                  builder: (BuildContext context) => const HomeScreen(),
+                ),
+              );
+            }
           },
           child: const Text("완료"),
         ),
