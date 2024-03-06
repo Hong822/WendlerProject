@@ -461,6 +461,14 @@ class GlobalSQLDB {
     // Remove the Dog from the database.
     await db?.rawDelete("DELETE FROM historyData");
   }
+
+  static Future<void> DeleteHistoryData() async {
+    // Get a reference to the database.
+    // Remove the Dog from the database.
+    String databasePath = await getDatabasesPath();
+    String path = "$databasePath/WorkoutHistory.db";
+    await databaseFactory.deleteDatabase(path);
+  }
 }
 
 class Util {

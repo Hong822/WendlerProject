@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OutlinedButton(
                 onPressed: () async {
-                  await GlobalSQLDB.ClearHistoryData(); // Open DB
+                  await GlobalSQLDB.DeleteHistoryData(); // Open DB
                   await GlobalSQLDB.openSQFDB(); // Open DB
 
                   int rm4 = 0;
