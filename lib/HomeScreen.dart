@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               OutlinedButton(
                 onPressed: () async {
-                  await GlobalSQLDB.DeleteHistoryData(); // Open DB
+                  // await GlobalSQLDB.DeleteHistoryData(); // Open DB
                   await GlobalSQLDB.openSQFDB(); // Open DB
 
                   int rm4 = 0;
@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   int rm3 = rm4 - _rmList[1];
 
                   HistoryData newHistoryData = HistoryData(
-                    id: 10,
+                  id: await GlobalSQLDB.getLastHistoryData().id + 1,
                     date:
                         DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
                     routine: _workoutOfToday,
