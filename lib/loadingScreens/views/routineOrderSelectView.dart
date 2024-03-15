@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../globals.dart';
+import '../../globals/globalPreferenceController.dart';
+import '../../globals/globalVariables.dart';
 
 class RoutineOrderSelectView extends StatefulWidget {
   final AnimationController animationController;

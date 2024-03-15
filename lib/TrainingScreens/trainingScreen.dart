@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:wendler_fitness/globals.dart';
 
-import '../HomeScreen.dart';
+import '../homeScreen.dart';
+import '../globals/globalPreferenceController.dart';
+import '../globals/globalSQLDB.dart';
+import '../globals/globalVariables.dart';
 import '../sqlData/dataModel.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
@@ -24,15 +26,18 @@ class TrainingHomeScreen extends StatefulWidget {
 
 class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<Offset> _offsetAnimationPage1;
-  late Animation<Offset> _offsetAnimationPage2;
-  bool bPage1Visible = true;
-
+  // Timer Variables
   late Stopwatch stopwatch;
   late Timer t;
   bool bShowReadyPopup = false;
 
+  // Animation Variables
+  late AnimationController _animationController;
+  late Animation<Offset> _offsetAnimationPage1;
+  late Animation<Offset> _offsetAnimationPage2;
+
+  // Page setup Variables
+  bool bPage1Visible = true;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
   int curRoutineIdx = 0;
@@ -64,7 +69,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   void settingAnimation() {
     _offsetAnimationPage1 = Tween<Offset>(
       begin: const Offset(1.0, 0.0),
-      // begin: Offset.zero,
       end: Offset.zero,
     ).animate(_animationController);
 
@@ -90,20 +94,17 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     //     // }
     //   },
     // );
-
     settingAnimation();
     _animationController.forward();
 
     settingStopwatch();
     // handleStartStop();
-
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     double statusBar = MediaQuery.of(context).viewPadding.top;
-    // print("build / bPage1Visible = ${bPage1Visible}");
     return Scaffold(
       body: Padding(
         padding: EdgeInsets.only(top: statusBar),
@@ -137,7 +138,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  Widget trainingView(Animation<Offset> offsetAnimation, bool bPage1) {
+  Widget trainingView(Animation<Offset> offsetAnimation, bool bViewIdentifierPage1) {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
@@ -147,12 +148,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       child: SlideTransition(
         position: offsetAnimation,
         child: Container(
-          color: (bPage1 == true) ? Colors.green : Colors.blue,
+          color: (bViewIdentifierPage1 == true) ? Colors.green : Colors.blue,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                _getRoutineContent(bPage1),
+                _getRoutineContent(bViewIdentifierPage1),
                 textAlign: TextAlign.center,
               ),
               // const Text("25KG"),
@@ -163,11 +164,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  String _getRoutineContent(bool bPage1) {
+  String _getRoutineContent(bool bViewIdentifierPage1) {
     if (_bRoutineFinish == false) {
-      print("curRoutineIdx = $curRoutineIdx");
-      print("weight = ${widget.weightList[curRoutineIdx]}");
-      print(widget.weightList);
       String contentOfPage = "${widget.workoutOfToday}\n";
       if (widget.weightList[curRoutineIdx] == 0) {
         contentOfPage += "휴식 시간입니다.";
@@ -192,10 +190,10 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
       }
 
-      print("bPage1 = $bPage1, bPage1Visible = $bPage1Visible");
+      print("bPage1 = $bViewIdentifierPage1, bPage1Visible = $bPage1Visible");
       print(contentOfPage);
 
-      if (bPage1 == true) {
+      if (bViewIdentifierPage1 == true) {
         return contentOfPage1 =
             (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
       } else {
@@ -229,35 +227,15 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
                 // await Global
               }
               setState(() {
-                if (bPage1Visible) {
-                  _offsetAnimationPage1 = Tween<Offset>(
-                    begin: const Offset(0, 0),
-                    end: const Offset(-1.0, 0.0),
-                  ).animate(_animationController);
-
-                  _offsetAnimationPage2 = Tween<Offset>(
-                    begin: const Offset(1.0, 0.0),
-                    end: const Offset(0, 0),
-                  ).animate(_animationController);
-                } else {
-                  _offsetAnimationPage1 = Tween<Offset>(
-                    begin: const Offset(1.0, 0.0),
-                    end: const Offset(0, 0),
-                  ).animate(_animationController);
-
-                  _offsetAnimationPage2 = Tween<Offset>(
-                    begin: const Offset(0, 0),
-                    end: const Offset(-1.0, 0.0),
-                  ).animate(_animationController);
-                }
+                setPageSlideAnimation(bPage1Visible);
                 bPage1Visible = !bPage1Visible;
                 _animationController.forward(from: 0.0);
               });
 
               if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
-                  curRoutineIdx)
+                  curRoutineIdx) {
                 curRoutineIdx++;
-              else {
+              } else {
                 _bRoutineFinish = true;
               }
             } else {
@@ -312,24 +290,39 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   void setHistoryData(HistoryData historyData) {
-    if (curRoutineIdx == 0) {
-      historyData.wh_SetInfo_WarmUp![0] = true;
-    } else if (curRoutineIdx == 2) {
-      historyData.wh_SetInfo_WarmUp![1] = true;
-    } else if (curRoutineIdx == 4) {
-      historyData.wh_SetInfo_WarmUp![2] = true;
-    } else if (curRoutineIdx == 6) {
-      historyData.wh_SetInfo_Main![0] = true;
-    } else if (curRoutineIdx == 8) {
-      historyData.wh_SetInfo_Main![1] = true;
-    } else if (curRoutineIdx == 10) {
+    int newRoutineIdx = curRoutineIdx ~/ 2;
+    if (newRoutineIdx <= 2) {
+      historyData.wh_SetInfo_WarmUp![newRoutineIdx] = true;
+    } else if (3 <= newRoutineIdx && newRoutineIdx <= 4) {
+      historyData.wh_SetInfo_Main![newRoutineIdx - 3] = true;
+    } else if (newRoutineIdx == 5) {
       historyData.wh_SetInfo_PR = true;
-    } else if (curRoutineIdx == 12) {
-      historyData.wh_SetInfo_Joker![0] = true;
-    } else if (curRoutineIdx == 14) {
-      historyData.wh_SetInfo_Joker![1] = true;
-    } else if (curRoutineIdx == 16) {
-      historyData.wh_SetInfo_Joker![2] = true;
+    } else if (6 <= newRoutineIdx && newRoutineIdx <= 8) {
+      historyData.wh_SetInfo_Joker![newRoutineIdx - 6] = true;
+    }
+  }
+
+  void setPageSlideAnimation(bool bPage1Visible) {
+    if (bPage1Visible) {
+      _offsetAnimationPage1 = Tween<Offset>(
+        begin: const Offset(0, 0),
+        end: const Offset(-1.0, 0.0),
+      ).animate(_animationController);
+
+      _offsetAnimationPage2 = Tween<Offset>(
+        begin: const Offset(1.0, 0.0),
+        end: const Offset(0, 0),
+      ).animate(_animationController);
+    } else {
+      _offsetAnimationPage1 = Tween<Offset>(
+        begin: const Offset(1.0, 0.0),
+        end: const Offset(0, 0),
+      ).animate(_animationController);
+
+      _offsetAnimationPage2 = Tween<Offset>(
+        begin: const Offset(0, 0),
+        end: const Offset(-1.0, 0.0),
+      ).animate(_animationController);
     }
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../globals.dart';
+import '../../globals/globalPreferenceController.dart';
+import '../../globals/globalVariables.dart';
 
 class SexSelectView extends StatefulWidget {
   final AnimationController animationController;
@@ -131,8 +131,7 @@ class _SexSelectViewState extends State<SexSelectView> {
                           PreferenceController.setString('WEEKNUMBER', "1");
                           PreferenceController.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
-                            GlobalVariables
-                                .get_loadingScreen_Screen2(),
+                            GlobalVariables.get_loadingScreen_Screen2(),
                           );
                         },
                         child: const Text(

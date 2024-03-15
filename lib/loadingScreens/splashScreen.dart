@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/loadingScreens/preConfigScreen.dart';
-import 'package:wendler_fitness/globals.dart';
-
-import '../HomeScreen.dart';
+import '../homeScreen.dart';
+import '../globals/globalPreferenceController.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../../globals.dart';
+import '../../globals/globalVariables.dart';
 
 class ConfigurationFinishView extends StatefulWidget {
   final AnimationController animationController;

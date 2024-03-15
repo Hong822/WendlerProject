@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:wendler_fitness/TrainingScreens/TrainingHomeScreen.dart';
+import 'package:wendler_fitness/TrainingScreens/trainingScreen.dart';
 import 'package:intl/intl.dart';
 import 'package:wendler_fitness/sqlData/dataModel.dart';
-import 'globals.dart';
+import 'globals/globalSQLDB.dart';
+import 'globals/globalUtils.dart';
+import 'globals/globalVariables.dart';
+import 'globals/globalPreferenceController.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -54,41 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () async {
                   // await GlobalSQLDB.DeleteHistoryData(); // Open DB
                   await GlobalSQLDB.openSQFDB(); // Open DB
-
-                  int rm4 = 0;
-                  for (int i = 0; i < _rmList.length; i++) {
-                    rm4 += _rmList[i];
-                  }
-                  int rm3 = rm4 - _rmList[1];
-
-                  HistoryData newHistoryData = HistoryData(
-                  id: await GlobalSQLDB.getLastHistoryData().id + 1,
-                    date:
-                        DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
-                    routine: _workoutOfToday,
-                    weight: double.parse(
-                        PreferenceController.getString('WEIGHT', '0')),
-                    rm4: rm4,
-                    rm3: rm3,
-                    routineRM: _rmToday,
-                    wh_Week: _curWeek,
-                    wh_Day: _curDay,
-                    wh_SetInfo_WarmUp: List.filled(3, false),
-                    wh_SetInfo_Main: List.filled(2, false),
-                    wh_SetInfo_PR: false,
-                    wh_SetInfo_Joker: List.filled(3, false),
-                    wh_Additional_Type: "", // ToDo: get Workout Type
-                    wh_Additional_Set: List.filled(10, false),
-                  );
-
+                  HistoryData newHistoryData = setNewHistoryData();
                   await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  // await GlobalSQLDB.updateSpecificHistoryData(3, "date", "test"); // 데이터 넣기
-                  List<HistoryData> getData = await GlobalSQLDB.getDB();
-                  for (int i = 0; i < getData.length; i++) {
-                    print(getData[i].date);
-                  }
+                  PreferenceController.setString(
+                      'LASTID', newHistoryData.id.toString());
 
                   Navigator.push<dynamic>(
                     context,
@@ -160,8 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Util().mRound(tm * weightPercentage[_curWeek][i], weighStep);
     }
 
-    print("tm = $tm");
-    print(_weightList);
+    // print("tm = $tm");
+    // print(_weightList);
   }
 
   Widget getRoutineOfToday() {
@@ -232,6 +204,33 @@ class _HomeScreenState extends State<HomeScreen> {
     return Text(
       returnString,
       textAlign: TextAlign.center,
+    );
+  }
+
+  HistoryData setNewHistoryData() {
+    int rm4 = 0;
+    for (int i = 0; i < _rmList.length; i++) {
+      rm4 += _rmList[i];
+    }
+    int rm3 = rm4 - _rmList[1]; // subtract Mil Press's RM for rm3
+
+    return HistoryData(
+      id: int.parse(PreferenceController.getString('LASTID', '0')) + 1,
+      date: DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
+      routine: _workoutOfToday,
+      weight: double.parse(PreferenceController.getString('WEIGHT', '0')),
+      rm4: rm4,
+      rm3: rm3,
+      routineRM: _rmToday,
+      wh_Week: _curWeek,
+      wh_Day: _curDay,
+      wh_SetInfo_WarmUp: List.filled(3, false),
+      wh_SetInfo_Main: List.filled(2, false),
+      wh_SetInfo_PR: false,
+      wh_SetInfo_Joker: List.filled(3, false),
+      wh_Additional_Type: "",
+      // ToDo: get Workout Type
+      wh_Additional_Set: List.filled(10, false),
     );
   }
 }

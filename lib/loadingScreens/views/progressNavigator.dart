@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wendler_fitness/globals.dart';
+import '../../globals/globalVariables.dart';
 
 class PageIdxNavigator extends StatelessWidget {
   final AnimationController animationController;

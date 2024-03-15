@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
-import 'package:wendler_fitness/HomeScreen.dart';
+import 'package:wendler_fitness/homeScreen.dart';
 import 'package:wendler_fitness/loadingScreens/views/progressNavigator.dart';
 import 'package:wendler_fitness/loadingScreens/views/configurationFinishView.dart';
 import 'package:wendler_fitness/loadingScreens/views/programSelectView.dart';
@@ -10,8 +10,7 @@ import 'package:wendler_fitness/loadingScreens/views/rmInputView.dart';
 import 'package:wendler_fitness/loadingScreens/views/routineOrderSelectView.dart';
 import 'package:wendler_fitness/loadingScreens/views/sexSelectView.dart';
 import 'package:wendler_fitness/loadingScreens/views/weightInputView.dart';
-
-import '../../globals.dart';
+import '../globals/globalVariables.dart';
 
 class PreConfigScreen extends StatefulWidget {
   const PreConfigScreen({super.key});
