@@ -53,7 +53,7 @@ class GlobalVariables {
 
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
-  static List<List<double>> weightPercentages = [
+  static List<List<double>> mainRoutineWeightPercentage = [
     [
       // Week1
       0.4, // warming up
@@ -74,9 +74,6 @@ class GlobalVariables {
       0, // Joker
       1.1, // Joker
       0, // Joker
-      0.65, // F.S.L
-      0.75, // S.S.L
-      0.5, // B.B.B
     ],
     [
       // Week 2
@@ -98,9 +95,6 @@ class GlobalVariables {
       0, // Joker
       1.15, // Joker
       0, // Joker
-      0.7, // F.S.L
-      0.8, // S.S.L
-      0.5, // B.B.B
     ],
     [
       // Week 3
@@ -122,9 +116,6 @@ class GlobalVariables {
       0, // Joker
       1.20, // Joker
       0, // Joker
-      0.75, // F.S.L
-      0.85, // S.S.L
-      0.5, // B.B.B
     ],
     [
       // Week 4
@@ -134,6 +125,30 @@ class GlobalVariables {
       0, // Deloading
       0.6, // Deloading
     ]
+  ];
+
+  static List<List<double>> extraRoutineWeightPercentage = [
+    [
+      // Week1
+      0.65, // F.S.L
+      0.75, // S.S.L
+      0.5, // B.B.B
+      0.5, // D.D.D
+    ],
+    [
+      // Week 2
+      0.7, // F.S.L
+      0.8, // S.S.L
+      0.5, // B.B.B
+      0.5, // D.D.D
+    ],
+    [
+      // Week 3
+      0.75, // F.S.L
+      0.85, // S.S.L
+      0.5, // B.B.B
+      0.5, // D.D.D
+    ],
   ];
 
   static List<List<int>> setCounter = [
@@ -219,7 +234,11 @@ class GlobalVariables {
     ]
   ];
 
-  static List<List<double>> get_weightPercentage() => weightPercentages;
+  static List<List<double>> get_mainRoutineWeightPercentage() =>
+      mainRoutineWeightPercentage;
+
+  static List<List<double>> get_extraRoutineWeightPercentage() =>
+      extraRoutineWeightPercentage;
 
   static List<List<int>> get_setCounter() => setCounter;
 }
