@@ -19,7 +19,10 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _extraRoutineWeight;
   late String _workoutOfToday;
   late final List<int> _rmList = List.filled(4, 0);
+
+  final int _weighStep = 5;
   late int _rmToday;
+  late int _tmToday;
 
   late int _curDay;
   late int _curWeek;
@@ -99,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _retreiveTodayWorkoutRoutine() {
     _curDay = int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
-    _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0')) - 1;
+    _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
     List<String> routineOrder =
         PreferenceController.getStringList('ROUTINEORDER');
     _workoutOfToday = routineOrder[_curDay];
@@ -133,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     var f = NumberFormat('###,###,###', 'en_US');
 
-    if (_curWeek % 3 == 0) {
+    if (_curWeek == 3) {
     } else {
       int setCnt = 1;
       int weightIdx = 0;
@@ -166,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Joker Set
       setCnt = 1;
-      for (weightIdx; weightIdx < 18; weightIdx++) {
+      for (weightIdx; weightIdx < 17; weightIdx++) {
         if (_mainRoutineWeightList[weightIdx] == 0) continue;
         returnString +=
             "조커세트 $setCnt: ${f.format(_mainRoutineWeightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
@@ -235,14 +238,12 @@ class _HomeScreenState extends State<HomeScreen> {
       // if (workoutOfToday == "BENCHPRESS")
       _rmToday = _rmList[3];
     }
+
+    // calculate TM
+    _tmToday = Util().mRound(_rmToday * 0.9, _weighStep);
   }
 
   void _setRoutineWeight() {
-    const int weighStep = 5;
-
-    // calculate TM
-    int tm = Util().mRound(_rmToday * 0.9, weighStep);
-
     // Set MainRoutine's WeightList
     List<List<double>> mainRoutineWeightPercentage =
         GlobalVariables.get_mainRoutineWeightPercentage();
@@ -250,8 +251,8 @@ class _HomeScreenState extends State<HomeScreen> {
         List.filled(mainRoutineWeightPercentage[_curWeek].length, 0);
 
     for (int i = 0; i < mainRoutineWeightPercentage[_curWeek].length; i++) {
-      _mainRoutineWeightList[i] = Util()
-          .mRound(tm * mainRoutineWeightPercentage[_curWeek][i], weighStep);
+      _mainRoutineWeightList[i] = Util().mRound(
+          _tmToday * mainRoutineWeightPercentage[_curWeek][i], _weighStep);
     }
 
     // Set extra Routine's Weight
@@ -260,17 +261,18 @@ class _HomeScreenState extends State<HomeScreen> {
     String extraRoutine =
         PreferenceController.getString("WORKOUTPROGRAM", "F.S.L");
     if (extraRoutine == "F.S.L") {
-      _extraRoutineWeight =
-          Util().mRound(extraRoutineWeightPercentage[_curWeek][0], weighStep);
+      _extraRoutineWeight = Util().mRound(
+          _tmToday * extraRoutineWeightPercentage[_curWeek][0], _weighStep);
+      print(_extraRoutineWeight);
     } else if (extraRoutine == "S.S.L") {
-      _extraRoutineWeight =
-          Util().mRound(extraRoutineWeightPercentage[_curWeek][1], weighStep);
+      _extraRoutineWeight = Util().mRound(
+          _tmToday * extraRoutineWeightPercentage[_curWeek][1], _weighStep);
     } else if (extraRoutine == "B.B.B") {
-      _extraRoutineWeight =
-          Util().mRound(extraRoutineWeightPercentage[_curWeek][2], weighStep);
+      _extraRoutineWeight = Util().mRound(
+          _tmToday * extraRoutineWeightPercentage[_curWeek][2], _weighStep);
     } else {
-      _extraRoutineWeight =
-          Util().mRound(extraRoutineWeightPercentage[_curWeek][3], weighStep);
+      _extraRoutineWeight = Util().mRound(
+          _tmToday * extraRoutineWeightPercentage[_curWeek][3], _weighStep);
     }
   }
 }

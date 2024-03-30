@@ -138,7 +138,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  Widget trainingView(Animation<Offset> offsetAnimation, bool bViewIdentifierPage1) {
+  Widget trainingView(
+      Animation<Offset> offsetAnimation, bool bViewIdentifierPage1) {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
@@ -165,8 +166,14 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   String _getRoutineContent(bool bViewIdentifierPage1) {
-    if (_bRoutineFinish == false) {
+    // if (_bRoutineFinish == false) {
       String contentOfPage = "${widget.workoutOfToday}\n";
+
+      // print("\n\nRoutine Content Check - Page1 is $bViewIdentifierPage1");
+      // print("${widget.weightList}");
+      // print("${widget.weightList.length}");
+      // print("$curRoutineIdx");
+      // print("${widget.weightList[curRoutineIdx]}\n");
       if (widget.weightList[curRoutineIdx] == 0) {
         contentOfPage += "휴식 시간입니다.";
       } else {
@@ -187,22 +194,13 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         // }
 
         contentOfPage +=
-            "${widget.weightList[curRoutineIdx]} * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}";
+            "${widget.weightList[curRoutineIdx]}kg * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}번";
       }
-
-      print("bPage1 = $bViewIdentifierPage1, bPage1Visible = $bPage1Visible");
-      print(contentOfPage);
-
-      if (bViewIdentifierPage1 == true) {
-        return contentOfPage1 =
-            (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
-      } else {
-        return contentOfPage2 =
-            (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
-      }
-    } else {
-      return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
-    }
+      return addRoutineCompleteMessage(contentOfPage, bViewIdentifierPage1);
+    // } else {
+    //   print("오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.");
+    //   return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
+    // }
   }
 
   bottomButton() {
@@ -232,7 +230,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
                 _animationController.forward(from: 0.0);
               });
 
-              if (GlobalVariables.get_setCounter()[_curWeek].length - 2 >
+              // print("\n\nIdx Check");
+              // print(_curWeek);
+              // print(GlobalVariables.get_setCounter()[_curWeek]);
+              // print("${GlobalVariables.get_setCounter()[_curWeek].length} / $curRoutineIdx");
+              // print(GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]);
+              if (GlobalVariables.get_setCounter()[_curWeek].length -1  >
                   curRoutineIdx) {
                 curRoutineIdx++;
               } else {
@@ -323,6 +326,25 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         begin: const Offset(0, 0),
         end: const Offset(-1.0, 0.0),
       ).animate(_animationController);
+    }
+  }
+
+  String addRoutineCompleteMessage(
+      String contentOfPage, bool bViewIdentifierPage1) {
+    print("addRoutineCompleteMessage");
+    print("bViewIdentifierPage1 = $bViewIdentifierPage1 / bPage1Visible = $bPage1Visible");
+    if (bViewIdentifierPage1 == true) {
+      contentOfPage1 =
+          (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
+
+      print("_bRoutineFinish = $_bRoutineFinish / contentOfPage1 = $contentOfPage1");
+      return contentOfPage1;
+    } else {
+      contentOfPage2 =
+          (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
+
+      print("_bRoutineFinish = $_bRoutineFinish / contentOfPage2 = $contentOfPage2");
+      return contentOfPage2;
     }
   }
 }

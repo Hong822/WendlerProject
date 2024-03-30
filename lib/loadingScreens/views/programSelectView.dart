@@ -109,7 +109,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     FilledButton(
                       onPressed: () {
                         PreferenceController.setString(
-                            'WORKOUTPROGRAM', "FSL");
+                            'WORKOUTPROGRAM', "F.S.L");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
                       },
@@ -118,7 +118,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     FilledButton(
                       onPressed: () {
                         PreferenceController.setString(
-                            'WORKOUTPROGRAM', "SSL");
+                            'WORKOUTPROGRAM', "S.S.L");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
                       },
@@ -127,7 +127,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     FilledButton(
                       onPressed: () {
                         PreferenceController.setString(
-                            'WORKOUTPROGRAM', "BBB");
+                            'WORKOUTPROGRAM', "B.B.B");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
                       },
@@ -136,11 +136,11 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
                     FilledButton(
                       onPressed: () {
                         PreferenceController.setString(
-                            'WORKOUTPROGRAM', "DAD");
+                            'WORKOUTPROGRAM', "D.D.D");
                         widget
                             .navigateToNextScreen(GlobalVariables.get_loadingScreen_Screen6());
                       },
-                      child: const Text("D.A.D"),
+                      child: const Text("D.D.D"),
                     ),
                   ],
                 ),

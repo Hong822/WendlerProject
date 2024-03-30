@@ -57,72 +57,43 @@ class GlobalVariables {
     [
       // Week1
       0.4, // warming up
-      0, // warming up
       0.5, // warming up
-      0, // warming up
       0.6, // warming up
-      0, // warming up
       0.65, // main set
-      0, // main set
       0.75, // main set
-      0, // main set
       0.85, // PR set
-      0, // PR set
       0.95, // Joker
-      0, // Joker
       1.05, // Joker
-      0, // Joker
       1.1, // Joker
-      0, // Joker
     ],
     [
       // Week 2
       0.4, // warming up
-      0, // warming up
       0.5, // warming up
-      0, // warming up
       0.6, // warming up
-      0, // warming up
       0.7, // main set
-      0, // main set
       0.8, // main set
-      0, // main set
       0.9, // PR set
-      0, // PR set
       1.0, // Joker
-      0, // Joker
       1.05, // Joker
-      0, // Joker
       1.15, // Joker
-      0, // Joker
     ],
     [
       // Week 3
       0.4, // warming up
-      0, // warming up
       0.5, // warming up
-      0, // warming up
       0.6, // warming up
-      0, // warming up
       0.75, // main set
-      0, // main set
       0.85, // main set
-      0, // main set
       0.95, // PR set
-      0, // PR set
       1.05, // Joker
-      0, // Joker
       1.15, // Joker
-      0, // Joker
       1.20, // Joker
-      0, // Joker
     ],
     [
       // Week 4
       0.4, // Deloading
-      0, // Deloading
       0.5, // Deloading
-      0, // Deloading
       0.6, // Deloading
     ]
   ];
@@ -151,85 +122,47 @@ class GlobalVariables {
     ],
   ];
 
-  static List<List<int>> setCounter = [
+  static List<List<int>> mainSetCounter = [
     [
       // Week1
       5, // warming up
-      0, // warming up
       5, // warming up
-      0, // warming up
       3, // warming up
-      0, // warming up
       5, // main set
-      0, // main set
       5, // main set
-      0, // main set
       5, // PR set
-      0, // PR set
       5, // Joker
-      0, // Joker
       5, // Joker
-      0, // Joker
       2, // Joker
-      0, // Joker
-      5, // F.S.L
-      5, // S.S.L
-      10, // B.B.B
     ],
     [
       // Week 2
       5, // warming up
-      0, // warming up
       5, // warming up
-      0, // warming up
       3, // warming up
-      0, // warming up
       3, // main set
-      0, // main set
       3, // main set
-      0, // main set
       3, // PR set
-      0, // PR set
       3, // Joker
-      0, // Joker
       3, // Joker
-      0, // Joker
       1, // Joker
-      0, // Joker
-      5, // F.S.L
-      5, // S.S.L
-      10, // B.B.B
     ],
     [
       // Week 3
       5, // warming up
-      0, // warming up
       5, // warming up
-      0, // warming up
       3, // warming up
-      0, // warming up
       5, // main set
-      0, // main set
       3, // main set
-      0, // main set
       1, // PR set
-      0, // PR set
       1, // Joker
-      0, // Joker
       1, // Joker
-      0, // Joker
       1, // Joker
-      0, // Joker
-      5, // F.S.L
-      5, // S.S.L
-      10, // B.B.B
     ],
     [
       // Week 4
       5, // Deloading
-      0, // Deloading
       5, // Deloading
-      0, // Deloading
       5, // Deloading
     ]
   ];
@@ -240,5 +173,5 @@ class GlobalVariables {
   static List<List<double>> get_extraRoutineWeightPercentage() =>
       extraRoutineWeightPercentage;
 
-  static List<List<int>> get_setCounter() => setCounter;
+  static List<List<int>> get_setCounter() => mainSetCounter;
 }
