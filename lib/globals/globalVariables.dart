@@ -53,76 +53,117 @@ class GlobalVariables {
 
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
+  static List<List<List<double>>> warmingUpRoutine = [
+    [
+      // Week1
+      [0.4, 5], // warming up1
+      [0.5, 5], // warming up2
+      [0.6, 3], // warming up3
+    ],
+    [
+      // Week 2
+      [0.4, 5], // warming up1
+      [0.5, 5], // warming up2
+      [0.6, 3], // warming up3
+    ],
+    [
+      // Week 3
+      [0.4, 5], // warming up1
+      [0.5, 5], // warming up2
+      [0.6, 3], // warming up3
+    ],
+  ];
+
   static List<List<List<double>>> mainRoutine = [
     [
       // Week1
-      [0.4, 5], // warming up
-      [0.5, 5], // warming up
-      [0.6, 3], // warming up
-      [0.65, 5], // main set
-      [0.75, 5], // main set
-      [0.85, 5], // PR set
-      [0.95, 5], // Joker
-      [1.05, 5], // Joker
-      [1.1, 2], // Joker
+      [0.65, 5], // main set1
+      [0.75, 5], // main set2
     ],
     [
       // Week 2
-      [0.4, 5], // warming up
-      [0.5, 5], // warming up
-      [0.6, 3], // warming up
-      [0.7, 3], // main set
-      [0.8, 3], // main set
-      [0.9, 3], // PR set
-      [1.0, 3], // Joker
-      [1.05, 3], // Joker
-      [1.15, 1], // Joker
+      [0.7, 3], // main set1
+      [0.8, 3], // main set2
     ],
     [
       // Week 3
-      [0.4, 5], // warming up
-      [0.5, 5], // warming up
-      [0.6, 3], // warming up
-      [0.75, 5], // main set
-      [0.85, 3], // main set
-      [0.95, 1], // PR set
-      [1.05, 1], // Jokerk
-      [1.15, 1], // Joker
-      [1.20, 1], // Joker
+      [0.75, 5], // main set1
+      [0.85, 3], // main set2
     ],
-    [
-      // Week 4
-      [0.4, 5], // Deloading
-      [0.5, 5], // Deloading
-      [0.6, 5], // Deloading
-    ]
   ];
 
-  static List<List<List<double>>> extraRoutine = [
+  static List<List<double>> prRoutine = [
+    [0.85, 5], // Week1
+    [0.9, 3], // Week2
+    [0.95, 1], // Week3
+  ];
+  static List<List<List<double>>> jokerRoutine = [
     [
       // Week1
-      [0.65, 5], // F.S.L
-      [0.75, 5], // S.S.L
-      [0.5, 5], // B.B.B
-      [0.5, 5], // D.D.D
+      [0.95, 5], // Joker1
+      [1.05, 5], // Joker2
+      [1.1, 2], // Joker3
     ],
     [
       // Week 2
-      [0.7, 5], // F.S.L
-      [0.8, 5], // S.S.L
-      [0.5, 5], // B.B.B
-      [0.5, 5], // D.D.D
+      [1.0, 3], // Joker1
+      [1.05, 3], // Joker2
+      [1.15, 1], // Joker3
     ],
     [
       // Week 3
-      [0.75, 5], // F.S.L
-      [0.85, 5], // S.S.L
-      [0.5, 5], // B.B.B
-      [0.5, 5], // D.D.D
+      [1.05, 1], // Joker1
+      [1.15, 1], // Joker2
+      [1.20, 1], // Joker3
     ],
   ];
+  static List<List<double>> deloadingRoutine = [
+    // Week 4
+    [0.4, 5], // Deloading1
+    [0.5, 5], // Deloading2
+    [0.6, 5], // Deloading3
+  ];
 
-  static List<List<List<double>>> get_mainRoutine() => mainRoutine;
+  static List<List<double>> extraFSLRoutine = [
+    [0.65, 5], // Week1
+    [0.7, 5], // Week2
+    [0.75, 5], // Week3
+  ];
 
-  static List<List<List<double>>> get_extraRoutine() => extraRoutine;
+  static List<List<double>> extraSSLRoutine = [
+    [0.75, 5], // Week1
+    [0.8, 5], // Week2
+    [0.85, 5], // Week3
+  ];
+
+  static List<List<double>> extraBBBRoutine = [
+    [0.5, 5], // Week1
+    [0.5, 5], // Week2
+    [0.5, 5], // Week3
+  ];
+
+  static List<List<double>> extraDDDRoutine = [
+    [0.5, 5], // Week1
+    [0.5, 5], // Week2
+    [0.5, 5], // Week3
+  ];
+
+  static List<List<double>> get_warmingUpRoutine(int nWeek) =>
+      warmingUpRoutine[nWeek];
+
+  static List<List<double>> get_mainRoutine(int nWeek) => mainRoutine[nWeek];
+
+  static List<double> get_prRoutine(int nWeek) => prRoutine[nWeek];
+
+  static List<List<double>> get_jokerRoutine(int nWeek) => jokerRoutine[nWeek];
+
+  static List<List<double>> get_deloadingRoutine() => deloadingRoutine;
+
+  static List<double> get_extraFSLRoutine(int nWeek) => extraFSLRoutine[nWeek];
+
+  static List<double> get_extraSSLRoutine(int nWeek) => extraSSLRoutine[nWeek];
+
+  static List<double> get_extraBBBRoutine(int nWeek) => extraBBBRoutine[nWeek];
+
+  static List<double> get_extraDDDRoutine(int nWeek) => extraDDDRoutine[nWeek];
 }
