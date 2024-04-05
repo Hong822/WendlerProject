@@ -53,125 +53,76 @@ class GlobalVariables {
 
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
-  static List<List<double>> mainRoutineWeightPercentage = [
+  static List<List<List<double>>> mainRoutine = [
     [
       // Week1
-      0.4, // warming up
-      0.5, // warming up
-      0.6, // warming up
-      0.65, // main set
-      0.75, // main set
-      0.85, // PR set
-      0.95, // Joker
-      1.05, // Joker
-      1.1, // Joker
+      [0.4, 5], // warming up
+      [0.5, 5], // warming up
+      [0.6, 3], // warming up
+      [0.65, 5], // main set
+      [0.75, 5], // main set
+      [0.85, 5], // PR set
+      [0.95, 5], // Joker
+      [1.05, 5], // Joker
+      [1.1, 2], // Joker
     ],
     [
       // Week 2
-      0.4, // warming up
-      0.5, // warming up
-      0.6, // warming up
-      0.7, // main set
-      0.8, // main set
-      0.9, // PR set
-      1.0, // Joker
-      1.05, // Joker
-      1.15, // Joker
+      [0.4, 5], // warming up
+      [0.5, 5], // warming up
+      [0.6, 3], // warming up
+      [0.7, 3], // main set
+      [0.8, 3], // main set
+      [0.9, 3], // PR set
+      [1.0, 3], // Joker
+      [1.05, 3], // Joker
+      [1.15, 1], // Joker
     ],
     [
       // Week 3
-      0.4, // warming up
-      0.5, // warming up
-      0.6, // warming up
-      0.75, // main set
-      0.85, // main set
-      0.95, // PR set
-      1.05, // Joker
-      1.15, // Joker
-      1.20, // Joker
+      [0.4, 5], // warming up
+      [0.5, 5], // warming up
+      [0.6, 3], // warming up
+      [0.75, 5], // main set
+      [0.85, 3], // main set
+      [0.95, 1], // PR set
+      [1.05, 1], // Jokerk
+      [1.15, 1], // Joker
+      [1.20, 1], // Joker
     ],
     [
       // Week 4
-      0.4, // Deloading
-      0.5, // Deloading
-      0.6, // Deloading
+      [0.4, 5], // Deloading
+      [0.5, 5], // Deloading
+      [0.6, 5], // Deloading
     ]
   ];
 
-  static List<List<double>> extraRoutineWeightPercentage = [
+  static List<List<List<double>>> extraRoutine = [
     [
       // Week1
-      0.65, // F.S.L
-      0.75, // S.S.L
-      0.5, // B.B.B
-      0.5, // D.D.D
+      [0.65, 5], // F.S.L
+      [0.75, 5], // S.S.L
+      [0.5, 5], // B.B.B
+      [0.5, 5], // D.D.D
     ],
     [
       // Week 2
-      0.7, // F.S.L
-      0.8, // S.S.L
-      0.5, // B.B.B
-      0.5, // D.D.D
+      [0.7, 5], // F.S.L
+      [0.8, 5], // S.S.L
+      [0.5, 5], // B.B.B
+      [0.5, 5], // D.D.D
     ],
     [
       // Week 3
-      0.75, // F.S.L
-      0.85, // S.S.L
-      0.5, // B.B.B
-      0.5, // D.D.D
+      [0.75, 5], // F.S.L
+      [0.85, 5], // S.S.L
+      [0.5, 5], // B.B.B
+      [0.5, 5], // D.D.D
     ],
   ];
 
-  static List<List<int>> mainSetCounter = [
-    [
-      // Week1
-      5, // warming up
-      5, // warming up
-      3, // warming up
-      5, // main set
-      5, // main set
-      5, // PR set
-      5, // Joker
-      5, // Joker
-      2, // Joker
-    ],
-    [
-      // Week 2
-      5, // warming up
-      5, // warming up
-      3, // warming up
-      3, // main set
-      3, // main set
-      3, // PR set
-      3, // Joker
-      3, // Joker
-      1, // Joker
-    ],
-    [
-      // Week 3
-      5, // warming up
-      5, // warming up
-      3, // warming up
-      5, // main set
-      3, // main set
-      1, // PR set
-      1, // Joker
-      1, // Joker
-      1, // Joker
-    ],
-    [
-      // Week 4
-      5, // Deloading
-      5, // Deloading
-      5, // Deloading
-    ]
-  ];
+  static List<List<List<double>>> get_mainRoutine() => mainRoutine;
 
-  static List<List<double>> get_mainRoutineWeightPercentage() =>
-      mainRoutineWeightPercentage;
-
-  static List<List<double>> get_extraRoutineWeightPercentage() =>
-      extraRoutineWeightPercentage;
-
-  static List<List<int>> get_setCounter() => mainSetCounter;
+  static List<List<List<double>>> get_extraRoutine() => extraRoutine;
 }

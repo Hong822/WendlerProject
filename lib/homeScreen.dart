@@ -15,7 +15,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late List<int> _mainRoutineWeightList;
+  late List<List<int>> _mainRoutineOfToday;
   late int _extraRoutineWeight;
   late String _workoutOfToday;
   late final List<int> _rmList = List.filled(4, 0);
@@ -245,10 +245,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setRoutineWeight() {
     // Set MainRoutine's WeightList
-    List<List<double>> mainRoutineWeightPercentage =
-        GlobalVariables.get_mainRoutineWeightPercentage();
+    List<List<List<double>>> mainRoutine =
+        GlobalVariables.get_mainRoutine();
     _mainRoutineWeightList =
-        List.filled(mainRoutineWeightPercentage[_curWeek].length, 0);
+        List.filled(mainRoutine[_curWeek].length, 0);
 
     for (int i = 0; i < mainRoutineWeightPercentage[_curWeek].length; i++) {
       _mainRoutineWeightList[i] = Util().mRound(
