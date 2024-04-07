@@ -15,18 +15,26 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late List<List<int>> _mainRoutineOfToday;
-  late int _extraRoutineWeight;
+  final int _curDay =
+      int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
+  final int _curWkTurn =
+      int.parse(PreferenceController.getString('WEEKNUMBER', '0')) % 4;
+  final String _extraRoutine =
+      PreferenceController.getString("WORKOUTPROGRAM", "F.S.L");
+  final List<int> _rmList = [
+    int.parse(PreferenceController.getString('SQUAT_RM', '0')),
+    int.parse(PreferenceController.getString('MILITARYPRESS_RM', '0')),
+    int.parse(PreferenceController.getString('DEADLIFT_RM', '0')),
+    int.parse(PreferenceController.getString('BENCHPRESS_RM', '0')),
+  ];
+
+  late List<List<List<double>>> _mainRoutineOfToday = [];
+  late List<double> _extraRoutineOfToday;
   late String _workoutOfToday;
-  late final List<int> _rmList = List.filled(4, 0);
 
   final int _weighStep = 5;
   late int _rmToday;
   late int _tmToday;
-
-  late int _curDay;
-  late int _curWeek;
-  final List<List<int>> _setCounter = GlobalVariables.get_setCounter();
 
   @override
   void initState() {
@@ -65,13 +73,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
                   PreferenceController.setString(
                       'LASTID', newHistoryData.id.toString());
-
+                  List<int> temp = [0];
                   Navigator.push<dynamic>(
                     context,
                     MaterialPageRoute<dynamic>(
                       // builder: (BuildContext context) => HomeScreen(),
+
                       builder: (BuildContext context) => TrainingHomeScreen(
-                        weightList: _mainRoutineWeightList,
+                        weightList: temp,
                         workoutOfToday: _workoutOfToday,
                         historyData: newHistoryData,
                       ),
@@ -101,24 +110,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _retreiveTodayWorkoutRoutine() {
-    _curDay = int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
-    _curWeek = int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
-    List<String> routineOrder =
-        PreferenceController.getStringList('ROUTINEORDER');
-    _workoutOfToday = routineOrder[_curDay];
-
-    _rmList[0] = int.parse(PreferenceController.getString('SQUAT_RM', '0'));
-    _rmList[1] =
-        int.parse(PreferenceController.getString('MILITARYPRESS_RM', '0'));
-    _rmList[2] = int.parse(PreferenceController.getString('DEADLIFT_RM', '0'));
-    _rmList[3] =
-        int.parse(PreferenceController.getString('BENCHPRESS_RM', '0'));
+    _workoutOfToday =
+        PreferenceController.getStringList('ROUTINEORDER')[_curDay];
 
     _setRMofToday();
     _setRoutineWeight();
-
-    // print("tm = $tm");
-    // print(_mainRoutineWeightList);
   }
 
   Widget getTextAboutRoutineOfToday() {
@@ -136,62 +132,46 @@ class _HomeScreenState extends State<HomeScreen> {
 
     var f = NumberFormat('###,###,###', 'en_US');
 
-    if (_curWeek == 3) {
-    } else {
-      int setCnt = 1;
-      int weightIdx = 0;
-
+    returnString += "\n";
+    if (_curWkTurn == 3) {
       // Warming
-      for (weightIdx; weightIdx < 6; weightIdx++) {
-        if (_mainRoutineWeightList[weightIdx] == 0) continue;
+      List<List<double>> deloadingSet = _mainRoutineOfToday[0];
+      for (int i = 0; i < deloadingSet.length; i++) {
         returnString +=
-            "워밍업 $setCnt: ${f.format(_mainRoutineWeightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
-        setCnt++;
+            "디로딩 ${i + 1}: ${f.format(deloadingSet[i][0])}kg, ${f.format(deloadingSet[i][1])}세트\n";
       }
-
+    } else {
+      // Warming
+      List<List<double>> warmingUpSet = _mainRoutineOfToday[0];
+      for (int i = 0; i < warmingUpSet.length; i++) {
+        returnString +=
+            "워밍업 ${i + 1}: ${f.format(warmingUpSet[i][0])}kg, ${f.format(warmingUpSet[i][1])}세트\n";
+      }
+      returnString += "\n";
       // Main Set
-      setCnt = 1;
-      for (weightIdx; weightIdx < 10; weightIdx++) {
-        if (_mainRoutineWeightList[weightIdx] == 0) continue;
+      List<List<double>> mainSet = _mainRoutineOfToday[1];
+      for (int i = 0; i < mainSet.length; i++) {
         returnString +=
-            "본세트 $setCnt: ${f.format(_mainRoutineWeightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
-        setCnt++;
+            "메인세트 ${i + 1}: ${f.format(mainSet[i][0])}kg, ${f.format(mainSet[i][1])}세트\n";
       }
-
-      // PR Set
-      setCnt = 1;
-      for (weightIdx; weightIdx < 12; weightIdx++) {
-        if (_mainRoutineWeightList[weightIdx] == 0) continue;
+      returnString += "\n";
+      // prSet
+      List<List<double>> prSet = _mainRoutineOfToday[2];
+      for (int i = 0; i < prSet.length; i++) {
         returnString +=
-            "PR세트: ${f.format(_mainRoutineWeightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
-        setCnt++;
+            "PR세트: ${f.format(prSet[i][0])}kg, ${f.format(prSet[i][1])}세트\n";
       }
-
+      returnString += "\n";
       // Joker Set
-      setCnt = 1;
-      for (weightIdx; weightIdx < 17; weightIdx++) {
-        if (_mainRoutineWeightList[weightIdx] == 0) continue;
+      List<List<double>> jokerSet = _mainRoutineOfToday[3];
+      for (int i = 0; i < jokerSet.length; i++) {
         returnString +=
-            "조커세트 $setCnt: ${f.format(_mainRoutineWeightList[weightIdx])}kg, ${_setCounter[_curWeek][weightIdx]}세트\n";
-        setCnt++;
+            "조커세트 ${i + 1}: ${f.format(jokerSet[i][0])}kg, ${f.format(jokerSet[i][1])}세트\n";
       }
-
+      returnString += "\n";
       // Additional Routine
-      String extraRoutine =
-          PreferenceController.getString("WORKOUTPROGRAM", "F.S.L");
-      if (extraRoutine == "F.S.L") {
-        returnString +=
-            "F.S.L: ${f.format(_extraRoutineWeight)}kg, ${_setCounter[_curWeek][0]}세트\n";
-      } else if (extraRoutine == "S.S.L") {
-        returnString +=
-            "S.S.L: ${f.format(_extraRoutineWeight)}kg, ${_setCounter[_curWeek][1]}세트\n";
-      } else if (extraRoutine == "B.B.B") {
-        returnString +=
-            "B.B.B: ${f.format(_extraRoutineWeight)}kg, ${_setCounter[_curWeek][2]}세트\n";
-      } else {
-        returnString +=
-            "D.D.D: ${f.format(_extraRoutineWeight)}kg, ${_setCounter[_curWeek][3]}세트\n";
-      }
+      returnString +=
+          "$_extraRoutine: ${f.format(_extraRoutineOfToday[0])}kg, ${f.format(_extraRoutineOfToday[1])}세트\n";
     }
 
     return Text(
@@ -215,13 +195,13 @@ class _HomeScreenState extends State<HomeScreen> {
       rm4: rm4,
       rm3: rm3,
       routineRM: _rmToday,
-      wh_Week: _curWeek,
+      wh_Week: int.parse(PreferenceController.getString('WEEKNUMBER', '0')),
       wh_Day: _curDay,
       wh_SetInfo_WarmUp: List.filled(3, false),
       wh_SetInfo_Main: List.filled(2, false),
       wh_SetInfo_PR: false,
       wh_SetInfo_Joker: List.filled(3, false),
-      wh_Additional_Type: "",
+      wh_Additional_Type: _extraRoutine,
       // ToDo: get Workout Type
       wh_Additional_Set: List.filled(10, false),
     );
@@ -244,35 +224,62 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _setRoutineWeight() {
-    // Set MainRoutine's WeightList
-    List<List<List<double>>> mainRoutine =
-        GlobalVariables.get_mainRoutine();
-    _mainRoutineWeightList =
-        List.filled(mainRoutine[_curWeek].length, 0);
+    if (0 <= _curWkTurn && _curWkTurn <= 2) {
+      List<List<double>> warmingUpRoutine =
+          GlobalVariables.get_warmingUpRoutine(_curWkTurn);
+      for (int i = 0; i < warmingUpRoutine[_curWkTurn].length; i++) {
+        warmingUpRoutine[i][0] = Util()
+            .mRound(_tmToday * warmingUpRoutine[i][0], _weighStep)
+            .toDouble();
+      }
+      _mainRoutineOfToday.add(warmingUpRoutine);
 
-    for (int i = 0; i < mainRoutineWeightPercentage[_curWeek].length; i++) {
-      _mainRoutineWeightList[i] = Util().mRound(
-          _tmToday * mainRoutineWeightPercentage[_curWeek][i], _weighStep);
+      List<List<double>> mainRoutine =
+          GlobalVariables.get_mainRoutine(_curWkTurn);
+      for (int i = 0; i < mainRoutine[_curWkTurn].length; i++) {
+        mainRoutine[i][0] =
+            Util().mRound(_tmToday * mainRoutine[i][0], _weighStep).toDouble();
+      }
+      _mainRoutineOfToday.add(mainRoutine);
+
+      List<double> prRoutine = GlobalVariables.get_prRoutine(_curWkTurn);
+      prRoutine[0] =
+          Util().mRound(_tmToday * prRoutine[0], _weighStep).toDouble();
+      _mainRoutineOfToday.add([prRoutine]);
+
+      List<List<double>> jokerRoutine =
+          GlobalVariables.get_jokerRoutine(_curWkTurn);
+      for (int i = 0; i < jokerRoutine[_curWkTurn].length; i++) {
+        jokerRoutine[i][0] =
+            Util().mRound(_tmToday * jokerRoutine[i][0], _weighStep).toDouble();
+      }
+      _mainRoutineOfToday.add(jokerRoutine);
+    } else {
+      // _curWeek == 3
+      List<List<double>> deloadingRoutine =
+          GlobalVariables.get_deloadingRoutine();
+      for (int i = 0; i < deloadingRoutine.length; i++) {
+        deloadingRoutine[i][0] = Util()
+            .mRound(_tmToday * deloadingRoutine[i][0], _weighStep)
+            .toDouble();
+      }
+      _mainRoutineOfToday.add(deloadingRoutine);
     }
 
     // Set extra Routine's Weight
-    List<List<double>> extraRoutineWeightPercentage =
-        GlobalVariables.get_extraRoutineWeightPercentage();
-    String extraRoutine =
-        PreferenceController.getString("WORKOUTPROGRAM", "F.S.L");
-    if (extraRoutine == "F.S.L") {
-      _extraRoutineWeight = Util().mRound(
-          _tmToday * extraRoutineWeightPercentage[_curWeek][0], _weighStep);
-      print(_extraRoutineWeight);
-    } else if (extraRoutine == "S.S.L") {
-      _extraRoutineWeight = Util().mRound(
-          _tmToday * extraRoutineWeightPercentage[_curWeek][1], _weighStep);
-    } else if (extraRoutine == "B.B.B") {
-      _extraRoutineWeight = Util().mRound(
-          _tmToday * extraRoutineWeightPercentage[_curWeek][2], _weighStep);
-    } else {
-      _extraRoutineWeight = Util().mRound(
-          _tmToday * extraRoutineWeightPercentage[_curWeek][3], _weighStep);
-    }
+    Map<String, Function(int)> routineMap = {
+      "F.S.L": GlobalVariables.get_extraFSLRoutine,
+      "S.S.L": GlobalVariables.get_extraSSLRoutine,
+      "B.B.B": GlobalVariables.get_extraBBBRoutine,
+      "D.D.D": GlobalVariables.get_extraDDDRoutine,
+    };
+
+    // Get the routine method based on the string
+    Function(int) routineMethod = routineMap[_extraRoutine]!;
+
+    _extraRoutineOfToday = routineMethod(_curWkTurn);
+    _extraRoutineOfToday[0] = Util()
+        .mRound(_tmToday * _extraRoutineOfToday[0], _weighStep)
+        .toDouble();
   }
 }

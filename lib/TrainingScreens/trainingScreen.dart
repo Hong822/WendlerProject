@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../homeScreen.dart';
-import '../globals/globalPreferenceController.dart';
 import '../globals/globalSQLDB.dart';
-import '../globals/globalVariables.dart';
 import '../sqlData/dataModel.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
@@ -42,9 +40,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   String contentOfPage2 = "";
   int curRoutineIdx = 0;
   bool _bRoutineFinish = false;
-
-  final int _curWeek =
-      int.parse(PreferenceController.getString('WEEKNUMBER', '0'));
 
   void handleStartStop() {
     if (stopwatch.isRunning) {
@@ -193,8 +188,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         //   contentOfPage += "Joker 세트입니다.\n";
         // }
 
-        contentOfPage +=
-            "${widget.weightList[curRoutineIdx]}kg * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}번";
+        // contentOfPage +=
+        //     "${widget.weightList[curRoutineIdx]}kg * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}번";
       }
       return addRoutineCompleteMessage(contentOfPage, bViewIdentifierPage1);
     // } else {
@@ -235,12 +230,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
               // print(GlobalVariables.get_setCounter()[_curWeek]);
               // print("${GlobalVariables.get_setCounter()[_curWeek].length} / $curRoutineIdx");
               // print(GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]);
-              if (GlobalVariables.get_setCounter()[_curWeek].length -1  >
-                  curRoutineIdx) {
-                curRoutineIdx++;
-              } else {
-                _bRoutineFinish = true;
-              }
+              // if (GlobalVariables.get_setCounter()[_curWeek].length -1  >
+              //     curRoutineIdx) {
+              //   curRoutineIdx++;
+              // } else {
+              //   _bRoutineFinish = true;
+              // }
             } else {
               Navigator.push<dynamic>(
                 context,
