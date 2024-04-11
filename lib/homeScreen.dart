@@ -29,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   late List<List<List<double>>> _mainRoutineOfToday = [];
-  late List<double> _extraRoutineOfToday;
+  late List<List<List<double>>> _extraRoutineOfToday;
   late String _workoutOfToday;
 
   final int _weighStep = 5;
@@ -130,48 +130,25 @@ class _HomeScreenState extends State<HomeScreen> {
       returnString += "벤치 프레스입니다.\n";
     }
 
-    var f = NumberFormat('###,###,###', 'en_US');
-
     returnString += "\n";
     if (_curWkTurn == 3) {
       // Warming
-      List<List<double>> deloadingSet = _mainRoutineOfToday[0];
-      for (int i = 0; i < deloadingSet.length; i++) {
-        returnString +=
-            "디로딩 ${i + 1}: ${f.format(deloadingSet[i][0])}kg, ${f.format(deloadingSet[i][1])}세트\n";
-      }
+      getRoutineString("디로딩", _mainRoutineOfToday[0]);
     } else {
       // Warming
-      List<List<double>> warmingUpSet = _mainRoutineOfToday[0];
-      for (int i = 0; i < warmingUpSet.length; i++) {
-        returnString +=
-            "워밍업 ${i + 1}: ${f.format(warmingUpSet[i][0])}kg, ${f.format(warmingUpSet[i][1])}세트\n";
-      }
+      returnString += getRoutineString("워밍업", _mainRoutineOfToday[0]);
       returnString += "\n";
       // Main Set
-      List<List<double>> mainSet = _mainRoutineOfToday[1];
-      for (int i = 0; i < mainSet.length; i++) {
-        returnString +=
-            "메인세트 ${i + 1}: ${f.format(mainSet[i][0])}kg, ${f.format(mainSet[i][1])}세트\n";
-      }
+      returnString += getRoutineString("메인세트", _mainRoutineOfToday[1]);
       returnString += "\n";
       // prSet
-      List<List<double>> prSet = _mainRoutineOfToday[2];
-      for (int i = 0; i < prSet.length; i++) {
-        returnString +=
-            "PR세트: ${f.format(prSet[i][0])}kg, ${f.format(prSet[i][1])}세트\n";
-      }
+      returnString += getRoutineString("PR세트", _mainRoutineOfToday[2]);
       returnString += "\n";
       // Joker Set
-      List<List<double>> jokerSet = _mainRoutineOfToday[3];
-      for (int i = 0; i < jokerSet.length; i++) {
-        returnString +=
-            "조커세트 ${i + 1}: ${f.format(jokerSet[i][0])}kg, ${f.format(jokerSet[i][1])}세트\n";
-      }
+      returnString += getRoutineString("조커세트", _mainRoutineOfToday[3]);
       returnString += "\n";
       // Additional Routine
-      returnString +=
-          "$_extraRoutine: ${f.format(_extraRoutineOfToday[0])}kg, ${f.format(_extraRoutineOfToday[1])}세트\n";
+      returnString += getRoutineString(_extraRoutine, _extraRoutineOfToday[0]);
     }
 
     return Text(
@@ -225,45 +202,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setRoutineWeight() {
     if (0 <= _curWkTurn && _curWkTurn <= 2) {
-      List<List<double>> warmingUpRoutine =
-          GlobalVariables.get_warmingUpRoutine(_curWkTurn);
-      for (int i = 0; i < warmingUpRoutine[_curWkTurn].length; i++) {
-        warmingUpRoutine[i][0] = Util()
-            .mRound(_tmToday * warmingUpRoutine[i][0], _weighStep)
-            .toDouble();
-      }
-      _mainRoutineOfToday.add(warmingUpRoutine);
-
-      List<List<double>> mainRoutine =
-          GlobalVariables.get_mainRoutine(_curWkTurn);
-      for (int i = 0; i < mainRoutine[_curWkTurn].length; i++) {
-        mainRoutine[i][0] =
-            Util().mRound(_tmToday * mainRoutine[i][0], _weighStep).toDouble();
-      }
-      _mainRoutineOfToday.add(mainRoutine);
-
-      List<double> prRoutine = GlobalVariables.get_prRoutine(_curWkTurn);
-      prRoutine[0] =
-          Util().mRound(_tmToday * prRoutine[0], _weighStep).toDouble();
-      _mainRoutineOfToday.add([prRoutine]);
-
-      List<List<double>> jokerRoutine =
-          GlobalVariables.get_jokerRoutine(_curWkTurn);
-      for (int i = 0; i < jokerRoutine[_curWkTurn].length; i++) {
-        jokerRoutine[i][0] =
-            Util().mRound(_tmToday * jokerRoutine[i][0], _weighStep).toDouble();
-      }
-      _mainRoutineOfToday.add(jokerRoutine);
+      addToMainRoutineList(GlobalVariables.get_warmingUpRoutine(_curWkTurn));
+      addToMainRoutineList(GlobalVariables.get_mainRoutine(_curWkTurn));
+      addToMainRoutineList(GlobalVariables.get_prRoutine(0));
+      addToMainRoutineList(GlobalVariables.get_jokerRoutine(_curWkTurn));
     } else {
       // _curWeek == 3
-      List<List<double>> deloadingRoutine =
-          GlobalVariables.get_deloadingRoutine();
-      for (int i = 0; i < deloadingRoutine.length; i++) {
-        deloadingRoutine[i][0] = Util()
-            .mRound(_tmToday * deloadingRoutine[i][0], _weighStep)
-            .toDouble();
-      }
-      _mainRoutineOfToday.add(deloadingRoutine);
+      addToMainRoutineList(GlobalVariables.get_deloadingRoutine(0));
     }
 
     // Set extra Routine's Weight
@@ -276,10 +221,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Get the routine method based on the string
     Function(int) routineMethod = routineMap[_extraRoutine]!;
+    _extraRoutineOfToday = GlobalVariables.get_extraBBBRoutine;
+    _extraRoutineOfToday = routineMethod(0);
+    print("t");
 
-    _extraRoutineOfToday = routineMethod(_curWkTurn);
-    _extraRoutineOfToday[0] = Util()
-        .mRound(_tmToday * _extraRoutineOfToday[0], _weighStep)
-        .toDouble();
+    for (int i = 0; i < _extraRoutineOfToday[_curWkTurn].length; i++) {
+      _extraRoutineOfToday[i][0] =
+          Util().mRound(_tmToday * _extraRoutineOfToday[i][0], _weighStep).toDouble();
+    }
+  }
+
+  void addToMainRoutineList(List<List<double>> routine) {
+    for (int i = 0; i < routine[_curWkTurn].length; i++) {
+      routine[i][0] =
+          Util().mRound(_tmToday * routine[i][0], _weighStep).toDouble();
+    }
+    _mainRoutineOfToday.add(routine);
+  }
+
+  String getRoutineString(String s, List<List<double>> routine) {
+    String result = "";
+
+    var f = NumberFormat('###,###,###', 'en_US');
+    for (int i = 0; i < routine.length; i++) {
+      result +=
+          "$s ${i + 1}: ${f.format(routine[i][0])}kg, ${f.format(routine[i][1])}세트\n";
+    }
+
+    return result;
   }
 }
