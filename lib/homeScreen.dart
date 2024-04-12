@@ -29,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   late List<List<List<double>>> _mainRoutineOfToday = [];
-  late List<List<List<double>>> _extraRoutineOfToday;
+  late List<double> _extraRoutineOfToday;
   late String _workoutOfToday;
 
   final int _weighStep = 5;
@@ -148,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
       returnString += getRoutineString("조커세트", _mainRoutineOfToday[3]);
       returnString += "\n";
       // Additional Routine
-      returnString += getRoutineString(_extraRoutine, _extraRoutineOfToday[0]);
+      returnString += getRoutineString(_extraRoutine, [_extraRoutineOfToday]);
     }
 
     return Text(
@@ -202,36 +202,37 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setRoutineWeight() {
     if (0 <= _curWkTurn && _curWkTurn <= 2) {
-      addToMainRoutineList(GlobalVariables.get_warmingUpRoutine(_curWkTurn));
-      addToMainRoutineList(GlobalVariables.get_mainRoutine(_curWkTurn));
-      addToMainRoutineList(GlobalVariables.get_prRoutine(0));
-      addToMainRoutineList(GlobalVariables.get_jokerRoutine(_curWkTurn));
+      // SetMainRoutine
+      addMultiRoutinesToMainRoutineList(
+          GlobalVariables.get_warmingUpRoutine(_curWkTurn));
+      addMultiRoutinesToMainRoutineList(
+          GlobalVariables.get_mainRoutine(_curWkTurn));
+      addSingleRoutineToMainRoutineList(
+          GlobalVariables.get_prRoutine(_curWkTurn));
+      addMultiRoutinesToMainRoutineList(
+          GlobalVariables.get_jokerRoutine(_curWkTurn));
+
+      // Set Extra Routine
+      Map<String, Function(int)> routineMap = {
+        "F.S.L": GlobalVariables.get_extraFSLRoutine,
+        "S.S.L": GlobalVariables.get_extraSSLRoutine,
+        "B.B.B": GlobalVariables.get_extraBBBRoutine,
+        "D.D.D": GlobalVariables.get_extraDDDRoutine,
+      };
+
+      Function(int) routineMethod = routineMap[_extraRoutine]!;
+      _extraRoutineOfToday = routineMethod(_curWkTurn);
+      _extraRoutineOfToday[0] = Util()
+          .mRound(_tmToday * _extraRoutineOfToday[0], _weighStep)
+          .toDouble();
     } else {
       // _curWeek == 3
-      addToMainRoutineList(GlobalVariables.get_deloadingRoutine(0));
-    }
-
-    // Set extra Routine's Weight
-    Map<String, Function(int)> routineMap = {
-      "F.S.L": GlobalVariables.get_extraFSLRoutine,
-      "S.S.L": GlobalVariables.get_extraSSLRoutine,
-      "B.B.B": GlobalVariables.get_extraBBBRoutine,
-      "D.D.D": GlobalVariables.get_extraDDDRoutine,
-    };
-
-    // Get the routine method based on the string
-    Function(int) routineMethod = routineMap[_extraRoutine]!;
-    _extraRoutineOfToday = GlobalVariables.get_extraBBBRoutine;
-    _extraRoutineOfToday = routineMethod(0);
-    print("t");
-
-    for (int i = 0; i < _extraRoutineOfToday[_curWkTurn].length; i++) {
-      _extraRoutineOfToday[i][0] =
-          Util().mRound(_tmToday * _extraRoutineOfToday[i][0], _weighStep).toDouble();
+      addMultiRoutinesToMainRoutineList(
+          GlobalVariables.get_deloadingRoutine(0));
     }
   }
 
-  void addToMainRoutineList(List<List<double>> routine) {
+  void addMultiRoutinesToMainRoutineList(List<List<double>> routine) {
     for (int i = 0; i < routine[_curWkTurn].length; i++) {
       routine[i][0] =
           Util().mRound(_tmToday * routine[i][0], _weighStep).toDouble();
@@ -239,13 +240,23 @@ class _HomeScreenState extends State<HomeScreen> {
     _mainRoutineOfToday.add(routine);
   }
 
+  void addSingleRoutineToMainRoutineList(List<double> routine) {
+    routine[0] = Util().mRound(_tmToday * routine[0], _weighStep).toDouble();
+    _mainRoutineOfToday.add([routine]);
+  }
+
   String getRoutineString(String s, List<List<double>> routine) {
     String result = "";
 
     var f = NumberFormat('###,###,###', 'en_US');
     for (int i = 0; i < routine.length; i++) {
-      result +=
-          "$s ${i + 1}: ${f.format(routine[i][0])}kg, ${f.format(routine[i][1])}세트\n";
+      if (routine.length == 1) {
+        result +=
+        "$s: ${f.format(routine[i][0])}kg, ${f.format(routine[i][1])}세트\n";
+      } else {
+        result +=
+            "$s ${i + 1}: ${f.format(routine[i][0])}kg, ${f.format(routine[i][1])}세트\n";
+      }
     }
 
     return result;
