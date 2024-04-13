@@ -53,121 +53,205 @@ class GlobalVariables {
 
   static void set_loadingScreenIdx(int nIdx) => _gLoadingScreen_CurIdx = nIdx;
 
-  static List<List<List<double>>> warmingUpRoutine = [
+  static List<List<List<dynamic>>> warmingUpRoutine = [
     [
       // Week1
-      [0.4, 5], // warming up1
-      [0.5, 5], // warming up2
-      [0.6, 3], // warming up3
+      ["워밍업 1세트", 0.4, 5], // warming up1
+      ["워밍업 2세트", 0.5, 5], // warming up2
+      ["워밍업 3세트", 0.6, 3], // warming up3
     ],
     [
       // Week 2
-      [0.4, 5], // warming up1
-      [0.5, 5], // warming up2
-      [0.6, 3], // warming up3
+      ["워밍업 1세트", 0.4, 5], // warming up1
+      ["워밍업 2세트", 0.5, 5], // warming up2
+      ["워밍업 3세트", 0.6, 3], // warming up3
     ],
     [
       // Week 3
-      [0.4, 5], // warming up1
-      [0.5, 5], // warming up2
-      [0.6, 3], // warming up3
+      ["워밍업 1세트", 0.4, 5], // warming up1
+      ["워밍업 2세트", 0.5, 5], // warming up2
+      ["워밍업 3세트", 0.6, 3], // warming up3
     ],
   ];
 
-  static List<List<List<double>>> mainRoutine = [
+  static List<List<List<dynamic>>> mainRoutine = [
     [
       // Week1
-      [0.65, 5], // main set1
-      [0.75, 5], // main set2
+      ["메인 1세트", 0.65, 5], // main set1
+      ["메인 2세트", 0.75, 5], // main set2
     ],
     [
       // Week 2
-      [0.7, 3], // main set1
-      [0.8, 3], // main set2
+      ["메인 1세트", 0.7, 3], // main set1
+      ["메인 2세트", 0.8, 3], // main set2
     ],
     [
       // Week 3
-      [0.75, 5], // main set1
-      [0.85, 3], // main set2
+      ["메인 1세트", 0.75, 5], // main set1
+      ["메인 2세트", 0.85, 3], // main set2
     ],
   ];
 
-  static List<List<double>> prRoutine = [
-    [0.85, 5], // Week1
-    [0.9, 3], // Week2
-    [0.95, 1], // Week3
+  static List<List<dynamic>> prRoutine = [
+    ["PR 세트", 0.85, 5], // Week1
+    ["PR 세트", 0.9, 3], // Week2
+    ["PR 세트", 0.95, 1], // Week3
   ];
 
-  static List<List<List<double>>> jokerRoutine = [
+  static List<List<List<dynamic>>> jokerRoutine = [
     [
       // Week1
-      [0.95, 5], // Joker1
-      [1.05, 5], // Joker2
-      [1.1, 2], // Joker3
+      ["조커 1세트", 0.95, 5], // Joker1
+      ["조커 2세트", 1.05, 5], // Joker2
+      ["조커 3세트", 1.1, 2], // Joker3
     ],
     [
       // Week 2
-      [1.0, 3], // Joker1
-      [1.05, 3], // Joker2
-      [1.15, 1], // Joker3
+      ["조커 1세트", 1.0, 3], // Joker1
+      ["조커 2세트", 1.05, 3], // Joker2
+      ["조커 3세트", 1.15, 1], // Joker3
     ],
     [
       // Week 3
-      [1.05, 1], // Joker1
-      [1.15, 1], // Joker2
-      [1.20, 1], // Joker3
+      ["조커 1세트", 1.05, 1], // Joker1
+      ["조커 2세트", 1.15, 1], // Joker2
+      ["조커 3세트", 1.20, 1], // Joker3
     ],
   ];
-  static List<List<List<double>>> deloadingRoutine = [
+  static List<List<List<dynamic>>> deloadingRoutine = [
     // Week 4
     [
-      [0.4, 5], // Deloading1
-      [0.5, 5], // Deloading2
-      [0.6, 5], // Deloading3
+      ["디로딩 1세트", 0.4, 5], // Deloading1
+      ["디로딩 2세트", 0.5, 5], // Deloading2
+      ["디로딩 3세트", 0.6, 5], // Deloading3
     ]
   ];
 
-  static List<List<double>> extraFSLRoutine = [
-    [0.65, 5], // Week1
-    [0.7, 5], // Week2
-    [0.75, 5], // Week3
+  static List<List<List<dynamic>>> extraFSLRoutine = [
+    [
+      // Week1
+      ["F.S.L 1세트", 0.65, 5],
+      ["F.S.L 2세트", 0.65, 5],
+      ["F.S.L 3세트", 0.65, 5],
+      ["F.S.L 4세트", 0.65, 5],
+      ["F.S.L 5세트", 0.65, 5],
+    ],
+    [
+      // Week2
+      ["F.S.L 1세트", 0.7, 5],
+      ["F.S.L 2세트", 0.7, 5],
+      ["F.S.L 3세트", 0.7, 5],
+      ["F.S.L 4세트", 0.7, 5],
+      ["F.S.L 5세트", 0.7, 5],
+    ],
+    [
+      // Week3
+      ["F.S.L 1세트", 0.75, 5],
+      ["F.S.L 2세트", 0.75, 5],
+      ["F.S.L 3세트", 0.75, 5],
+      ["F.S.L 4세트", 0.75, 5],
+      ["F.S.L 5세트", 0.75, 5],
+    ],
   ];
 
-  static List<List<double>> extraSSLRoutine = [
-    [0.75, 5], // Week1
-    [0.8, 5], // Week2
-    [0.85, 5], // Week3
+  static List<List<List<dynamic>>> extraSSLRoutine = [
+    [
+      // Week1
+      ["S.S.L 1세트", 0.75, 5],
+      ["S.S.L 2세트", 0.75, 5],
+      ["S.S.L 3세트", 0.75, 5],
+      ["S.S.L 4세트", 0.75, 5],
+      ["S.S.L 5세트", 0.75, 5],
+    ],
+    [
+      // Week2
+      ["S.S.L 1세트", 0.8, 5],
+      ["S.S.L 2세트", 0.8, 5],
+      ["S.S.L 3세트", 0.8, 5],
+      ["S.S.L 4세트", 0.8, 5],
+      ["S.S.L 5세트", 0.8, 5],
+    ],
+    [
+      // Week3
+      ["S.S.L 1세트", 0.85, 5],
+      ["S.S.L 2세트", 0.85, 5],
+      ["S.S.L 3세트", 0.85, 5],
+      ["S.S.L 4세트", 0.85, 5],
+      ["S.S.L 5세트", 0.85, 5],
+    ],
   ];
 
-  static List<List<double>> extraBBBRoutine = [
-    [0.5, 5], // Week1
-    [0.5, 5], // Week2
-    [0.5, 5], // Week3
+  static List<List<List<dynamic>>> extraBBBRoutine = [
+    [
+      // Week1
+      ["B.B.B 1세트", 0.5, 5],
+      ["B.B.B 2세트", 0.5, 5],
+      ["B.B.B 3세트", 0.5, 5],
+      ["B.B.B 4세트", 0.5, 5],
+      ["B.B.B 5세트", 0.5, 5],
+    ],
+    [
+      // Week2
+      ["B.B.B 1세트", 0.5, 5],
+      ["B.B.B 2세트", 0.5, 5],
+      ["B.B.B 3세트", 0.5, 5],
+      ["B.B.B 4세트", 0.5, 5],
+      ["B.B.B 5세트", 0.5, 5],
+    ],
+    [
+      // Week3
+      ["B.B.B 1세트", 0.5, 5],
+      ["B.B.B 2세트", 0.5, 5],
+      ["B.B.B 3세트", 0.5, 5],
+      ["B.B.B 4세트", 0.5, 5],
+      ["B.B.B 5세트", 0.5, 5],
+    ],
   ];
 
-  static List<List<double>> extraDDDRoutine = [
-    [0.5, 5], // Week1
-    [0.5, 5], // Week2
-    [0.5, 5], // Week3
+  static List<List<List<dynamic>>> extraDDDRoutine = [
+    [
+      // Week1
+      ["D.D.D 1세트", 0.5, 5],
+      ["D.D.D 2세트", 0.5, 5],
+      ["D.D.D 3세트", 0.5, 5],
+      ["D.D.D 4세트", 0.5, 5],
+      ["D.D.D 5세트", 0.5, 5],
+    ],
+    [
+      // Week2
+      ["D.D.D 1세트", 0.5, 5],
+      ["D.D.D 2세트", 0.5, 5],
+      ["D.D.D 3세트", 0.5, 5],
+      ["D.D.D 4세트", 0.5, 5],
+      ["D.D.D 5세트", 0.5, 5],
+    ],
+    [
+      // Week3
+      ["D.D.D 1세트", 0.5, 5],
+      ["D.D.D 2세트", 0.5, 5],
+      ["D.D.D 3세트", 0.5, 5],
+      ["D.D.D 4세트", 0.5, 5],
+      ["D.D.D 5세트", 0.5, 5],
+    ],
   ];
 
-  static List<List<double>> get_warmingUpRoutine(int nWeek) =>
+  static List<List<dynamic>> get_warmingUpRoutine(int nWeek) =>
       warmingUpRoutine[nWeek];
 
-  static List<List<double>> get_mainRoutine(int nWeek) => mainRoutine[nWeek];
+  static List<List<dynamic>> get_mainRoutine(int nWeek) => mainRoutine[nWeek];
 
-  static List<double> get_prRoutine(int nWeek) => prRoutine[nWeek];
+  static List<dynamic> get_prRoutine(int nWeek) => prRoutine[nWeek];
 
-  static List<List<double>> get_jokerRoutine(int nWeek) => jokerRoutine[nWeek];
+  static List<List<dynamic>> get_jokerRoutine(int nWeek) => jokerRoutine[nWeek];
 
-  static List<List<double>> get_deloadingRoutine(int nWeek) =>
+  static List<List<dynamic>> get_deloadingRoutine(int nWeek) =>
       deloadingRoutine[nWeek];
 
-  static List<double> get_extraFSLRoutine(int nWeek) => extraFSLRoutine[nWeek];
+  static List<dynamic> get_extraFSLRoutine(int nWeek) => extraFSLRoutine[nWeek];
 
-  static List<double> get_extraSSLRoutine(int nWeek) => extraSSLRoutine[nWeek];
+  static List<dynamic> get_extraSSLRoutine(int nWeek) => extraSSLRoutine[nWeek];
 
-  static List<double> get_extraBBBRoutine(int nWeek) => extraBBBRoutine[nWeek];
+  static List<dynamic> get_extraBBBRoutine(int nWeek) => extraBBBRoutine[nWeek];
 
-  static List<double> get_extraDDDRoutine(int nWeek) => extraDDDRoutine[nWeek];
+  static List<dynamic> get_extraDDDRoutine(int nWeek) => extraDDDRoutine[nWeek];
 }

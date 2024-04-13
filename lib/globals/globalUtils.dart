@@ -1,5 +1,5 @@
 class Util {
-  int mRound(double input, int diff) {
+  int mRound(num input, int diff) {
     return (input / diff).floor() * diff;
   }
 

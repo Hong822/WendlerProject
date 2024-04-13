@@ -7,19 +7,41 @@ import '../globals/globalSQLDB.dart';
 import '../sqlData/dataModel.dart';
 
 class TrainingHomeScreen extends StatefulWidget {
-  final List<int> weightList;
   final String workoutOfToday;
+  final List<dynamic> warmingUpSet;
+  final List<dynamic> mainSet;
+  final List<dynamic> prSet;
+  final List<dynamic> jokerSet;
+  final List<dynamic> deLoadingSet;
+  final List<dynamic> extraSet;
   final HistoryData historyData;
 
   const TrainingHomeScreen({
     Key? key,
-    required this.weightList,
     required this.workoutOfToday,
+    required this.warmingUpSet,
+    required this.mainSet,
+    required this.prSet,
+    required this.jokerSet,
+    required this.deLoadingSet,
+    required this.extraSet,
     required this.historyData,
   }) : super(key: key);
 
   @override
   State<TrainingHomeScreen> createState() => _TrainingHomeScreenState();
+}
+
+enum Routine { warmingUp, main, pr, joker, extra, rest }
+
+Routine nextRoutine(Routine curRoutine) {
+  final int index = curRoutine.index;
+  final List<Routine> values = Routine.values;
+  if (index < values.length - 1) {
+    return values[index + 1];
+  }
+  // 다음 값이 없을 경우 현재 값 그대로 반환
+  return curRoutine;
 }
 
 class _TrainingHomeScreenState extends State<TrainingHomeScreen>
@@ -38,7 +60,10 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   bool bPage1Visible = true;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
-  int curRoutineIdx = 0;
+
+  Routine curRoutine = Routine.warmingUp;
+  Routine prevRoutine = Routine.warmingUp;
+  int curSetCnt = 0;
   bool _bRoutineFinish = false;
 
   void handleStartStop() {
@@ -162,36 +187,29 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   String _getRoutineContent(bool bViewIdentifierPage1) {
     // if (_bRoutineFinish == false) {
-      String contentOfPage = "${widget.workoutOfToday}\n";
+    String contentOfPage = "${widget.workoutOfToday}\n";
 
-      // print("\n\nRoutine Content Check - Page1 is $bViewIdentifierPage1");
-      // print("${widget.weightList}");
-      // print("${widget.weightList.length}");
-      // print("$curRoutineIdx");
-      // print("${widget.weightList[curRoutineIdx]}\n");
-      if (widget.weightList[curRoutineIdx] == 0) {
-        contentOfPage += "휴식 시간입니다.";
-      } else {
-        if (curRoutineIdx <= 5) {
-          contentOfPage += "워밍업 세트입니다.\n";
-        } else if (6 <= curRoutineIdx && curRoutineIdx <= 9) {
-          contentOfPage += "메인 세트입니다.\n";
-        } else if (10 <= curRoutineIdx && curRoutineIdx <= 11) {
-          contentOfPage += "PR 세트입니다.\n";
-        } else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
-          contentOfPage += "Joker 세트입니다.\n";
-        }
-        //
-        // String workoutProgram = PreferenceController.getString('WORKOUTPROGRAM', "FSL");
-        // if (workoutProgram == "FSL"){}
-        // else if (12 <= curRoutineIdx && curRoutineIdx <= 17) {
-        //   contentOfPage += "Joker 세트입니다.\n";
-        // }
-
-        // contentOfPage +=
-        //     "${widget.weightList[curRoutineIdx]}kg * ${GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]}번";
+    // print("\n\nRoutine Content Check - Page1 is $bViewIdentifierPage1");
+    // print("${widget.weightList}");
+    // print("${widget.weightList.length}");
+    // print("$curRoutineIdx");
+    // print("${widget.weightList[curRoutineIdx]}\n");
+    if (curRoutine == Routine.rest) {
+      contentOfPage += "휴식 시간입니다.";
+    } else {
+      if (curRoutine == Routine.warmingUp) {
+        contentOfPage += getRoutineString(widget.warmingUpSet, curSetCnt);
+      } else if (curRoutine == Routine.main) {
+        contentOfPage += getRoutineString(widget.mainSet, curSetCnt);
+      } else if (curRoutine == Routine.pr) {
+        contentOfPage += getRoutineString(widget.prSet, curSetCnt);
+      } else if (curRoutine == Routine.joker) {
+        contentOfPage += getRoutineString(widget.jokerSet, curSetCnt);
+      } else if (curRoutine == Routine.extra) {
+        contentOfPage += getRoutineString(widget.extraSet, curSetCnt);
       }
-      return addRoutineCompleteMessage(contentOfPage, bViewIdentifierPage1);
+    }
+    return addRoutineCompleteMessage(contentOfPage, bViewIdentifierPage1);
     // } else {
     //   print("오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.");
     //   return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
@@ -212,30 +230,30 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         // ),
         FilledButton(
           onPressed: () async {
+            setNextRoutine();
             if (_bRoutineFinish == false) {
-              if (widget.weightList[curRoutineIdx] != 0) {
-                setHistoryData(widget.historyData);
+              if (curRoutine != Routine.rest) {
+                prevRoutine = curRoutine;
+                curRoutine = Routine.rest;
+
+                setHistoryData(widget.historyData, curSetCnt);
                 await GlobalSQLDB.updateHistoryData(
                     widget.historyData); // 데이터 넣기
-                // await Global
+                curSetCnt++;
+              } else {
+                if (isRoutineFinish() == true) {
+                  curRoutine = nextRoutine(prevRoutine);
+                  _bRoutineFinish = (curRoutine == Routine.rest)? true : false;
+                  curSetCnt = 0;
+                } else {
+                  curRoutine = prevRoutine;
+                }
               }
               setState(() {
                 setPageSlideAnimation(bPage1Visible);
                 bPage1Visible = !bPage1Visible;
                 _animationController.forward(from: 0.0);
               });
-
-              // print("\n\nIdx Check");
-              // print(_curWeek);
-              // print(GlobalVariables.get_setCounter()[_curWeek]);
-              // print("${GlobalVariables.get_setCounter()[_curWeek].length} / $curRoutineIdx");
-              // print(GlobalVariables.get_setCounter()[_curWeek][curRoutineIdx]);
-              // if (GlobalVariables.get_setCounter()[_curWeek].length -1  >
-              //     curRoutineIdx) {
-              //   curRoutineIdx++;
-              // } else {
-              //   _bRoutineFinish = true;
-              // }
             } else {
               Navigator.push<dynamic>(
                 context,
@@ -287,16 +305,15 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     return;
   }
 
-  void setHistoryData(HistoryData historyData) {
-    int newRoutineIdx = curRoutineIdx ~/ 2;
-    if (newRoutineIdx <= 2) {
-      historyData.wh_SetInfo_WarmUp![newRoutineIdx] = true;
-    } else if (3 <= newRoutineIdx && newRoutineIdx <= 4) {
-      historyData.wh_SetInfo_Main![newRoutineIdx - 3] = true;
-    } else if (newRoutineIdx == 5) {
+  void setHistoryData(HistoryData historyData, int setCnt) {
+    if (curRoutine == Routine.warmingUp) {
+      historyData.wh_SetInfo_WarmUp![setCnt] = true;
+    } else if (curRoutine == Routine.main) {
+      historyData.wh_SetInfo_Main![setCnt] = true;
+    } else if (curRoutine == Routine.pr) {
       historyData.wh_SetInfo_PR = true;
-    } else if (6 <= newRoutineIdx && newRoutineIdx <= 8) {
-      historyData.wh_SetInfo_Joker![newRoutineIdx - 6] = true;
+    } else if (curRoutine == Routine.joker) {
+      historyData.wh_SetInfo_Joker![setCnt] = true;
     }
   }
 
@@ -326,20 +343,50 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   String addRoutineCompleteMessage(
       String contentOfPage, bool bViewIdentifierPage1) {
-    print("addRoutineCompleteMessage");
-    print("bViewIdentifierPage1 = $bViewIdentifierPage1 / bPage1Visible = $bPage1Visible");
     if (bViewIdentifierPage1 == true) {
       contentOfPage1 =
           (bPage1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
-
-      print("_bRoutineFinish = $_bRoutineFinish / contentOfPage1 = $contentOfPage1");
       return contentOfPage1;
     } else {
       contentOfPage2 =
           (bPage1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
-
-      print("_bRoutineFinish = $_bRoutineFinish / contentOfPage2 = $contentOfPage2");
       return contentOfPage2;
+    }
+  }
+
+  String getRoutineString(List routine, int curSetCnt) {
+    String result = "${routine[curSetCnt][0]}입니다.\n";
+    result += "${routine[curSetCnt][1]}kg, ${routine[curSetCnt][2]}번";
+    return result;
+  }
+
+  bool isRoutineFinish() {
+    bool bResult = true;
+    if (prevRoutine == Routine.warmingUp) {
+      bResult = (widget.warmingUpSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.main) {
+      bResult = (widget.mainSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.pr) {
+      bResult = (widget.prSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.joker) {
+      bResult = (widget.jokerSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.extra) {
+      bResult = (widget.extraSet.length > curSetCnt) ? false : true;
+    }
+    return bResult;
+  }
+
+  void setNextRoutine() {
+    if (prevRoutine == Routine.warmingUp) {
+      bResult = (widget.warmingUpSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.main) {
+      bResult = (widget.mainSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.pr) {
+      bResult = (widget.prSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.joker) {
+      bResult = (widget.jokerSet.length > curSetCnt) ? false : true;
+    } else if (prevRoutine == Routine.extra) {
+      bResult = (widget.extraSet.length > curSetCnt) ? false : true;
     }
   }
 }
