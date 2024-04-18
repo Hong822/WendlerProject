@@ -60,9 +60,9 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   bool bPage1Visible = true;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
+  Routine RoutinePage1 = Routine.warmingUp;
+  Routine RoutinePage2 = Routine.rest;
 
-  Routine curRoutine = Routine.warmingUp;
-  Routine prevRoutine = Routine.warmingUp;
   int curSetCnt = 0;
   bool _bRoutineFinish = false;
 
@@ -186,14 +186,13 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   String _getRoutineContent(bool bViewIdentifierPage1) {
-    // if (_bRoutineFinish == false) {
+    if(bViewIdentifierPage1){
+
+    }
+
+
     String contentOfPage = "${widget.workoutOfToday}\n";
 
-    // print("\n\nRoutine Content Check - Page1 is $bViewIdentifierPage1");
-    // print("${widget.weightList}");
-    // print("${widget.weightList.length}");
-    // print("$curRoutineIdx");
-    // print("${widget.weightList[curRoutineIdx]}\n");
     if (curRoutine == Routine.rest) {
       contentOfPage += "휴식 시간입니다.";
     } else {
