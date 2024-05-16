@@ -185,30 +185,13 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  String _getRoutineContent(bool bViewIdentifierPage1) {
-    if(bViewIdentifierPage1){
-
-    }
-
-
+  String _getRoutineContent(bool bPage1) {
     String contentOfPage = "${widget.workoutOfToday}\n";
 
-    if (curRoutine == Routine.rest) {
-      contentOfPage += "휴식 시간입니다.";
-    } else {
-      if (curRoutine == Routine.warmingUp) {
-        contentOfPage += getRoutineString(widget.warmingUpSet, curSetCnt);
-      } else if (curRoutine == Routine.main) {
-        contentOfPage += getRoutineString(widget.mainSet, curSetCnt);
-      } else if (curRoutine == Routine.pr) {
-        contentOfPage += getRoutineString(widget.prSet, curSetCnt);
-      } else if (curRoutine == Routine.joker) {
-        contentOfPage += getRoutineString(widget.jokerSet, curSetCnt);
-      } else if (curRoutine == Routine.extra) {
-        contentOfPage += getRoutineString(widget.extraSet, curSetCnt);
-      }
-    }
-    return addRoutineCompleteMessage(contentOfPage, bViewIdentifierPage1);
+    Routine _curRoutine = (bPage1) ? RoutinePage1 : RoutinePage2;
+    setContentOfPage(_curRoutine);
+
+    return addRoutineCompleteMessage(contentOfPage, bPage1);
     // } else {
     //   print("오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.");
     //   return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
@@ -242,7 +225,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
               } else {
                 if (isRoutineFinish() == true) {
                   curRoutine = nextRoutine(prevRoutine);
-                  _bRoutineFinish = (curRoutine == Routine.rest)? true : false;
+                  _bRoutineFinish = (curRoutine == Routine.rest) ? true : false;
                   curSetCnt = 0;
                 } else {
                   curRoutine = prevRoutine;
@@ -387,5 +370,26 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     } else if (prevRoutine == Routine.extra) {
       bResult = (widget.extraSet.length > curSetCnt) ? false : true;
     }
+  }
+
+  String setContentOfPage(Routine routinePage1) {
+    String contentOfPage = "";
+
+    if (routinePage1 == Routine.rest) {
+      contentOfPage += "휴식 시간입니다.";
+    } else {
+      if (routinePage1 == Routine.warmingUp) {
+        contentOfPage += getRoutineString(widget.warmingUpSet, curSetCnt);
+      } else if (routinePage1 == Routine.main) {
+        contentOfPage += getRoutineString(widget.mainSet, curSetCnt);
+      } else if (routinePage1 == Routine.pr) {
+        contentOfPage += getRoutineString(widget.prSet, curSetCnt);
+      } else if (routinePage1 == Routine.joker) {
+        contentOfPage += getRoutineString(widget.jokerSet, curSetCnt);
+      } else if (routinePage1 == Routine.extra) {
+        contentOfPage += getRoutineString(widget.extraSet, curSetCnt);
+      }
+    }
+    return contentOfPage;
   }
 }
