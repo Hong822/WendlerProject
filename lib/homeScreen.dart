@@ -22,7 +22,6 @@ class _HomeScreenState extends State<HomeScreen> {
       int.parse(PreferenceController.getString('WEEKNUMBER', '0')) % 4;
 
   // final int _curWkTurn = 3;
-
   final String _extraRoutine =
       PreferenceController.getString("WORKOUTPROGRAM", "F.S.L");
   final List<int> _rmList = [
@@ -39,6 +38,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<dynamic> _jokerSet = [];
   final List<dynamic> _deLoadingSet = [];
   final List<dynamic> _extraSet = [];
+
+  final List<dynamic> _totalSet = [];
 
   final int _weighStep = 5;
   late int _rmToday;
@@ -63,59 +64,57 @@ class _HomeScreenState extends State<HomeScreen> {
         color: Colors.green,
         child: Padding(
           padding: EdgeInsets.only(top: statusBar),
-          child: Column(
-            children: [
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Icon(Icons.settings),
-              ),
-              getTextAboutRoutineOfToday(),
-              const Text(
-                "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
-              ),
-              OutlinedButton(
-                onPressed: () async {
-                  // await GlobalSQLDB.DeleteHistoryData(); // Open DB
-                  await GlobalSQLDB.openSQFDB(); // Open DB
-                  HistoryData newHistoryData = setNewHistoryData();
-                  await GlobalSQLDB.insertHistoryData(newHistoryData); // 데이터 넣기
-                  PreferenceController.setString(
-                      'LASTID', newHistoryData.id.toString());
-                  List<int> temp = [0];
-                  Navigator.push<dynamic>(
-                    context,
-                    MaterialPageRoute<dynamic>(
-                      // builder: (BuildContext context) => HomeScreen(),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Icon(Icons.settings),
+                ),
+                getTextAboutRoutineOfToday(),
+                const Text(
+                  "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
+                ),
+                OutlinedButton(
+                  onPressed: () async {
+                    // await GlobalSQLDB.DeleteHistoryData(); // Open DB
+                    await GlobalSQLDB.openSQFDB(); // Open DB
+                    HistoryData newHistoryData = setNewHistoryData();
+                    await GlobalSQLDB.insertHistoryData(
+                        newHistoryData); // 데이터 넣기
+                    PreferenceController.setString(
+                        'LASTID', newHistoryData.id.toString());
+                    print(_totalSet);
+                    Navigator.push<dynamic>(
+                      context,
+                      MaterialPageRoute<dynamic>(
+                        // builder: (BuildContext context) => HomeScreen(),
 
-                      builder: (BuildContext context) => TrainingHomeScreen(
-                        workoutOfToday: _workoutOfToday,
-                        warmingUpSet: _warmingUpSet,
-                        mainSet: _mainSet,
-                        prSet: _prSet,
-                        jokerSet: _jokerSet,
-                        deLoadingSet: _deLoadingSet,
-                        extraSet: _extraSet,
-                        historyData: newHistoryData,
+                        builder: (BuildContext context) => TrainingHomeScreen(
+                          workoutOfToday: _workoutOfToday,
+                          totalSet: _totalSet,
+                          historyData: newHistoryData,
+                        ),
                       ),
-                    ),
-                  );
-                },
-                child: const Text("운동 시작"),
-              ),
-              OutlinedButton(
-                onPressed: () {
-                  // Navigator.push<dynamic>(
-                  //   context,
-                  //   MaterialPageRoute<dynamic>(
-                  //     // builder: (BuildContext context) => HomeScreen(),
-                  //     builder: (BuildContext context) =>
-                  //     const TrainingHomeScreen(),
-                  //   ),
-                  // );
-                },
-                child: const Text("이전 기록"),
-              ),
-            ],
+                    );
+                  },
+                  child: const Text("운동 시작"),
+                ),
+                OutlinedButton(
+                  onPressed: () {
+                    // Navigator.push<dynamic>(
+                    //   context,
+                    //   MaterialPageRoute<dynamic>(
+                    //     // builder: (BuildContext context) => HomeScreen(),
+                    //     builder: (BuildContext context) =>
+                    //     const TrainingHomeScreen(),
+                    //   ),
+                    // );
+                  },
+                  child: const Text("이전 기록"),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -175,6 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setRoutineWeight() {
     if (0 <= _curWkTurn && _curWkTurn <= 2) {
+      final List<dynamic> finishCheck = ["Finish"];
       // SetMainRoutine
       addMultiRoutinesToMainRoutineList(
           _warmingUpSet, GlobalVariables.get_warmingUpRoutine(_curWkTurn));
@@ -182,9 +182,11 @@ class _HomeScreenState extends State<HomeScreen> {
           _mainSet, GlobalVariables.get_mainRoutine(_curWkTurn));
       addSingleRoutineToMainRoutineList(
           _prSet, GlobalVariables.get_prRoutine(_curWkTurn));
+      _totalSet.add(finishCheck);
       addMultiRoutinesToMainRoutineList(
           _jokerSet, GlobalVariables.get_jokerRoutine(_curWkTurn));
       // Set Extra Routine
+      _totalSet.add(finishCheck);
       Map<String, Function(int)> routineMap = {
         "F.S.L": GlobalVariables.get_extraFSLRoutine,
         "S.S.L": GlobalVariables.get_extraSSLRoutine,
@@ -193,10 +195,20 @@ class _HomeScreenState extends State<HomeScreen> {
       };
       Function(int) routineMethod = routineMap[_extraRoutine]!;
       addMultiRoutinesToMainRoutineList(_extraSet, routineMethod(_curWkTurn));
+
+
+      // _totalSet.add(_warmingUpSet);
+      // _totalSet.add(_mainSet);
+      // _totalSet.add(_prSet);
+      // _totalSet.add(finishCheck);
+      // _totalSet.add(_jokerSet);
+      // _totalSet.add(finishCheck);
+      // _totalSet.add(_extraSet);
     } else {
       // _curWeek == 3
       addMultiRoutinesToMainRoutineList(
           _deLoadingSet, GlobalVariables.get_deloadingRoutine(0));
+      // _totalSet.add(_deLoadingSet);
     }
   }
 
@@ -206,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
       routine[i][1] =
           Util().mRound(_tmToday * routine[i][1], _weighStep).toDouble();
       targetSet.add(routine[i]);
+      _totalSet.add(routine[i]);
     }
   }
 
@@ -213,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
       List<dynamic> targetSet, List<dynamic> routine) {
     routine[1] = Util().mRound(_tmToday * routine[1], _weighStep).toDouble();
     targetSet.add(routine);
+    _totalSet.add(routine);
   }
 
   String getRoutineString(List<dynamic> routine) {
