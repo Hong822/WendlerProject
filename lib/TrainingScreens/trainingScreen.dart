@@ -39,6 +39,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   int curRoutineIdx = 0;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
+  bool bUpdateNeeded = true;
   final bool _bRoutineFinish = false;
 
   void handleStartStop() {
@@ -79,16 +80,15 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       vsync: this,
       duration: const Duration(seconds: 1),
     );
-    // _animationController?.addListener(
-    //   () {
-    //     print(
-    //         "[${_animationController?.status}] ${_animationController?.value}");
-    //     // if (_animationController?.status == AnimationStatus.completed) {
-    //     //   print(
-    //     //       "Animation Finish / (${DateTime.now().difference(StartTick!).inMilliseconds})");
-    //     // }
-    //   },
-    // );
+    _animationController?.addListener(
+      () {
+        // print([${_animationController?.status}] ${_animationController?.value}");
+        if (_animationController?.status == AnimationStatus.completed) {
+          // print("Animation Finish / (${DateTime.now().difference(StartTick!).inMilliseconds})");
+          print("Animation Finish");
+        }
+      },
+    );
     settingAnimation();
     _animationController.forward();
 
@@ -160,12 +160,23 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   String _getRoutineContent(bool isPage1) {
-    String contentOfPage = "${widget.workoutOfToday}\n";
-    contentOfPage +=
-        setContentOfPage(isPage1, (isPage1) ? curRoutineIdx : curRoutineIdx + 1);
-
-    // return contentOfPage;
-    return addRoutineCompleteMessage(contentOfPage, isPage1);
+    if (bUpdateNeeded) {
+      String contentOfPage = "${widget.workoutOfToday}\n";
+      contentOfPage += setContentOfPage(
+          isPage1, (isPage1) ? curRoutineIdx : ++curRoutineIdx);
+      if (isPage1) {
+        contentOfPage1 = contentOfPage;
+      } else {
+        contentOfPage2 = contentOfPage;
+      }
+    }
+    bUpdateNeeded = (isPage1 == false) ? false : true;
+    if (isPage1) {
+      return contentOfPage1;
+    } else {
+      return contentOfPage2;
+    }
+    // return addRoutineCompleteMessage(contentOfPage, isPage1);
     // } else {
     //   print("오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.");
     //   return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
@@ -175,20 +186,24 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   String setContentOfPage(bool isPage1, int targetRoutineIdx) {
     String contentOfPage = "";
     String tempStr = "\n";
-    if (isPage1){
+    if (isPage1) {
       tempStr += "첫번째 페이지";
-      tempStr += (bP1Visible)? " (보임)": " (안 보임)";
-    }
-    else{
+      tempStr += (bP1Visible) ? " (보임)" : " (안 보임)";
+    } else {
       tempStr += "두번째 페이지";
-      tempStr += (bP1Visible)? " (안 보임)": " (보임)";
+      tempStr += (bP1Visible) ? " (안 보임)" : " (보임)";
     }
-    tempStr += " $curRoutineIdx";
+    tempStr += "\ncurRoutineIdx: $curRoutineIdx";
     tempStr += "\n\n";
     contentOfPage += tempStr;
     contentOfPage += "${widget.totalSet[targetRoutineIdx][0]}입니다.\n";
     contentOfPage +=
         "${widget.totalSet[targetRoutineIdx][1]}kg, ${widget.totalSet[targetRoutineIdx][2]}번";
+
+    print("============");
+    print(contentOfPage);
+    print("============");
+
     return contentOfPage;
   }
 
@@ -231,12 +246,18 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
                 ),
               );
             } else {
-              bP1Visible = !bP1Visible;
-              curRoutineIdx++;
               setState(() {
                 setPageSlideAnimation(bP1Visible);
                 _animationController.forward(from: 0.0);
               });
+
+              bP1Visible = !bP1Visible;
+              if (bP1Visible) {
+                bUpdateNeeded = true;
+                curRoutineIdx++;
+              } else {
+                bUpdateNeeded = false;
+              }
             }
             // if (_bRoutineFinish == false) {
             //   if (curRoutine != Routine.rest) {
