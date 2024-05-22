@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wendler_fitness/TrainingScreens/trainingView.dart';
 
 import '../globals/globalSQLDB.dart';
 import '../homeScreen.dart';
@@ -35,11 +36,13 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   late Animation<Offset> _offsetAnimationPage2;
 
   // Page setup Variables
+  late Widget trainingView1;
+  late Widget trainingView2;
+  bool bFirstScreen = true;
   bool bP1Visible = true;
-  int curRoutineIdx = 0;
+  int idxOfLastPage = 0;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
-  bool bUpdateNeeded = true;
   final bool _bRoutineFinish = false;
 
   void handleStartStop() {
@@ -86,6 +89,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         if (_animationController?.status == AnimationStatus.completed) {
           // print("Animation Finish / (${DateTime.now().difference(StartTick!).inMilliseconds})");
           print("Animation Finish");
+          switchVisiblePage();
         }
       },
     );
@@ -94,11 +98,15 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
     settingStopwatch();
     // handleStartStop();
+
+    if (bFirstScreen) {}
+    print("init");
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    print("build");
     double statusBar = MediaQuery.of(context).viewPadding.top;
     return Scaffold(
       body: Padding(
@@ -112,8 +120,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             ClipRect(
               child: Stack(
                 children: [
-                  trainingView(_offsetAnimationPage1, true),
-                  trainingView(_offsetAnimationPage2, false),
+                  trainingView(context, _offsetAnimationPage1, true),
+                  trainingView(context, _offsetAnimationPage2, false),
                 ],
               ),
             ),
@@ -131,80 +139,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         ),
       ),
     );
-  }
-
-  Widget trainingView(Animation<Offset> offsetAnimation, bool isPage1) {
-    double fullDeviceHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).viewPadding.top;
-    double fullDeviceWidth = MediaQuery.of(context).size.width;
-
-    return SizedBox(
-      width: fullDeviceWidth,
-      child: SlideTransition(
-        position: offsetAnimation,
-        child: Container(
-          color: (isPage1 == true) ? Colors.green : Colors.blue,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                _getRoutineContent(isPage1),
-                textAlign: TextAlign.center,
-              ),
-              // const Text("25KG"),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _getRoutineContent(bool isPage1) {
-    if (bUpdateNeeded) {
-      String contentOfPage = "${widget.workoutOfToday}\n";
-      contentOfPage += setContentOfPage(
-          isPage1, (isPage1) ? curRoutineIdx : ++curRoutineIdx);
-      if (isPage1) {
-        contentOfPage1 = contentOfPage;
-      } else {
-        contentOfPage2 = contentOfPage;
-      }
-    }
-    bUpdateNeeded = (isPage1 == false) ? false : true;
-    if (isPage1) {
-      return contentOfPage1;
-    } else {
-      return contentOfPage2;
-    }
-    // return addRoutineCompleteMessage(contentOfPage, isPage1);
-    // } else {
-    //   print("오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.");
-    //   return "오늘의 운동을 완료하였습니다. 오늘도 더 강해졌습니다.";
-    // }
-  }
-
-  String setContentOfPage(bool isPage1, int targetRoutineIdx) {
-    String contentOfPage = "";
-    String tempStr = "\n";
-    if (isPage1) {
-      tempStr += "첫번째 페이지";
-      tempStr += (bP1Visible) ? " (보임)" : " (안 보임)";
-    } else {
-      tempStr += "두번째 페이지";
-      tempStr += (bP1Visible) ? " (안 보임)" : " (보임)";
-    }
-    tempStr += "\ncurRoutineIdx: $curRoutineIdx";
-    tempStr += "\n\n";
-    contentOfPage += tempStr;
-    contentOfPage += "${widget.totalSet[targetRoutineIdx][0]}입니다.\n";
-    contentOfPage +=
-        "${widget.totalSet[targetRoutineIdx][1]}kg, ${widget.totalSet[targetRoutineIdx][2]}번";
-
-    print("============");
-    print(contentOfPage);
-    print("============");
-
-    return contentOfPage;
   }
 
   String addRoutineCompleteMessage(String contentOfPage, bool isPage1) {
@@ -250,14 +184,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
                 setPageSlideAnimation(bP1Visible);
                 _animationController.forward(from: 0.0);
               });
-
-              bP1Visible = !bP1Visible;
-              if (bP1Visible) {
-                bUpdateNeeded = true;
-                curRoutineIdx++;
-              } else {
-                bUpdateNeeded = false;
-              }
             }
             // if (_bRoutineFinish == false) {
             //   if (curRoutine != Routine.rest) {
@@ -381,5 +307,11 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     //   bResult = (widget.extraSet.length > curSetCnt) ? false : true;
     // }
     return bResult;
+  }
+
+  void switchVisiblePage() {
+    bP1Visible = !bP1Visible;
+    // curRoutineIdx++;
+    // setContentOfPage();
   }
 }
