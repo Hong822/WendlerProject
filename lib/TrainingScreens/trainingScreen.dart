@@ -35,24 +35,18 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   late Animation<Offset> _offsetAnimationPage1;
   late Animation<Offset> _offsetAnimationPage2;
 
+  static const double animationStart = 1.0;
+  static const double animationGap = 1.0;
+
   // Page setup Variables
-  late Widget trainingView1;
-  late Widget trainingView2;
-  bool bFirstScreen = true;
-  bool bP1Visible = true;
+  bool bP1Visible = false;
   int idxOfLastPage = 0;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
-  final bool _bRoutineFinish = false;
 
   void handleStartStop() {
-    if (stopwatch.isRunning) {
-      print("Stop");
-      stopwatch.stop();
-    } else {
-      print("Start");
-      stopwatch.start();
-    }
+    print(stopwatch.isRunning ? "Stop" : "Start");
+    stopwatch.isRunning ? stopwatch.stop() : stopwatch.start();
   }
 
   void settingStopwatch() {
@@ -65,15 +59,15 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     // );
   }
 
-  void settingAnimation() {
+  void initAnimationSetting() {
     _offsetAnimationPage1 = Tween<Offset>(
-      begin: const Offset(1.0, 0.0),
-      end: Offset.zero,
+      begin: const Offset(animationStart, 0.0),
+      end: const Offset(animationStart - animationGap, 0.0),
     ).animate(_animationController);
 
     _offsetAnimationPage2 = Tween<Offset>(
-      begin: const Offset(1.0, 0.0),
-      end: const Offset(1.0, 0.0),
+      begin: const Offset(animationStart, 0.0),
+      end: const Offset(animationStart, 0.0),
     ).animate(_animationController);
   }
 
@@ -83,23 +77,22 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       vsync: this,
       duration: const Duration(seconds: 1),
     );
-    _animationController?.addListener(
+    _animationController.addListener(
       () {
-        // print([${_animationController?.status}] ${_animationController?.value}");
-        if (_animationController?.status == AnimationStatus.completed) {
+        // print(
+        //     "[${_animationController?.status}] ${_animationController?.value}");
+        if (_animationController.status == AnimationStatus.completed) {
           // print("Animation Finish / (${DateTime.now().difference(StartTick!).inMilliseconds})");
           print("Animation Finish");
           switchVisiblePage();
         }
       },
     );
-    settingAnimation();
+    initAnimationSetting();
+    setPageContent();
     _animationController.forward();
-
     settingStopwatch();
     // handleStartStop();
-
-    if (bFirstScreen) {}
     print("init");
     super.initState();
   }
@@ -120,8 +113,16 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             ClipRect(
               child: Stack(
                 children: [
-                  trainingView(context, _offsetAnimationPage1, true),
-                  trainingView(context, _offsetAnimationPage2, false),
+                  TrainingView(
+                    offsetAnimation: _offsetAnimationPage1,
+                    isPage1: true,
+                    content: contentOfPage1,
+                  ),
+                  TrainingView(
+                    offsetAnimation: _offsetAnimationPage2,
+                    isPage1: false,
+                    content: contentOfPage2,
+                  ),
                 ],
               ),
             ),
@@ -143,7 +144,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   String addRoutineCompleteMessage(String contentOfPage, bool isPage1) {
     print("$isPage1 / $bP1Visible");
-    print("$contentOfPage");
+    print(contentOfPage);
     if (isPage1 == true) {
       contentOfPage1 =
           (bP1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
@@ -169,6 +170,9 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         // ),
         FilledButton(
           onPressed: () async {
+            if (_animationController.status != AnimationStatus.completed) {
+              return;
+            }
             // setHistoryData(widget.historyData, curSetCnt);
             await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
 
@@ -181,34 +185,12 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
               );
             } else {
               setState(() {
-                setPageSlideAnimation(bP1Visible);
+                setPageSlideAnimation();
+                idxOfLastPage++;
+                setPageContent();
                 _animationController.forward(from: 0.0);
               });
             }
-            // if (_bRoutineFinish == false) {
-            //   if (curRoutine != Routine.rest) {
-            //     prevRoutine = curRoutine;
-            //     curRoutine = Routine.rest;
-            //
-            //     setHistoryData(widget.historyData, curSetCnt);
-            //     await GlobalSQLDB.updateHistoryData(
-            //         widget.historyData); // 데이터 넣기
-            //     curSetCnt++;
-            //   } else {
-            //     if (isRoutineFinish() == true) {
-            //       curRoutine = nextRoutine(prevRoutine);
-            //       _bRoutineFinish = (curRoutine == Routine.rest) ? true : false;
-            //       curSetCnt = 0;
-            //     } else {
-            //       curRoutine = prevRoutine;
-            //     }
-            //   }
-            //   setState(() {
-            //     setPageSlideAnimation(bP1Visible);
-            //     bP1Visible = !bP1Visible;
-            //     _animationController.forward(from: 0.0);
-            //   });
-            // }
           },
           child: const Text("완료"),
         ),
@@ -264,27 +246,37 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     // }
   }
 
-  void setPageSlideAnimation(bool bPage1Visible) {
-    if (bPage1Visible) {
-      _offsetAnimationPage1 = Tween<Offset>(
-        begin: const Offset(0, 0),
-        end: const Offset(-1.0, 0.0),
-      ).animate(_animationController);
+  void setPageSlideAnimation() {
+    final beginOffset1 = bP1Visible
+        ? const Offset(animationStart - animationGap, 0)
+        : const Offset(animationStart, 0.0);
+    final endOffset1 = bP1Visible
+        ? const Offset(animationStart - (animationGap * 2), 0.0)
+        : const Offset(animationStart - animationGap, 0);
 
-      _offsetAnimationPage2 = Tween<Offset>(
-        begin: const Offset(1.0, 0.0),
-        end: const Offset(0, 0),
-      ).animate(_animationController);
+    final beginOffset2 = bP1Visible
+        ? const Offset(animationStart, 0.0)
+        : const Offset(animationStart - animationGap, 0);
+    final endOffset2 = bP1Visible
+        ? const Offset(animationStart - animationGap, 0)
+        : const Offset(animationStart - (animationGap * 2), 0.0);
+
+    _offsetAnimationPage1 = Tween<Offset>(begin: beginOffset1, end: endOffset1)
+        .animate(_animationController);
+    _offsetAnimationPage2 = Tween<Offset>(begin: beginOffset2, end: endOffset2)
+        .animate(_animationController);
+  }
+
+  void setPageContent() {
+    String content = "${widget.workoutOfToday}\n";
+    content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
+    content += "${widget.totalSet[idxOfLastPage][1]}kg\n";
+    content += "${widget.totalSet[idxOfLastPage][2]}번";
+
+    if (bP1Visible) {
+      contentOfPage2 = content;
     } else {
-      _offsetAnimationPage1 = Tween<Offset>(
-        begin: const Offset(1.0, 0.0),
-        end: const Offset(0, 0),
-      ).animate(_animationController);
-
-      _offsetAnimationPage2 = Tween<Offset>(
-        begin: const Offset(0, 0),
-        end: const Offset(-1.0, 0.0),
-      ).animate(_animationController);
+      contentOfPage1 = content;
     }
   }
 
@@ -310,6 +302,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   void switchVisiblePage() {
+    print("switchVisiblePage");
     bP1Visible = !bP1Visible;
     // curRoutineIdx++;
     // setContentOfPage();

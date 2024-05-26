@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:wendler_fitness/homeScreen.dart';
 import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
 
 
