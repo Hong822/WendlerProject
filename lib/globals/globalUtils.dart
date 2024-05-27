@@ -13,39 +13,102 @@ class Util {
     }
   }
 
-  Future<int?> showPopup(
+  Future<int?> showButtonPopup(
     BuildContext context,
     String title,
     String content,
+    List<String> buttons,
   ) {
     return showDialog<int>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text(title),
-          content: Text(content),
-          actions: <Widget>[
-            TextButton(
+          content: Text(
+            content,
+            textAlign: TextAlign.center,
+          ),
+          actions: List<Widget>.generate(buttons.length, (int index) {
+            return TextButton(
               onPressed: () {
-                Navigator.of(context).pop(0);
+                Navigator.of(context).pop(index);
               },
-              child: Text('계속 진행'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(1);
-              },
-              child: Text('건너 뛰기'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(2);
-              },
-              child: Text('종료'),
-            ),
-          ],
+              child: Text(buttons[index]),
+            );
+          }),
         );
       },
     );
   }
+//
+// Future<int?> showThreeButtonPopup(
+//   BuildContext context,
+//   String title,
+//   String content,
+//   String bt1,
+//   String bt2,
+//   String bt3,
+// ) {
+//   return showDialog<int>(
+//     context: context,
+//     builder: (BuildContext context) {
+//       return AlertDialog(
+//         title: Text(title),
+//         content: Text(content),
+//         actions: <Widget>[
+//           TextButton(
+//             onPressed: () {
+//               Navigator.of(context).pop(0);
+//             },
+//             child: Text(bt1),
+//           ),
+//           TextButton(
+//             onPressed: () {
+//               Navigator.of(context).pop(1);
+//             },
+//             child: Text(bt2),
+//           ),
+//           TextButton(
+//             onPressed: () {
+//               Navigator.of(context).pop(2);
+//             },
+//             child: Text(bt3),
+//           ),
+//         ],
+//       );
+//     },
+//   );
+// }
+//
+// Future<int?> showTwoButtonPopup(
+//     BuildContext context,
+//     String title,
+//     String content,
+//     String bt1,
+//     String bt2,
+//     ) {
+//   return showDialog<int>(
+//     context: context,
+//     builder: (BuildContext context) {
+//       return AlertDialog(
+//         title: Text(title),
+//         content: Text(content),
+//         actions: <Widget>[
+//           TextButton(
+//             onPressed: () {
+//               Navigator.of(context).pop(0);
+//             },
+//             child: Text(bt1),
+//           ),
+//           TextButton(
+//             onPressed: () {
+//               Navigator.of(context).pop(1);
+//             },
+//             child: Text(bt2),
+//           ),
+//         ],
+//       );
+//     },
+//   );
+// }
 }

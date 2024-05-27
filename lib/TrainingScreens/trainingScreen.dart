@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/trainingView.dart';
+import 'package:wendler_fitness/globals/globalVariables.dart';
 
 import '../globals/globalSQLDB.dart';
 import '../globals/globalUtils.dart';
@@ -41,7 +42,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   // Page setup Variables
   bool bP1Visible = false;
-  int idxOfLastPage = 0;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
 
@@ -162,22 +162,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             }
             // setHistoryData(widget.historyData, curSetCnt);
             await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
-
-            if (await isFinish()) {
-              Navigator.push<dynamic>(
-                context,
-                MaterialPageRoute<dynamic>(
-                  builder: (BuildContext context) => const HomeScreen(),
-                ),
-              );
-            } else {
-              setState(() {
-                setPageSlideAnimation();
-                idxOfLastPage++;
-                setPageContent();
-                _animationController.forward(from: 0.0);
-              });
-            }
+            await determineNextScreen();
           },
           child: const Text("완료"),
         ),
@@ -185,33 +170,72 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
+  Future<void> determineNextScreen() async {
+    if (await isFinish()) {
+      Navigator.push<dynamic>(
+        context,
+        MaterialPageRoute<dynamic>(
+          builder: (BuildContext context) => const HomeScreen(),
+        ),
+      );
+    } else {
+      setState(() {
+        setPageSlideAnimation();
+        GlobalVariables.setIdxOfLastPage(
+            GlobalVariables.getIdxOfLastPage() + 1);
+        setPageContent();
+        _animationController.forward(from: 0.0);
+      });
+    }
+  }
+
   Future<bool> isFinish() async {
     bool bResult = false;
-
-    int nextIdx = idxOfLastPage + 1;
-    if (widget.totalSet[nextIdx][0] == "FinishCheck") {
+    int curIdx = GlobalVariables.getIdxOfLastPage();
+    int nextIdx = curIdx + 1;
+    if (widget.totalSet[nextIdx][0] == "Finish") {
+      GlobalVariables.setIdxOfLastPage(0); // 루틴을 다시 처음부터 하도록 초기화 한다.
+      bResult = true;
+    } else if (widget.totalSet[nextIdx][0] == "FinishCheck") {
       String contentString = "그만 하시겠습니까?\n";
-      int remainingRoutine1 = nextIdx+1;
-      int remainingRoutine2 = nextIdx+5;
       contentString += "남은 루틴\n";
-      contentString += "${widget.totalSet[remainingRoutine1][0]}\n";
-      contentString += "${widget.totalSet[remainingRoutine2][0]}";
-      int? response = await Util().showPopup(context, "종료", contentString);
+
+      int? response;
+      if (curIdx == 5) {
+        response = await Util().showButtonPopup(
+          context,
+          "종료",
+          contentString += "조커세트\n추가 세트",
+          ["그만하기", "조커 세트로 이동", "추가 세트로 이동"],
+        );
+      } else {
+        response = await Util().showButtonPopup(
+          context,
+          "종료",
+          contentString += "추가 세트",
+          ["그만하기", "추가 세트로 이동"],
+        );
+      }
 
       if (response == 0) {
-        // 계속하기
-        idxOfLastPage++;
-        bResult = false;
+        // 종료
+        GlobalVariables.setIdxOfLastPage(curIdx + 1); // 루틴을 다시 처음부터 하도록 초기화 한다.
+        bResult = true;
       } else if (response == 1) {
-        // 건너뛰기
-        idxOfLastPage += 5;
+        // 바로 다음 셋으로 이동
+        GlobalVariables.setIdxOfLastPage(curIdx + 1);
         bResult = false;
       } else {
-        // 종료
-        bResult = true;
+        // 추가셋으로 건너뛰기
+        GlobalVariables.setIdxOfLastPage(curIdx + 5);
+        // if (curIdx == 5) {
+        //   GlobalVariables.setIdxOfLastPage(curIdx + 5);
+        // } else {
+        //   GlobalVariables.setIdxOfLastPage(curIdx + 1);
+        // }
+        bResult = false;
       }
     }
-
     return bResult;
   }
 
@@ -237,10 +261,18 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   void setPageContent() {
-    String content = "${widget.workoutOfToday}\n";
-    content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
-    content += "${widget.totalSet[idxOfLastPage][1]}kg\n";
-    content += "${widget.totalSet[idxOfLastPage][2]}번";
+    int idxOfLastPage = GlobalVariables.getIdxOfLastPage();
+    String content = "";
+
+    if (widget.totalSet[idxOfLastPage][0] == "FinishCheck" ||
+        widget.totalSet[idxOfLastPage][0] == "Finish") {
+      content = "루틴을 선택해주세요";
+    } else {
+      content = "${widget.workoutOfToday}\n";
+      content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
+      content += "${widget.totalSet[idxOfLastPage]?[1]}kg\n";
+      content += "${widget.totalSet[idxOfLastPage]?[2]}번";
+    }
 
     (bP1Visible == false) ? contentOfPage1 = content : contentOfPage2 = content;
   }
@@ -313,4 +345,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       return contentOfPage2;
     }
   }
+
+
 }

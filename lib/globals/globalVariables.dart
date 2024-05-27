@@ -9,19 +9,25 @@ class GlobalVariables {
     return _instance;
   }
 
-  static const int _gLoadingScreen_SizeUnitDivider = 10;
-  static const int _gLoadingScreen_RatioUpper = 9;
-  static const int _gLoadingScreen_RatioLower =
-      _gLoadingScreen_SizeUnitDivider - _gLoadingScreen_RatioUpper;
+  static int _gIdxOfLastPage = 0;
 
-  static int get_loadingScreen_SizeUnitDivider() =>
-      _gLoadingScreen_SizeUnitDivider;
+  static int getIdxOfLastPage() => _gIdxOfLastPage;
 
-  static int get_loadingScreen_RatioUpper() => _gLoadingScreen_RatioUpper;
+  static int setIdxOfLastPage(int idx) => _gIdxOfLastPage = idx;
 
-  static int get_loadingScreen_RatioLower() => _gLoadingScreen_RatioLower;
-  static const int _gLoadingScreen_Cnt = 6;
-  static const double _animationStep = 1 / _gLoadingScreen_Cnt;
+  static const int _gLoadingScreenSizeUnitDivider = 10;
+  static const int _gLoadingScreenRatioUpper = 9;
+  static const int _gLoadingScreenRatioLower =
+      _gLoadingScreenSizeUnitDivider - _gLoadingScreenRatioUpper;
+
+  static int getLoadingScreenSizeUnitDivider() =>
+      _gLoadingScreenSizeUnitDivider;
+
+  static int getLoadingScreenRatioUpper() => _gLoadingScreenRatioUpper;
+
+  static int getLoadingScreenRatioLower() => _gLoadingScreenRatioLower;
+  static const int _gLoadingScreenCnt = 6;
+  static const double _animationStep = 1 / _gLoadingScreenCnt;
 
   static const double _gLoadingScreen_Screen0 = 0.0;
   static const double _gLoadingScreen_Screen1 = _animationStep;
@@ -33,7 +39,7 @@ class GlobalVariables {
 
   static int _gLoadingScreen_CurIdx = 0;
 
-  static int get_loadingScreen_Cnt() => _gLoadingScreen_Cnt;
+  static int get_loadingScreen_Cnt() => _gLoadingScreenCnt;
 
   static double get_loadingScreen_Screen0() => _gLoadingScreen_Screen0;
 

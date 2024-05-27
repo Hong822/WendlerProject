@@ -173,8 +173,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _setRoutineWeight() {
+    final List<dynamic> finishCheck = ["FinishCheck"];
+    final List<dynamic> finish = ["Finish"];
+
     if (0 <= _curWkTurn && _curWkTurn <= 2) {
-      final List<dynamic> finishCheck = ["FinishCheck"];
       // SetMainRoutine
       addMultiRoutinesToMainRoutineList(
           _warmingUpSet, GlobalVariables.get_warmingUpRoutine(_curWkTurn));
@@ -195,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
       };
       Function(int) routineMethod = routineMap[_extraRoutine]!;
       addMultiRoutinesToMainRoutineList(_extraSet, routineMethod(_curWkTurn));
-
+      _totalSet.add(finish);
 
       // _totalSet.add(_warmingUpSet);
       // _totalSet.add(_mainSet);
@@ -209,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
       addMultiRoutinesToMainRoutineList(
           _deLoadingSet, GlobalVariables.get_deloadingRoutine(0));
       // _totalSet.add(_deLoadingSet);
+      _totalSet.add(finish);
     }
   }
 

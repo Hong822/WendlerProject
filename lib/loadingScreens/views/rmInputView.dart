@@ -74,7 +74,7 @@ class _RMInputViewState extends State<RMInputView> {
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
     double heightUnit =
-        fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
+        fullDeviceHeight / GlobalVariables.getLoadingScreenSizeUnitDivider();
     const MainAxisAlignment configColumnAlign = MainAxisAlignment.spaceAround;
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 

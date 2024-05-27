@@ -19,7 +19,7 @@ class PageIdxNavigator extends StatelessWidget {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double heightUnit = fullDeviceHeight /
-        GlobalVariables.get_loadingScreen_SizeUnitDivider();
+        GlobalVariables.getLoadingScreenSizeUnitDivider();
 
     return Padding(
       padding:

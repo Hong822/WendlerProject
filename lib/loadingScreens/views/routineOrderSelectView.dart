@@ -67,7 +67,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
     double heightUnit =
-        fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
+        fullDeviceHeight / GlobalVariables.getLoadingScreenSizeUnitDivider();
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 
     return SlideTransition(
@@ -79,7 +79,7 @@ class _RoutineOrderSelectViewState extends State<RoutineOrderSelectView> {
           width: fullDeviceWidth,
           constraints: BoxConstraints(
               maxHeight:
-                  heightUnit * GlobalVariables.get_loadingScreen_RatioUpper()),
+                  heightUnit * GlobalVariables.getLoadingScreenRatioUpper()),
           child: Padding(
             padding: EdgeInsets.fromLTRB(8, topPadding, 8, 8),
             child: Column(

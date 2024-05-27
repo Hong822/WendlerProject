@@ -68,7 +68,7 @@ class _WeightInputViewState extends State<WeightInputView> {
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
     double heightUnit =
-        fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
+        fullDeviceHeight / GlobalVariables.getLoadingScreenSizeUnitDivider();
 
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 

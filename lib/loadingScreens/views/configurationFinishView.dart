@@ -51,7 +51,7 @@ class _ConfigurationFinishViewState extends State<ConfigurationFinishView> {
     double fullDeviceHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
-    double heightUnit = fullDeviceHeight / GlobalVariables.get_loadingScreen_SizeUnitDivider();
+    double heightUnit = fullDeviceHeight / GlobalVariables.getLoadingScreenSizeUnitDivider();
 
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 
@@ -61,7 +61,7 @@ class _ConfigurationFinishViewState extends State<ConfigurationFinishView> {
         alignment: Alignment.center,
         color: Colors.purple,
         constraints:
-            BoxConstraints(maxHeight: heightUnit * GlobalVariables.get_loadingScreen_RatioUpper()),
+            BoxConstraints(maxHeight: heightUnit * GlobalVariables.getLoadingScreenRatioUpper()),
         child: Padding(
           padding: EdgeInsets.fromLTRB(8, topPadding, 8, 8),
           child: Column(

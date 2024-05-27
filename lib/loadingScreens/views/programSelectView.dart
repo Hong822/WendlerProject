@@ -65,7 +65,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
         MediaQuery.of(context).viewPadding.top;
     double fullDeviceWidth = MediaQuery.of(context).size.width;
     double heightUnit = fullDeviceHeight /
-        GlobalVariables.get_loadingScreen_SizeUnitDivider();
+        GlobalVariables.getLoadingScreenSizeUnitDivider();
     double topPadding = MediaQuery.of(context).viewPadding.top + 8;
 
     return SlideTransition(
@@ -77,7 +77,7 @@ class _ProgramSelectViewState extends State<ProgramSelectView> {
           width: fullDeviceWidth,
           constraints: BoxConstraints(
               maxHeight: heightUnit *
-                  GlobalVariables.get_loadingScreen_RatioUpper()),
+                  GlobalVariables.getLoadingScreenRatioUpper()),
           child: Padding(
             padding: EdgeInsets.fromLTRB(8, topPadding, 8, 8),
             child: Column(
