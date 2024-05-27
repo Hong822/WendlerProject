@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/trainingView.dart';
 
 import '../globals/globalSQLDB.dart';
+import '../globals/globalUtils.dart';
 import '../homeScreen.dart';
 import '../sqlData/dataModel.dart';
 
@@ -142,20 +143,6 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     );
   }
 
-  String addRoutineCompleteMessage(String contentOfPage, bool isPage1) {
-    print("$isPage1 / $bP1Visible");
-    print(contentOfPage);
-    if (isPage1 == true) {
-      contentOfPage1 =
-          (bP1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
-      return contentOfPage1;
-    } else {
-      contentOfPage2 =
-          (bP1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
-      return contentOfPage2;
-    }
-  }
-
   bottomButton() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -176,7 +163,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             // setHistoryData(widget.historyData, curSetCnt);
             await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
 
-            if (isFinish()) {
+            if (await isFinish()) {
               Navigator.push<dynamic>(
                 context,
                 MaterialPageRoute<dynamic>(
@@ -196,6 +183,73 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
         ),
       ],
     );
+  }
+
+  Future<bool> isFinish() async {
+    bool bResult = false;
+
+    int nextIdx = idxOfLastPage + 1;
+    if (widget.totalSet[nextIdx][0] == "FinishCheck") {
+      String contentString = "그만 하시겠습니까?\n";
+      int remainingRoutine1 = nextIdx+1;
+      int remainingRoutine2 = nextIdx+5;
+      contentString += "남은 루틴\n";
+      contentString += "${widget.totalSet[remainingRoutine1][0]}\n";
+      contentString += "${widget.totalSet[remainingRoutine2][0]}";
+      int? response = await Util().showPopup(context, "종료", contentString);
+
+      if (response == 0) {
+        // 계속하기
+        idxOfLastPage++;
+        bResult = false;
+      } else if (response == 1) {
+        // 건너뛰기
+        idxOfLastPage += 5;
+        bResult = false;
+      } else {
+        // 종료
+        bResult = true;
+      }
+    }
+
+    return bResult;
+  }
+
+  void setPageSlideAnimation() {
+    final beginOffset1 = bP1Visible
+        ? const Offset(animationStart - animationGap, 0)
+        : const Offset(animationStart, 0.0);
+    final endOffset1 = bP1Visible
+        ? const Offset(animationStart - (animationGap * 2), 0.0)
+        : const Offset(animationStart - animationGap, 0);
+
+    final beginOffset2 = bP1Visible
+        ? const Offset(animationStart, 0.0)
+        : const Offset(animationStart - animationGap, 0);
+    final endOffset2 = bP1Visible
+        ? const Offset(animationStart - animationGap, 0)
+        : const Offset(animationStart - (animationGap * 2), 0.0);
+
+    _offsetAnimationPage1 = Tween<Offset>(begin: beginOffset1, end: endOffset1)
+        .animate(_animationController);
+    _offsetAnimationPage2 = Tween<Offset>(begin: beginOffset2, end: endOffset2)
+        .animate(_animationController);
+  }
+
+  void setPageContent() {
+    String content = "${widget.workoutOfToday}\n";
+    content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
+    content += "${widget.totalSet[idxOfLastPage][1]}kg\n";
+    content += "${widget.totalSet[idxOfLastPage][2]}번";
+
+    (bP1Visible == false) ? contentOfPage1 = content : contentOfPage2 = content;
+  }
+
+  void switchVisiblePage() {
+    print("switchVisiblePage");
+    bP1Visible = !bP1Visible;
+    // curRoutineIdx++;
+    // setContentOfPage();
   }
 
   showStopWatch() {
@@ -246,65 +300,17 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     // }
   }
 
-  void setPageSlideAnimation() {
-    final beginOffset1 = bP1Visible
-        ? const Offset(animationStart - animationGap, 0)
-        : const Offset(animationStart, 0.0);
-    final endOffset1 = bP1Visible
-        ? const Offset(animationStart - (animationGap * 2), 0.0)
-        : const Offset(animationStart - animationGap, 0);
-
-    final beginOffset2 = bP1Visible
-        ? const Offset(animationStart, 0.0)
-        : const Offset(animationStart - animationGap, 0);
-    final endOffset2 = bP1Visible
-        ? const Offset(animationStart - animationGap, 0)
-        : const Offset(animationStart - (animationGap * 2), 0.0);
-
-    _offsetAnimationPage1 = Tween<Offset>(begin: beginOffset1, end: endOffset1)
-        .animate(_animationController);
-    _offsetAnimationPage2 = Tween<Offset>(begin: beginOffset2, end: endOffset2)
-        .animate(_animationController);
-  }
-
-  void setPageContent() {
-    String content = "${widget.workoutOfToday}\n";
-    content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
-    content += "${widget.totalSet[idxOfLastPage][1]}kg\n";
-    content += "${widget.totalSet[idxOfLastPage][2]}번";
-
-    if (bP1Visible) {
-      contentOfPage2 = content;
+  String addRoutineCompleteMessage(String contentOfPage, bool isPage1) {
+    print("$isPage1 / $bP1Visible");
+    print(contentOfPage);
+    if (isPage1 == true) {
+      contentOfPage1 =
+          (bP1Visible == true) ? contentOfPage : "$contentOfPage1\n수행완료";
+      return contentOfPage1;
     } else {
-      contentOfPage1 = content;
+      contentOfPage2 =
+          (bP1Visible == false) ? contentOfPage : "$contentOfPage2\n수행완료";
+      return contentOfPage2;
     }
-  }
-
-  bool isFinish() {
-    bool bResult = false;
-    return bResult;
-  }
-
-  bool isRoutineFinish() {
-    bool bResult = true;
-    // if (prevRoutine == Routine.warmingUp) {
-    //   bResult = (widget.warmingUpSet.length > curSetCnt) ? false : true;
-    // } else if (prevRoutine == Routine.main) {
-    //   bResult = (widget.mainSet.length > curSetCnt) ? false : true;
-    // } else if (prevRoutine == Routine.pr) {
-    //   bResult = (widget.prSet.length > curSetCnt) ? false : true;
-    // } else if (prevRoutine == Routine.joker) {
-    //   bResult = (widget.jokerSet.length > curSetCnt) ? false : true;
-    // } else if (prevRoutine == Routine.extra) {
-    //   bResult = (widget.extraSet.length > curSetCnt) ? false : true;
-    // }
-    return bResult;
-  }
-
-  void switchVisiblePage() {
-    print("switchVisiblePage");
-    bP1Visible = !bP1Visible;
-    // curRoutineIdx++;
-    // setContentOfPage();
   }
 }

@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setRoutineWeight() {
     if (0 <= _curWkTurn && _curWkTurn <= 2) {
-      final List<dynamic> finishCheck = ["Finish"];
+      final List<dynamic> finishCheck = ["FinishCheck"];
       // SetMainRoutine
       addMultiRoutinesToMainRoutineList(
           _warmingUpSet, GlobalVariables.get_warmingUpRoutine(_curWkTurn));
