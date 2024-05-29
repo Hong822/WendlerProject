@@ -160,8 +160,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
             if (_animationController.status != AnimationStatus.completed) {
               return;
             }
-            // setHistoryData(widget.historyData, curSetCnt);
-            await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
+            await updateHistoryData();
             await determineNextScreen();
           },
           child: const Text("완료"),
@@ -320,16 +319,24 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     return;
   }
 
-  void setHistoryData(HistoryData historyData, int setCnt) {
-    // if (curRoutine == Routine.warmingUp) {
-    //   historyData.wh_SetInfo_WarmUp![setCnt] = true;
-    // } else if (curRoutine == Routine.main) {
-    //   historyData.wh_SetInfo_Main![setCnt] = true;
-    // } else if (curRoutine == Routine.pr) {
-    //   historyData.wh_SetInfo_PR = true;
-    // } else if (curRoutine == Routine.joker) {
-    //   historyData.wh_SetInfo_Joker![setCnt] = true;
-    // }
+  updateHistoryData() async {
+    setHistoryData(widget.historyData);
+    await GlobalSQLDB.updateHistoryData(widget.historyData); // 데이터 넣기
+  }
+
+  void setHistoryData(HistoryData historyData) {
+    int idxOfLastPage = GlobalVariables.getIdxOfLastPage();
+    if (0 <= idxOfLastPage && idxOfLastPage <= 2) {
+      historyData.wh_SetInfo_WarmUp![idxOfLastPage] = true;
+    } else if (3 <= idxOfLastPage && idxOfLastPage <= 4) {
+      historyData.wh_SetInfo_Main![idxOfLastPage - 3] = true;
+    } else if (idxOfLastPage == 5) {
+      historyData.wh_SetInfo_PR = true;
+    } else if (7 <= idxOfLastPage && idxOfLastPage <= 9) {
+      historyData.wh_SetInfo_Joker![idxOfLastPage - 7] = true;
+    } else if (11 <= idxOfLastPage && idxOfLastPage <= 15) {
+      historyData.wh_SetInfo_Joker![idxOfLastPage - 11] = true;
+    }
   }
 
   String addRoutineCompleteMessage(String contentOfPage, bool isPage1) {
@@ -345,6 +352,4 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
       return contentOfPage2;
     }
   }
-
-
 }
