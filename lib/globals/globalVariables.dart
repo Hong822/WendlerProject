@@ -9,11 +9,18 @@ class GlobalVariables {
     return _instance;
   }
 
-  static int _gIdxOfLastPage = 0;
+  static bool _gFirstWorkout = true;
 
-  static int getIdxOfLastPage() => _gIdxOfLastPage;
+  static bool isFirstWorkout() => _gFirstWorkout;
 
-  static int setIdxOfLastPage(int idx) => _gIdxOfLastPage = idx;
+  static void setFirstWorkout(bool isFirstWorkout) =>
+      _gFirstWorkout = isFirstWorkout;
+
+  static int _gIdxForResume = 0;
+
+  static int getIdxOfResume() => _gIdxForResume;
+
+  static void setIdxForResume(int idx) => _gIdxForResume = idx;
 
   static const int _gLoadingScreenSizeUnitDivider = 10;
   static const int _gLoadingScreenRatioUpper = 9;

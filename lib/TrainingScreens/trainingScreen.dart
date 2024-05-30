@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:wendler_fitness/TrainingScreens/trainingView.dart';
 import 'package:wendler_fitness/globals/globalVariables.dart';
 
+import '../globals/globalPreferenceController.dart';
 import '../globals/globalSQLDB.dart';
 import '../globals/globalUtils.dart';
 import '../homeScreen.dart';
@@ -44,6 +45,8 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   bool bP1Visible = false;
   String contentOfPage1 = "";
   String contentOfPage2 = "";
+
+  int curRoutineIdx = 0;
 
   void handleStartStop() {
     print(stopwatch.isRunning ? "Stop" : "Start");
@@ -180,8 +183,7 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
     } else {
       setState(() {
         setPageSlideAnimation();
-        GlobalVariables.setIdxOfLastPage(
-            GlobalVariables.getIdxOfLastPage() + 1);
+        curRoutineIdx++;
         setPageContent();
         _animationController.forward(from: 0.0);
       });
@@ -190,17 +192,17 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
   Future<bool> isFinish() async {
     bool bResult = false;
-    int curIdx = GlobalVariables.getIdxOfLastPage();
-    int nextIdx = curIdx + 1;
+
+    int nextIdx = curRoutineIdx + 1;
     if (widget.totalSet[nextIdx][0] == "Finish") {
-      GlobalVariables.setIdxOfLastPage(0); // 루틴을 다시 처음부터 하도록 초기화 한다.
+      curRoutineIdx = 0; // 루틴을 다시 처음부터 하도록 초기화 한다.
       bResult = true;
     } else if (widget.totalSet[nextIdx][0] == "FinishCheck") {
       String contentString = "그만 하시겠습니까?\n";
       contentString += "남은 루틴\n";
 
       int? response;
-      if (curIdx == 5) {
+      if (curRoutineIdx == 5) {
         response = await Util().showButtonPopup(
           context,
           "종료",
@@ -218,22 +220,29 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
 
       if (response == 0) {
         // 종료
-        GlobalVariables.setIdxOfLastPage(curIdx + 1); // 루틴을 다시 처음부터 하도록 초기화 한다.
+        GlobalVariables.setIdxForResume(curRoutineIdx + 1);
         bResult = true;
       } else if (response == 1) {
-        // 바로 다음 셋으로 이동
-        GlobalVariables.setIdxOfLastPage(curIdx + 1);
+        // 바로 다음 셋으로 이동 (Joker or 추가세트)
+        curRoutineIdx++;
         bResult = false;
       } else {
         // 추가셋으로 건너뛰기
-        GlobalVariables.setIdxOfLastPage(curIdx + 5);
-        // if (curIdx == 5) {
-        //   GlobalVariables.setIdxOfLastPage(curIdx + 5);
-        // } else {
-        //   GlobalVariables.setIdxOfLastPage(curIdx + 1);
-        // }
+        curRoutineIdx += 5;
         bResult = false;
       }
+    }
+
+    if (bResult && GlobalVariables.isFirstWorkout()) {
+      int weekNum = int.parse(PreferenceController.getString('WEEKNUMBER', ""));
+      PreferenceController.setString('WEEKNUMBER', (weekNum + 1).toString());
+
+      int dayNum =
+          int.parse(PreferenceController.getString('LASTDAYNUMBER', ""));
+      PreferenceController.setString('LASTDAYNUMBER', (dayNum + 1).toString());
+
+      // 처음하는 운동이 끝났다. 다음부터는 처음이 아닌 걸로 설정해두자
+      GlobalVariables.setFirstWorkout(false);
     }
     return bResult;
   }
@@ -260,17 +269,16 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   void setPageContent() {
-    int idxOfLastPage = GlobalVariables.getIdxOfLastPage();
     String content = "";
 
-    if (widget.totalSet[idxOfLastPage][0] == "FinishCheck" ||
-        widget.totalSet[idxOfLastPage][0] == "Finish") {
+    if (widget.totalSet[curRoutineIdx][0] == "FinishCheck" ||
+        widget.totalSet[curRoutineIdx][0] == "Finish") {
       content = "루틴을 선택해주세요";
     } else {
       content = "${widget.workoutOfToday}\n";
-      content += "${widget.totalSet[idxOfLastPage][0]}입니다.\n";
-      content += "${widget.totalSet[idxOfLastPage]?[1]}kg\n";
-      content += "${widget.totalSet[idxOfLastPage]?[2]}번";
+      content += "${widget.totalSet[curRoutineIdx][0]}입니다.\n";
+      content += "${widget.totalSet[curRoutineIdx]?[1]}kg\n";
+      content += "${widget.totalSet[curRoutineIdx]?[2]}번";
     }
 
     (bP1Visible == false) ? contentOfPage1 = content : contentOfPage2 = content;
@@ -325,17 +333,16 @@ class _TrainingHomeScreenState extends State<TrainingHomeScreen>
   }
 
   void setHistoryData(HistoryData historyData) {
-    int idxOfLastPage = GlobalVariables.getIdxOfLastPage();
-    if (0 <= idxOfLastPage && idxOfLastPage <= 2) {
-      historyData.wh_SetInfo_WarmUp![idxOfLastPage] = true;
-    } else if (3 <= idxOfLastPage && idxOfLastPage <= 4) {
-      historyData.wh_SetInfo_Main![idxOfLastPage - 3] = true;
-    } else if (idxOfLastPage == 5) {
+    if (0 <= curRoutineIdx && curRoutineIdx <= 2) {
+      historyData.wh_SetInfo_WarmUp![curRoutineIdx] = true;
+    } else if (3 <= curRoutineIdx && curRoutineIdx <= 4) {
+      historyData.wh_SetInfo_Main![curRoutineIdx - 3] = true;
+    } else if (curRoutineIdx == 5) {
       historyData.wh_SetInfo_PR = true;
-    } else if (7 <= idxOfLastPage && idxOfLastPage <= 9) {
-      historyData.wh_SetInfo_Joker![idxOfLastPage - 7] = true;
-    } else if (11 <= idxOfLastPage && idxOfLastPage <= 15) {
-      historyData.wh_SetInfo_Joker![idxOfLastPage - 11] = true;
+    } else if (7 <= curRoutineIdx && curRoutineIdx <= 9) {
+      historyData.wh_SetInfo_Joker![curRoutineIdx - 7] = true;
+    } else if (11 <= curRoutineIdx && curRoutineIdx <= 15) {
+      historyData.wh_SetInfo_Joker![curRoutineIdx - 11] = true;
     }
   }
 
