@@ -133,6 +133,36 @@ class GlobalSQLDB {
     return list;
   }
 
+  static Future<HistoryData?> getLastItem() async {
+    final List<Map<String, dynamic>> maps = await database!.query(
+      'historyData',
+      orderBy: 'id DESC',
+      limit: 1,
+    );
+
+    if (maps.isNotEmpty) {
+      return HistoryData(
+        id: maps.first["id"] as int,
+        date: maps.first["date"] as String,
+        routine: maps.first["routine"] as String,
+        weight: maps.first["weight"] as double,
+        rm4: maps.first["rm4"] as int,
+        rm3: maps.first["rm3"] as int,
+        routineRM: maps.first["routineRM"] as int,
+        wh_Week: maps.first["wh_Week"] as int,
+        wh_Day: maps.first["wh_Day"] as int,
+        wh_SetInfo_WarmUp: [],
+        wh_SetInfo_Main: [],
+        wh_SetInfo_PR: false,
+        wh_SetInfo_Joker: [],
+        wh_Additional_Type: "",
+        wh_Additional_Set: [],
+      );
+    } else {
+      return null;
+    }
+  }
+
   static Future<void> insertHistoryData(HistoryData historyData) async {
     // Get a reference to the database.
     final db = database;

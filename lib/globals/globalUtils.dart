@@ -40,75 +40,24 @@ class Util {
       },
     );
   }
-//
-// Future<int?> showThreeButtonPopup(
-//   BuildContext context,
-//   String title,
-//   String content,
-//   String bt1,
-//   String bt2,
-//   String bt3,
-// ) {
-//   return showDialog<int>(
-//     context: context,
-//     builder: (BuildContext context) {
-//       return AlertDialog(
-//         title: Text(title),
-//         content: Text(content),
-//         actions: <Widget>[
-//           TextButton(
-//             onPressed: () {
-//               Navigator.of(context).pop(0);
-//             },
-//             child: Text(bt1),
-//           ),
-//           TextButton(
-//             onPressed: () {
-//               Navigator.of(context).pop(1);
-//             },
-//             child: Text(bt2),
-//           ),
-//           TextButton(
-//             onPressed: () {
-//               Navigator.of(context).pop(2);
-//             },
-//             child: Text(bt3),
-//           ),
-//         ],
-//       );
-//     },
-//   );
-// }
-//
-// Future<int?> showTwoButtonPopup(
-//     BuildContext context,
-//     String title,
-//     String content,
-//     String bt1,
-//     String bt2,
-//     ) {
-//   return showDialog<int>(
-//     context: context,
-//     builder: (BuildContext context) {
-//       return AlertDialog(
-//         title: Text(title),
-//         content: Text(content),
-//         actions: <Widget>[
-//           TextButton(
-//             onPressed: () {
-//               Navigator.of(context).pop(0);
-//             },
-//             child: Text(bt1),
-//           ),
-//           TextButton(
-//             onPressed: () {
-//               Navigator.of(context).pop(1);
-//             },
-//             child: Text(bt2),
-//           ),
-//         ],
-//       );
-//     },
-//   );
-// }
+
+  Widget loadingScreen(String sPageTitle, String sContext) {
+    return Scaffold(
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.contain,
+          child: Text(sPageTitle),
+        ),
+      ),
+      body: Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              Text(sContext),
+              const CircularProgressIndicator(),
+            ],
+          )),
+    );
+  }
+
 }

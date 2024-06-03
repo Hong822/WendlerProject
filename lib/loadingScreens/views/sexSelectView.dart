@@ -106,8 +106,6 @@ class _SexSelectViewState extends State<SexSelectView> {
                       child: FilledButton(
                         onPressed: () {
                           PreferenceController.setString('SEX', "male");
-                          PreferenceController.setString('WEEKNUMBER', "0");
-                          PreferenceController.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                               GlobalVariables.get_loadingScreen_Screen2());
                         },
@@ -128,8 +126,6 @@ class _SexSelectViewState extends State<SexSelectView> {
                       child: FilledButton(
                         onPressed: () {
                           PreferenceController.setString('SEX', "female");
-                          PreferenceController.setString('WEEKNUMBER', "0");
-                          PreferenceController.setString('LASTDAYNUMBER', "0");
                           widget.navigateToNextScreen(
                             GlobalVariables.get_loadingScreen_Screen2(),
                           );

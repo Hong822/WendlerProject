@@ -15,11 +15,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final int _curDay =
-      int.parse(PreferenceController.getString('LASTDAYNUMBER', '0'));
-
-  final int _curWkTurn =
-      int.parse(PreferenceController.getString('WEEKNUMBER', '0')) % 4;
+  bool bLoadingFinish = false;
+  int _curDay = 0, _curWkTurn = 0;
 
   // final int _curWkTurn = 3;
   final String _extraRoutine =
@@ -45,9 +42,25 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _rmToday;
   late int _tmToday;
 
+  void readDBDate() async {
+    await GlobalSQLDB.openSQFDB();
+    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
+    if (lastHistory == null) {
+      _curDay = 0;
+      _curWkTurn = 0;
+    } else {
+      _curDay = lastHistory.wh_Day;
+      _curWkTurn = lastHistory.wh_Week;
+    }
+
+    bLoadingFinish = true;
+    setState(() {});
+  }
+
   @override
   void initState() {
     _retreiveTodayWorkoutRoutine();
+    readDBDate();
     super.initState();
   }
 
@@ -58,67 +71,71 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    double statusBar = MediaQuery.of(context).viewPadding.top;
-    return Scaffold(
-      body: Container(
-        color: Colors.green,
-        child: Padding(
-          padding: EdgeInsets.only(top: statusBar),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Icon(Icons.settings),
-                ),
-                getTextAboutRoutineOfToday(),
-                const Text(
-                  "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
-                ),
-                OutlinedButton(
-                  onPressed: () async {
-                    // await GlobalSQLDB.DeleteHistoryData(); // Open DB
-                    await GlobalSQLDB.openSQFDB(); // Open DB
-                    HistoryData newHistoryData = setNewHistoryData();
-                    await GlobalSQLDB.insertHistoryData(
-                        newHistoryData); // 데이터 넣기
-                    PreferenceController.setString(
-                        'LASTID', newHistoryData.id.toString());
-                    print(_totalSet);
-                    Navigator.push<dynamic>(
-                      context,
-                      MaterialPageRoute<dynamic>(
-                        // builder: (BuildContext context) => HomeScreen(),
+    if (bLoadingFinish) {
+      return Util().loadingScreen("데이터 로딩중", "데이터 로딩중");
+    } else {
+      double statusBar = MediaQuery.of(context).viewPadding.top;
+      return Scaffold(
+        body: Container(
+          color: Colors.green,
+          child: Padding(
+            padding: EdgeInsets.only(top: statusBar),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const Align(
+                    alignment: Alignment.centerRight,
+                    child: Icon(Icons.settings),
+                  ),
+                  getTextAboutRoutineOfToday(),
+                  const Text(
+                    "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
+                  ),
+                  OutlinedButton(
+                    onPressed: () async {
+                      // await GlobalSQLDB.DeleteHistoryData(); // Open DB
 
-                        builder: (BuildContext context) => TrainingHomeScreen(
-                          workoutOfToday: _workoutOfToday,
-                          totalSet: _totalSet,
-                          historyData: newHistoryData,
+                      HistoryData newHistoryData = setNewHistoryData();
+                      await GlobalSQLDB.insertHistoryData(
+                          newHistoryData); // 데이터 넣기
+                      PreferenceController.setString(
+                          'LASTID', newHistoryData.id.toString());
+                      print(_totalSet);
+                      Navigator.push<dynamic>(
+                        context,
+                        MaterialPageRoute<dynamic>(
+                          // builder: (BuildContext context) => HomeScreen(),
+
+                          builder: (BuildContext context) => TrainingHomeScreen(
+                            workoutOfToday: _workoutOfToday,
+                            totalSet: _totalSet,
+                            historyData: newHistoryData,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  child: const Text("운동 시작"),
-                ),
-                OutlinedButton(
-                  onPressed: () {
-                    // Navigator.push<dynamic>(
-                    //   context,
-                    //   MaterialPageRoute<dynamic>(
-                    //     // builder: (BuildContext context) => HomeScreen(),
-                    //     builder: (BuildContext context) =>
-                    //     const TrainingHomeScreen(),
-                    //   ),
-                    // );
-                  },
-                  child: const Text("이전 기록"),
-                ),
-              ],
+                      );
+                    },
+                    child: const Text("운동 시작"),
+                  ),
+                  OutlinedButton(
+                    onPressed: () {
+                      // Navigator.push<dynamic>(
+                      //   context,
+                      //   MaterialPageRoute<dynamic>(
+                      //     // builder: (BuildContext context) => HomeScreen(),
+                      //     builder: (BuildContext context) =>
+                      //     const TrainingHomeScreen(),
+                      //   ),
+                      // );
+                    },
+                    child: const Text("이전 기록"),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   void _retreiveTodayWorkoutRoutine() {
