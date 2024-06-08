@@ -29,12 +29,13 @@ class Util {
             textAlign: TextAlign.center,
           ),
           actions: List<Widget>.generate(buttons.length, (int index) {
-            return TextButton(
+            var textButton = TextButton(
               onPressed: () {
                 Navigator.of(context).pop(index);
               },
               child: Text(buttons[index]),
             );
+            return textButton;
           }),
         );
       },

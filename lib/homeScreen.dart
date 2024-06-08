@@ -15,8 +15,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool bLoadingFinish = false;
-  int _curDay = 0, _curWkTurn = 0;
+  final int _curDay = GlobalVariables.getCurDay();
+  final int _curWkTurn = GlobalVariables.getCurWkTurn();
 
   // final int _curWkTurn = 3;
   final String _extraRoutine =
@@ -42,25 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _rmToday;
   late int _tmToday;
 
-  void readDBDate() async {
-    await GlobalSQLDB.openSQFDB();
-    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
-    if (lastHistory == null) {
-      _curDay = 0;
-      _curWkTurn = 0;
-    } else {
-      _curDay = lastHistory.wh_Day;
-      _curWkTurn = lastHistory.wh_Week;
-    }
-
-    bLoadingFinish = true;
-    setState(() {});
-  }
-
   @override
   void initState() {
-    _retreiveTodayWorkoutRoutine();
-    readDBDate();
+    _retrieveTodayWorkoutRoutine();
     super.initState();
   }
 
@@ -71,41 +55,54 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (bLoadingFinish) {
-      return Util().loadingScreen("데이터 로딩중", "데이터 로딩중");
-    } else {
-      double statusBar = MediaQuery.of(context).viewPadding.top;
-      return Scaffold(
-        body: Container(
-          color: Colors.green,
-          child: Padding(
-            padding: EdgeInsets.only(top: statusBar),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: Icon(Icons.settings),
-                  ),
-                  getTextAboutRoutineOfToday(),
-                  const Text(
-                    "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
-                  ),
-                  OutlinedButton(
-                    onPressed: () async {
+    double statusBar = MediaQuery.of(context).viewPadding.top;
+    return Scaffold(
+      body: Container(
+        color: Colors.green,
+        child: Padding(
+          padding: EdgeInsets.only(top: statusBar),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Icon(Icons.settings),
+                ),
+                getTextAboutRoutineOfToday(),
+                const Text(
+                  "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
+                ),
+                OutlinedButton(
+                  child: const Text("운동 시작"),
+                  onPressed: () async {
+                    /*
+                      Compare to the last day in DB
+                        if different
+                          set the routine index 0
+                        else
+                          if idx = 0
+                            show Retry popup
+                            if yes
+                              reiterate the routine
+                            else
+                              exit
+                          else
+                            show continue or restart popup
+                            if continue
+                              keep the current routine idx
+                            elif restart
+                              set the routine index 0
+                      */
+                    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
+                    if (lastHistory == null || lastHistory.wh_Day != _curDay) {
                       // await GlobalSQLDB.DeleteHistoryData(); // Open DB
-
                       HistoryData newHistoryData = setNewHistoryData();
                       await GlobalSQLDB.insertHistoryData(
                           newHistoryData); // 데이터 넣기
-                      PreferenceController.setString(
-                          'LASTID', newHistoryData.id.toString());
-                      print(_totalSet);
                       Navigator.push<dynamic>(
                         context,
                         MaterialPageRoute<dynamic>(
                           // builder: (BuildContext context) => HomeScreen(),
-
                           builder: (BuildContext context) => TrainingHomeScreen(
                             workoutOfToday: _workoutOfToday,
                             totalSet: _totalSet,
@@ -113,32 +110,61 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       );
-                    },
-                    child: const Text("운동 시작"),
-                  ),
-                  OutlinedButton(
-                    onPressed: () {
-                      // Navigator.push<dynamic>(
-                      //   context,
-                      //   MaterialPageRoute<dynamic>(
-                      //     // builder: (BuildContext context) => HomeScreen(),
-                      //     builder: (BuildContext context) =>
-                      //     const TrainingHomeScreen(),
-                      //   ),
-                      // );
-                    },
-                    child: const Text("이전 기록"),
-                  ),
-                ],
-              ),
+                    } else {
+                      if (GlobalVariables.getIdxOfResume() == 0) {
+                        int? response = await Util().showButtonPopup(
+                          context,
+                          "종료",
+                          "처음부터 다시 운동하시겠어요?",
+                          ["다시 운동하기", "운동 종료"],
+                        );
+
+                        if (response == 0) {
+                          // ToDo reiterate the routine
+                        } else {
+                          // ToDo exit
+                        }
+                      } else {
+                        int? response = await Util().showButtonPopup(
+                          context,
+                          "종료",
+                          "어떻게 운동하시겠어요?",
+                          ["마지막 루틴부터 이어하기", "처음부터 다시 하기", "운동 종료"],
+                        );
+
+                        if (response == 0) {
+                          //ToDo  keep the current routine idx
+                        } else if (response == 1) {
+                          // ToDo set the routine index 0
+                        } else {
+                          // ToDo exit
+                        }
+                      }
+                    }
+                  },
+                ),
+                OutlinedButton(
+                  child: const Text("이전 기록"),
+                  onPressed: () {
+                    // Navigator.push<dynamic>(
+                    //   context,
+                    //   MaterialPageRoute<dynamic>(
+                    //     // builder: (BuildContext context) => HomeScreen(),
+                    //     builder: (BuildContext context) =>
+                    //     const TrainingHomeScreen(),
+                    //   ),
+                    // );
+                  },
+                ),
+              ],
             ),
           ),
         ),
-      );
-    }
+      ),
+    );
   }
 
-  void _retreiveTodayWorkoutRoutine() {
+  void _retrieveTodayWorkoutRoutine() {
     _workoutOfToday =
         PreferenceController.getStringList('ROUTINEORDER')[_curDay];
 
@@ -153,8 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     int rm3 = rm4 - _rmList[1]; // subtract Mil Press's RM for rm3
 
+    int newID = int.parse(PreferenceController.getString('LASTID', '0')) + 1;
+    PreferenceController.setString('LASTID', newID.toString());
     return HistoryData(
-      id: int.parse(PreferenceController.getString('LASTID', '0')) + 1,
+      id: newID,
       date: DateFormat('yyyy-MM-dd (EEEE)').format(DateTime.now()),
       routine: _workoutOfToday,
       weight: double.parse(PreferenceController.getString('WEIGHT', '0')),

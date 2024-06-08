@@ -9,6 +9,16 @@ class GlobalVariables {
     return _instance;
   }
 
+  static int _curDay = 0, _curWkTurn = 0;
+
+  static int getCurDay() => _curDay;
+
+  static int getCurWkTurn() => _curWkTurn;
+
+  static void setCurDay(int curDay) => _curDay = curDay;
+
+  static void setCurWkTurn(int curWkTurn) => _curWkTurn = curWkTurn;
+
   static bool _gFirstWorkout = true;
 
   static bool isFirstWorkout() => _gFirstWorkout;
