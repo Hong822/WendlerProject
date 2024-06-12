@@ -15,6 +15,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  bool bLoadingFinish = false;
+
   final int _curDay = GlobalVariables.getCurDay();
   final int _curWkTurn = GlobalVariables.getCurWkTurn();
 
@@ -42,8 +44,57 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _rmToday;
   late int _tmToday;
 
+  Future<void> readDBDate() async {
+    await GlobalSQLDB.openSQFDB();
+    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
+    /*
+    Day 0, 1, 2(Rest), 3, 4, 5(rest), 6(rest)
+    Week 0, 1, 2, 3(deloading)
+    */
+
+    if (lastHistory == null) {
+      GlobalVariables.setCurDay(0);
+      GlobalVariables.setCurWkTurn(0);
+      print("1");
+    } else {
+      DateTime now = DateTime.now();
+      //if (now.weekday == 1) // 월요일
+      DateTime onlyDateNow = DateTime(now.year, now.month, now.day);
+      DateTime onlyDateInDB = DateTime.parse(lastHistory.date.split(' ')[0]);
+      int dateDiff = onlyDateNow.difference(onlyDateInDB).inDays;
+      if (dateDiff == 0) {
+        // Run the app multiple times
+        // ToDo Show Do it again? Or Next Routine Popup
+        print("");
+      } else if (dateDiff == 1) {
+        // Run the app on the next day
+        // ToDo Show the routine
+        print("");
+      }else{
+
+      }
+
+
+      int newDay = 1;
+      int newWeek = lastHistory.wh_Week;
+      if (newDay >= 7) {
+        newDay %= 7;
+        newWeek++;
+      }
+      GlobalVariables.setCurDay(newDay);
+      GlobalVariables.setCurWkTurn(newWeek);
+    }
+  }
+
+  void setDateRoutine() async {
+    await readDBDate();
+    bLoadingFinish = true;
+    setState(() {});
+  }
+
   @override
   void initState() {
+    setDateRoutine();
     _retrieveTodayWorkoutRoutine();
     super.initState();
   }
@@ -55,27 +106,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    double statusBar = MediaQuery.of(context).viewPadding.top;
-    return Scaffold(
-      body: Container(
-        color: Colors.green,
-        child: Padding(
-          padding: EdgeInsets.only(top: statusBar),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Icon(Icons.settings),
-                ),
-                getTextAboutRoutineOfToday(),
-                const Text(
-                  "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
-                ),
-                OutlinedButton(
-                  child: const Text("운동 시작"),
-                  onPressed: () async {
-                    /*
+    if (bLoadingFinish) {
+      double statusBar = MediaQuery.of(context).viewPadding.top;
+      return Scaffold(
+        body: Container(
+          color: Colors.green,
+          child: Padding(
+            padding: EdgeInsets.only(top: statusBar),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const Align(
+                    alignment: Alignment.centerRight,
+                    child: Icon(Icons.settings),
+                  ),
+                  getTextAboutRoutineOfToday(),
+                  const Text(
+                    "나의 정보: 남, 70kg\n 벤치 100kg, \n 벤치, 밀프, 스쿼트, 데드\n B.B.B",
+                  ),
+                  OutlinedButton(
+                    child: const Text("운동 시작"),
+                    onPressed: () async {
+                      /*
                       Compare to the last day in DB
                         if different
                           set the routine index 0
@@ -93,75 +145,87 @@ class _HomeScreenState extends State<HomeScreen> {
                             elif restart
                               set the routine index 0
                       */
-                    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
-                    if (lastHistory == null || lastHistory.wh_Day != _curDay) {
-                      // await GlobalSQLDB.DeleteHistoryData(); // Open DB
-                      HistoryData newHistoryData = setNewHistoryData();
-                      await GlobalSQLDB.insertHistoryData(
-                          newHistoryData); // 데이터 넣기
-                      Navigator.push<dynamic>(
-                        context,
-                        MaterialPageRoute<dynamic>(
-                          // builder: (BuildContext context) => HomeScreen(),
-                          builder: (BuildContext context) => TrainingHomeScreen(
-                            workoutOfToday: _workoutOfToday,
-                            totalSet: _totalSet,
-                            historyData: newHistoryData,
+                      HistoryData? lastHistory =
+                          await GlobalSQLDB.getLastItem();
+                      if (lastHistory == null ||
+                          lastHistory.wh_Day != _curDay) {
+                        // await GlobalSQLDB.DeleteHistoryData(); // Open DB
+                        HistoryData newHistoryData = setNewHistoryData();
+                        await GlobalSQLDB.insertHistoryData(
+                            newHistoryData); // 데이터 넣기
+                        Navigator.push<dynamic>(
+                          context,
+                          MaterialPageRoute<dynamic>(
+                            // builder: (BuildContext context) => HomeScreen(),
+                            builder: (BuildContext context) =>
+                                TrainingHomeScreen(
+                              workoutOfToday: _workoutOfToday,
+                              totalSet: _totalSet,
+                              historyData: newHistoryData,
+                            ),
                           ),
-                        ),
-                      );
-                    } else {
-                      if (GlobalVariables.getIdxOfResume() == 0) {
-                        int? response = await Util().showButtonPopup(
-                          context,
-                          "종료",
-                          "처음부터 다시 운동하시겠어요?",
-                          ["다시 운동하기", "운동 종료"],
                         );
-
-                        if (response == 0) {
-                          // ToDo reiterate the routine
-                        } else {
-                          // ToDo exit
-                        }
                       } else {
-                        int? response = await Util().showButtonPopup(
-                          context,
-                          "종료",
-                          "어떻게 운동하시겠어요?",
-                          ["마지막 루틴부터 이어하기", "처음부터 다시 하기", "운동 종료"],
-                        );
+                        if (GlobalVariables.getIdxOfResume() == 0) {
+                          int? response = await Util().showButtonPopup(
+                            context,
+                            "종료",
+                            "처음부터 다시 운동하시겠어요?",
+                            ["다시 운동하기", "운동 종료"],
+                          );
 
-                        if (response == 0) {
-                          //ToDo  keep the current routine idx
-                        } else if (response == 1) {
-                          // ToDo set the routine index 0
+                          if (response == 0) {
+                            // ToDo reiterate the routine
+                          } else {
+                            // ToDo exit
+                          }
                         } else {
-                          // ToDo exit
+                          int? response = await Util().showButtonPopup(
+                            context,
+                            "종료",
+                            "어떻게 운동하시겠어요?",
+                            ["마지막 루틴부터 이어하기", "처음부터 다시 하기", "운동 종료"],
+                          );
+
+                          if (response == 0) {
+                            //ToDo  keep the current routine idx
+                          } else if (response == 1) {
+                            // ToDo set the routine index 0
+                          } else {
+                            // ToDo exit
+                          }
                         }
                       }
-                    }
-                  },
-                ),
-                OutlinedButton(
-                  child: const Text("이전 기록"),
-                  onPressed: () {
-                    // Navigator.push<dynamic>(
-                    //   context,
-                    //   MaterialPageRoute<dynamic>(
-                    //     // builder: (BuildContext context) => HomeScreen(),
-                    //     builder: (BuildContext context) =>
-                    //     const TrainingHomeScreen(),
-                    //   ),
-                    // );
-                  },
-                ),
-              ],
+                    },
+                  ),
+                  OutlinedButton(
+                    child: const Text("이전 기록"),
+                    onPressed: () {
+                      // Navigator.push<dynamic>(
+                      //   context,
+                      //   MaterialPageRoute<dynamic>(
+                      //     // builder: (BuildContext context) => HomeScreen(),
+                      //     builder: (BuildContext context) =>
+                      //     const TrainingHomeScreen(),
+                      //   ),
+                      // );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    } else {
+      return const Stack(
+        alignment: Alignment.center,
+        children: [
+          Text("로딩 중..."),
+          CircularProgressIndicator(),
+        ],
+      );
+    }
   }
 
   void _retrieveTodayWorkoutRoutine() {

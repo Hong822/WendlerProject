@@ -21,32 +21,10 @@ class _SplashScreenState extends State<SplashScreen>
   bool bLoadingFinish = false;
   DateTime? startTick;
 
-  Future<void> readDBDate() async {
-    await GlobalSQLDB.openSQFDB();
-    HistoryData? lastHistory = await GlobalSQLDB.getLastItem();
-    /*
-    Day 0, 1, 2(Rest), 3, 4, 5(rest), 6(rest)
-    Week 0, 1, 2, 3(deloading)
-    */
 
-    if (lastHistory == null) {
-      GlobalVariables.setCurDay(0);
-      GlobalVariables.setCurWkTurn(0);
-    } else {
-      int newDay = lastHistory.wh_Day + 1;
-      int newWeek = lastHistory.wh_Week;
-      if (newDay >= 7) {
-        newDay %= 7;
-        newWeek++;
-      }
-      GlobalVariables.setCurDay(newDay);
-      GlobalVariables.setCurWkTurn(newWeek);
-    }
-  }
 
   loadPref() async {
     await PreferenceController.init(); // SharedPreferences 초기화
-    await readDBDate();
     bLoadingFinish = true;
     setState(() {});
   }
