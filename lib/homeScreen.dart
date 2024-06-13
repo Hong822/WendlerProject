@@ -52,6 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
     Week 0, 1, 2, 3(deloading)
     */
 
+    /*
+    * 시나리오
+    * 스플래쉬 --> 운동시작 or 히스토리 보기 버튼
+    * 운동 시작을 누를 때
+    * 1. DB에 있던 날짜와 같은 경우 (=이전에 운동했는데 다시 켰다)
+    *   - 다음 루틴을 하거나
+    *   - 했던 루틴을 다시 한번 하거나
+    * */
+
     if (lastHistory == null) {
       GlobalVariables.setCurDay(0);
       GlobalVariables.setCurWkTurn(0);
