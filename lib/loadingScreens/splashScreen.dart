@@ -21,8 +21,6 @@ class _SplashScreenState extends State<SplashScreen>
   bool bLoadingFinish = false;
   DateTime? startTick;
 
-
-
   loadPref() async {
     await PreferenceController.init(); // SharedPreferences 초기화
     bLoadingFinish = true;
@@ -118,28 +116,47 @@ class _SplashScreenState extends State<SplashScreen>
               // _animationController.animateTo(0.4);
             });
           },
-          child: Container(
-            height: 58,
-            padding: const EdgeInsets.only(
-              left: 56.0,
-              right: 56.0,
-              top: 16,
-              bottom: 16,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(38.0),
-              color: const Color(0xff132137),
-            ),
-            child: Text(
-              (PreferenceController.getString('SEX', '') == '')
-                  ? "초기 설정화면으로 이동"
-                  : "운동 시작",
-              style: const TextStyle(
-                fontSize: 18,
-                color: Colors.white,
-              ),
-            ),
-          ),
+          child: (PreferenceController.getString('SEX', '') == '')
+              ? Container(
+                  height: 58,
+                  padding: const EdgeInsets.only(
+                    left: 56.0,
+                    right: 56.0,
+                    top: 16,
+                    bottom: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(38.0),
+                    color: const Color(0xff132137),
+                  ),
+                  child: Text(
+                    "초기 설정화면으로 이동",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              : Container(
+                  height: 58,
+                  padding: const EdgeInsets.only(
+                    left: 56.0,
+                    right: 56.0,
+                    top: 16,
+                    bottom: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(38.0),
+                    color: const Color(0xff132137),
+                  ),
+                  child: Text(
+                    "오늘도 화이팅!",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
         ),
       );
     } else {
