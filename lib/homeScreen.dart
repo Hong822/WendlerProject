@@ -70,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
     * - 이전 주차로 돌아가고 루틴 처음부터 다시 하기
     * */
 
-    print(lastHistory);
     if (lastHistory == null) {
       GlobalVariables.setCurDay(0);
       GlobalVariables.setCurWkTurn(0);
@@ -78,7 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
       DateTime now = DateTime.now();
       DateTime onlyDateNow = DateTime(now.year, now.month, now.day);
       DateTime onlyDateInDB = DateTime.parse(lastHistory.date.split(' ')[0]);
+
+      print("Today: $onlyDateNow");
+      print("in DB: $onlyDateInDB");
       if (onlyDateNow == onlyDateInDB) {
+        print("Date Gap: equal");
         // - 다음 루틴을 하거나
         // - 했던 루틴을 다시 한번 하거나
         // ToDo Show Do it again? Or Next Routine Popup
@@ -98,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
           setNextRoutine(lastHistory);
         }
       } else {
+        print("Date Gap: Not equal");
         // 다음 루틴을 한다
         setNextRoutine(lastHistory);
       }
@@ -105,8 +109,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void setNextRoutine(HistoryData lastHistory) {
+    print("setNextRoutine");
+
     int newDay = (lastHistory.wh_Day + 1) % 7;
     int newWeek = lastHistory.wh_Week;
+
+    print("whDay in DB: ${lastHistory.wh_Day}");
+    print("whWeek in DB: ${lastHistory.wh_Week}");
+    print("newDay: $newDay");
+    print("newWeek: $newWeek");
+
     if (lastHistory.wh_Day == 0) newWeek = (lastHistory.wh_Week + 1) % 4;
 
     GlobalVariables.setCurDay(newDay);
@@ -150,24 +162,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   OutlinedButton(
                     child: const Text("운동 시작"),
                     onPressed: () async {
-                      /*
-                      Compare to the last day in DB
-                        if different
-                          set the routine index 0
-                        else
-                          if idx = 0
-                            show Retry popup
-                            if yes
-                              reiterate the routine
-                            else
-                              exit
-                          else
-                            show continue or restart popup
-                            if continue
-                              keep the current routine idx
-                            elif restart
-                              set the routine index 0
-                      */
                       HistoryData? lastHistory =
                           await GlobalSQLDB.getLastItem();
                       if (lastHistory == null ||

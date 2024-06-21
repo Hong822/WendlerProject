@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:wendler_fitness/loadingScreens/preConfigScreen.dart';
 import '../globals/globalSQLDB.dart';
@@ -18,11 +20,24 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _animationController;
   late Animation<Offset> _transAnimation;
 
+  late bool bPreConfigured = true;
   bool bLoadingFinish = false;
   DateTime? startTick;
 
   loadPref() async {
     await PreferenceController.init(); // SharedPreferences 초기화
+    bPreConfigured =
+        (PreferenceController.getString('SEX', '') == '') ? false : true;
+    if (bPreConfigured) {
+      Timer(const Duration(seconds: 3), () {
+        // Navigate to HomeScreen after 5 seconds
+        setState(() {
+          _animationController.reset();
+          _animationController.forward();
+          // _animationController.animateTo(0.4);
+        });
+      });
+    }
     bLoadingFinish = true;
     setState(() {});
   }
@@ -39,18 +54,14 @@ class _SplashScreenState extends State<SplashScreen>
       // Check if the animation has completed
       if (_animationController.status == AnimationStatus.completed) {
         DateTime endTick = DateTime.now();
-        int diff = endTick.difference(startTick!).inMilliseconds;
-        print("TimeGap = $diff");
+        // int diff = endTick.difference(startTick!).inMilliseconds;
+        // print("TimeGap = $diff");
         // Navigation to PreConfigScreen when animation is complete
         Navigator.push<dynamic>(
           context,
           MaterialPageRoute<dynamic>(
             builder: (BuildContext context) =>
-                (PreferenceController.getString('SEX', '') == '')
-                    ? const PreConfigScreen()
-                    : const HomeScreen(),
-            // const PreConfigScreen(),
-            // const HomeScreen(),
+                (bPreConfigured) ? const HomeScreen() : const PreConfigScreen(),
           ),
         );
       }
@@ -69,8 +80,8 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    loadPref();
     settingAnimation();
+    loadPref();
   }
 
   @override
@@ -116,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
               // _animationController.animateTo(0.4);
             });
           },
-          child: (PreferenceController.getString('SEX', '') == '')
+          child: (bPreConfigured)
               ? Container(
                   height: 58,
                   padding: const EdgeInsets.only(
@@ -130,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
                     color: const Color(0xff132137),
                   ),
                   child: Text(
-                    "초기 설정화면으로 이동",
+                    "오늘도 화이팅!",
                     style: const TextStyle(
                       fontSize: 18,
                       color: Colors.white,
@@ -150,7 +161,7 @@ class _SplashScreenState extends State<SplashScreen>
                     color: const Color(0xff132137),
                   ),
                   child: Text(
-                    "오늘도 화이팅!",
+                    "초기 설정화면으로 이동",
                     style: const TextStyle(
                       fontSize: 18,
                       color: Colors.white,
