@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/app_settings.dart';
@@ -19,9 +21,24 @@ class _SplashScreenState extends State<SplashScreen>
   )..forward();
 
   bool _navigated = false;
+  Timer? _autoNext;
+
+  /// 초기 설정을 마친 사용자는 잠시 후 자동으로 홈으로 이동 (버튼으로 바로 이동 가능)
+  static const autoNextDelay = Duration(seconds: 3);
+
+  @override
+  void initState() {
+    super.initState();
+    if (AppSettings.isSetupDone) {
+      _autoNext = Timer(autoNextDelay, () {
+        if (mounted) _goNext();
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _autoNext?.cancel();
     _intro.dispose();
     super.dispose();
   }
@@ -29,6 +46,7 @@ class _SplashScreenState extends State<SplashScreen>
   void _goNext() {
     if (_navigated) return;
     _navigated = true;
+    _autoNext?.cancel();
     // 스플래시는 스택에서 제거 (뒤로가기로 돌아오지 않도록)
     Navigator.pushReplacement(
       context,
