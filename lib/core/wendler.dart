@@ -157,8 +157,30 @@ class WendlerProgram {
     return double.parse(r.toStringAsFixed(2));
   }
 
+  /// [step] 단위로 내림 (부동소수 오차 보정)
+  static double floorWeight(double weight, double step) {
+    if (step <= 0) return weight;
+    final r = (weight / step + 1e-9).floor() * step;
+    return double.parse(r.toStringAsFixed(2));
+  }
+
+  /// 초기 TM: 1RM × 비율을 원판 단위로 **내림** (너무 무겁게 시작하지 않도록)
   static double initialTm(double oneRm, double tmPercent, double step) =>
-      roundWeight(oneRm * tmPercent, step);
+      floorWeight(oneRm * tmPercent, step);
+
+  /// PR 세트에서 크게 실패했을 때: TM을 10% 낮추고 원판 단위로 내림
+  static double reducedTm(double tm, double step) =>
+      floorWeight(tm * 0.9, step);
+
+  /// 사이클 종료 시 종목별 TM 변경 판단.
+  /// 이번 사이클 PR 세트 기록([results]: 목표/실제 반복수)이 모두 최소 반복수를
+  /// 넘겼을 때만 증가. 하나라도 미달이면 유지, 기록이 없으면 유지.
+  static TmDecision decideTmChange(List<({int target, int actual})> results) {
+    if (results.isEmpty) return TmDecision.noData;
+    return results.every((r) => r.actual >= r.target)
+        ? TmDecision.increase
+        : TmDecision.hold;
+  }
 
   /// 사이클 종료 시 TM 증가량 (상체 2.5kg, 하체 5kg)
   static double tmIncrement(Lift lift) => lift.isLower ? 5.0 : 2.5;
@@ -232,6 +254,26 @@ class WendlerProgram {
     }
     return PlateResult(result, double.parse(perSide.toStringAsFixed(2)));
   }
+}
+
+enum TmDecision {
+  increase('증가'),
+  hold('유지 · 최소 반복 미달'),
+  noData('유지 · PR 기록 없음');
+
+  const TmDecision(this.koLabel);
+
+  final String koLabel;
+}
+
+/// 사이클 종료 시 한 종목의 TM 변경 결과
+class TmChange {
+  const TmChange(this.lift, this.decision, this.before, this.after);
+
+  final Lift lift;
+  final TmDecision decision;
+  final double before;
+  final double after;
 }
 
 class PlateResult {

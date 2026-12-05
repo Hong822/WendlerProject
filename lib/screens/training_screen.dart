@@ -244,59 +244,119 @@ class _TrainingScreenState extends State<TrainingScreen> {
     session.status = SessionStatus.done;
     session.finishedAt = DateTime.now();
     await WorkoutDb.updateSession(session);
-    final cycleDone = await AppSettings.advanceProgress();
+    final tmChanges = await AppSettings.advanceProgress();
     if (!mounted) return;
-    await _showSummary(session, cycleDone);
+    await _showSummary(session, tmChanges);
     if (mounted) Navigator.pop(context);
   }
 
-  Future<void> _showSummary(SessionRecord s, bool cycleDone) {
+  Future<void> _showSummary(SessionRecord s, List<TmChange>? tmChanges) {
     final pr = s.prSet;
     final e1rm = s.estimated1Rm;
     final next = AppSettings.progress;
+    final missed =
+        pr != null && pr.done && (pr.actualReps ?? 0) < pr.targetReps;
+    double? reducedTo;
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return AlertDialog(
-          icon: const Icon(Icons.emoji_events_outlined, size: 40),
-          title: const Text('수고하셨습니다!'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${s.lift.koName} · ${s.doneCount}/${s.sets.length} 세트'),
-              Text('총 볼륨 ${formatKg(s.totalVolume)} kg'),
-              if (pr != null && pr.done) ...[
-                const SizedBox(height: 8),
-                Text('PR ${formatKg(pr.weight)}kg × ${pr.actualReps}회',
-                    style: theme.textTheme.titleMedium),
-                if (e1rm != null)
-                  Text(
-                      '추정 1RM ${formatKg(WendlerProgram.roundWeight(e1rm, 0.5))} kg'),
-                if ((pr.actualReps ?? 0) < pr.targetReps)
-                  Text('목표 반복수(${pr.targetReps}회)에 못 미쳤어요. TM을 낮추는 것도 고려해 보세요.',
-                      style: TextStyle(color: theme.colorScheme.error)),
-              ],
-              if (cycleDone) ...[
-                const SizedBox(height: 8),
-                Text('🎉 사이클 완료! TM이 올라갔어요 (상체 +2.5kg, 하체 +5kg)',
-                    style: TextStyle(color: theme.colorScheme.primary)),
-              ],
-              const SizedBox(height: 8),
-              Text('다음 운동: ${AppSettings.liftOrder[next.slot].koName} · '
-                  '${WendlerProgram.weekNames[next.week]}'),
-            ],
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('확인'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) {
+          final theme = Theme.of(ctx);
+          final cs = theme.colorScheme;
+          final curTm = AppSettings.tm(s.lift);
+          return AlertDialog(
+            icon: const Icon(Icons.emoji_events_outlined, size: 40),
+            title: const Text('수고하셨습니다!'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${s.lift.koName} · ${s.doneCount}/${s.sets.length} 세트'),
+                  Text('총 볼륨 ${formatKg(s.totalVolume)} kg'),
+                  if (pr != null && pr.done) ...[
+                    const SizedBox(height: 8),
+                    Text('PR ${formatKg(pr.weight)}kg × ${pr.actualReps}회',
+                        style: theme.textTheme.titleMedium),
+                    if (e1rm != null)
+                      Text(
+                          '추정 1RM ${formatKg(WendlerProgram.roundWeight(e1rm, 0.5))} kg'),
+                  ],
+                  if (missed) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '최소 반복 수(${pr.targetReps}회)에 못 미쳤어요. '
+                      '이 종목은 이번 사이클이 끝나도 TM이 오르지 않아요. '
+                      '크게 실패했다면 TM을 10% 낮춰 다시 쌓는 것을 권장해요.',
+                      style: TextStyle(color: cs.error),
+                    ),
+                    const SizedBox(height: 8),
+                    if (reducedTo == null)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.trending_down),
+                        onPressed: () async {
+                          final v = await AppSettings.reduceTm(s.lift);
+                          setLocal(() => reducedTo = v);
+                        },
+                        label: Text(
+                          'TM 10% 낮추기 (${formatKg(curTm)} → '
+                          '${formatKg(WendlerProgram.reducedTm(curTm, AppSettings.roundStep))}kg)',
+                        ),
+                      )
+                    else
+                      Text('TM을 ${formatKg(reducedTo!)}kg으로 낮췄어요',
+                          style: TextStyle(
+                              color: cs.primary, fontWeight: FontWeight.w700)),
+                  ],
+                  if (tmChanges != null) ...[
+                    const SizedBox(height: 12),
+                    Text('🎉 사이클 완료! 종목별 TM',
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(color: cs.primary)),
+                    const SizedBox(height: 4),
+                    for (final c in tmChanges)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: Text(c.lift.koName)),
+                            Flexible(
+                              child: Text(
+                                c.decision == TmDecision.increase
+                                    ? '${formatKg(c.before)} → ${formatKg(c.after)}kg'
+                                    : '${formatKg(c.after)}kg ${c.decision.koLabel}',
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  color: c.decision == TmDecision.increase
+                                      ? cs.primary
+                                      : cs.onSurfaceVariant,
+                                  fontWeight: c.decision == TmDecision.increase
+                                      ? FontWeight.w700
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text('다음 운동: ${AppSettings.liftOrder[next.slot].koName} · '
+                      '${WendlerProgram.weekNames[next.week]}'),
+                ],
+              ),
             ),
-          ],
-        );
-      },
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('확인'),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -437,7 +497,7 @@ class _CurrentSetView extends StatelessWidget {
     return Column(
       children: [
         SectionLabel(
-          set.amrap ? '${set.label} · 최대한 많이' : set.label,
+          set.amrap ? '${set.label} · 최소 ${set.targetReps}회 이상' : set.label,
           color: set.amrap ? cs.primary : null,
         ),
         const SizedBox(height: 4),
@@ -492,8 +552,10 @@ class _CurrentSetView extends StatelessWidget {
                 child: Column(
                   children: [
                     Text('$reps',
-                        style: theme.textTheme.displaySmall.num
-                            ?.copyWith(fontWeight: FontWeight.w800)),
+                        style: theme.textTheme.displaySmall.num?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: reps < set.targetReps ? cs.error : null,
+                        )),
                     Text(
                       reps > 0
                           ? 'e1RM ${formatKg(WendlerProgram.roundWeight(WendlerProgram.estimated1Rm(set.weight, reps), 0.5))}kg'
@@ -510,6 +572,16 @@ class _CurrentSetView extends StatelessWidget {
                 onPressed: reps < 50 ? () => onRepsChanged(reps + 1) : null,
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            reps < set.targetReps
+                ? '최소 ${set.targetReps}회에 못 미치면 이번 사이클 TM이 유지돼요'
+                : '바 속도가 떨어지거나 자세가 무너지면 멈추세요\n실패할 때까지 하지 않아요',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: reps < set.targetReps ? cs.error : cs.onSurfaceVariant,
+            ),
           ),
         ],
       ],

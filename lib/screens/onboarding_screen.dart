@@ -343,7 +343,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return _stepFrame(
       title: '준비 완료!',
       subtitle:
-          '트레이닝 맥스(TM)는 1RM의 ${(AppSettings.tmPercent * 100).round()}%로 시작해요.',
+          '트레이닝 맥스(TM)는 1RM의 ${(AppSettings.tmPercent * 100).round()}%를 원판 단위로 내림해서 시작해요.',
       children: [
         Card(
           child: Padding(

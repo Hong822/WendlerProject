@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -209,7 +208,8 @@ class AppTheme {
         backgroundColor: cs.surfaceContainer,
         surfaceTintColor: Colors.transparent,
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme:
+          const SnackBarThemeData(behavior: SnackBarBehavior.floating),
       extensions: [isDark ? PlateColors.dark : PlateColors.light],
     );
   }

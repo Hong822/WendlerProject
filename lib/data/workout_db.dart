@@ -307,6 +307,24 @@ class WorkoutDb {
     return sessions;
   }
 
+  /// 해당 사이클에 완료된 세션들의 PR 세트 결과 (종목별)
+  static Future<Map<Lift, List<({int target, int actual})>>> prResultsForCycle(
+      int cycle) async {
+    final rows = await db.rawQuery('''
+      SELECT s.lift AS lift, st.targetReps AS target, st.actualReps AS actual
+      FROM sets st JOIN sessions s ON st.sessionId = s.id
+      WHERE s.cycle = ? AND s.status = ? AND st.kind = ?
+        AND st.done = 1 AND st.actualReps IS NOT NULL
+    ''', [cycle, SessionStatus.done.name, SetKind.pr.name]);
+    final result = <Lift, List<({int target, int actual})>>{};
+    for (final r in rows) {
+      result
+          .putIfAbsent(Lift.fromId(r['lift'] as String), () => [])
+          .add((target: r['target'] as int, actual: r['actual'] as int));
+    }
+    return result;
+  }
+
   static Future<void> updateSet(SetRecord s) =>
       db.update('sets', s.toMap(), where: 'id = ?', whereArgs: [s.id]);
 

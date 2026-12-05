@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/wendler.dart';
+import 'workout_db.dart';
 
 /// 사용자 설정과 프로그램 진행 상태 (SharedPreferences 기반).
 ///
@@ -116,17 +117,35 @@ class AppSettings {
 
   static Lift get currentLift => liftOrder[progress.slot];
 
-  /// 세션 완료 처리: 다음 세션으로 진행하고, 사이클이 끝나면 TM 증가.
-  /// 사이클이 끝났으면 true 반환.
-  static Future<bool> advanceProgress() async {
-    final r = progress.advance();
+  /// 세션 완료 처리: 다음 세션으로 진행.
+  /// 사이클이 끝나면 종목별로 이번 사이클 PR 세트 결과를 보고 TM을 올리거나 유지하고,
+  /// 그 결과를 반환한다. 사이클이 끝나지 않았으면 null.
+  static Future<List<TmChange>?> advanceProgress() async {
+    final cur = progress;
+    final r = cur.advance();
+    List<TmChange>? changes;
     if (r.cycleCompleted) {
-      for (final l in Lift.values) {
-        await setTm(l, tm(l) + WendlerProgram.tmIncrement(l));
+      final results = await WorkoutDb.prResultsForCycle(cur.cycle);
+      changes = [];
+      for (final l in liftOrder) {
+        final before = tm(l);
+        final decision = WendlerProgram.decideTmChange(results[l] ?? const []);
+        final after = decision == TmDecision.increase
+            ? before + WendlerProgram.tmIncrement(l)
+            : before;
+        await setTm(l, after);
+        changes.add(TmChange(l, decision, before, after));
       }
     }
     await setProgress(r.next);
-    return r.cycleCompleted;
+    return changes;
+  }
+
+  /// PR 세트에서 크게 실패했을 때 TM 10% 감량. 바뀐 TM 반환.
+  static Future<double> reduceTm(Lift l) async {
+    final v = WendlerProgram.reducedTm(tm(l), roundStep);
+    await setTm(l, v);
+    return v;
   }
 
   // ---- training

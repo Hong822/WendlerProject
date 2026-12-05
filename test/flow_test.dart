@@ -71,7 +71,8 @@ void main() {
       await t.tap(find.text('세트 완료'));
       await settle(t);
     }
-    expect(find.text('PR 세트 · 최대한 많이'), findsOneWidget);
+    expect(find.text('PR 세트 · 최소 5회 이상'), findsOneWidget);
+    expect(find.textContaining('자세가 무너지면 멈추세요'), findsOneWidget);
     // PR 반복수 +3 (5 -> 8)
     for (var i = 0; i < 3; i++) {
       await t.tap(find.byIcon(Icons.add));
@@ -113,6 +114,35 @@ void main() {
     await settle(t);
     expect(find.text('진행 중'), findsOneWidget);
     expect(find.textContaining('1/14 세트 완료'), findsOneWidget);
+  });
+
+  testWidgets('PR 최소 반복 미달 → 경고 표시, TM 10% 낮추기', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('스쿼트 시작'));
+    await settle(t);
+    for (var i = 0; i < 5; i++) {
+      await t.tap(find.text('세트 완료'));
+      await settle(t);
+    }
+    // 5+ 세트에서 3회만
+    await t.tap(find.byTooltip('반복 수 줄이기'));
+    await t.tap(find.byTooltip('반복 수 줄이기'));
+    await t.pump();
+    expect(find.text('최소 5회에 못 미치면 이번 사이클 TM이 유지돼요'), findsOneWidget);
+    await t.tap(find.text('세트 완료'));
+    await settle(t);
+    await t.tap(find.text('오늘 운동 종료'));
+    await settle(t);
+
+    expect(find.textContaining('최소 반복 수(5회)에 못 미쳤어요'), findsOneWidget);
+    await t.tap(find.text('TM 10% 낮추기 (125 → 112.5kg)'));
+    await settle(t);
+    expect(find.text('TM을 112.5kg으로 낮췄어요'), findsOneWidget);
+    expect(AppSettings.tm(Lift.squat), 112.5);
   });
 
   testWidgets('운동 시작 연타해도 세션은 하나만 생성', (t) async {

@@ -49,6 +49,30 @@ void main() {
     });
   });
 
+  group('TM 규칙', () {
+    test('초기 TM은 내림', () {
+      expect(WendlerProgram.initialTm(60, 0.9, 2.5), 52.5); // 54
+      expect(WendlerProgram.initialTm(150, 0.9, 2.5), 135);
+      expect(WendlerProgram.initialTm(100, 0.9, 5), 90);
+      expect(WendlerProgram.initialTm(103, 0.9, 5), 90); // 92.7
+    });
+    test('10% 감량', () {
+      expect(WendlerProgram.reducedTm(100, 2.5), 90);
+      expect(WendlerProgram.reducedTm(92.5, 2.5), 82.5); // 83.25
+    });
+    test('사이클 증가 판단', () {
+      expect(WendlerProgram.decideTmChange([]), TmDecision.noData);
+      expect(
+          WendlerProgram.decideTmChange(
+              [(target: 5, actual: 8), (target: 1, actual: 1)]),
+          TmDecision.increase);
+      expect(
+          WendlerProgram.decideTmChange(
+              [(target: 5, actual: 8), (target: 3, actual: 2)]),
+          TmDecision.hold);
+    });
+  });
+
   test('추정 1RM (Epley)', () {
     expect(WendlerProgram.estimated1Rm(100, 1), 100);
     expect(WendlerProgram.estimated1Rm(100, 10), closeTo(133.33, 0.01));
