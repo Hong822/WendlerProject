@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보조 기능 시안</title>
+<style>
+  :root { --bg:#0E0F12; --low:#131519; --c:#17191E; --high:#20232A; --on:#F2F3F5; --sub:#8B9099;
+    --lime:#D4FF3A; --onlime:#0E0F12; --line:#262A31; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#08090B; color:var(--on);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  header, section { max-width:1200px; margin:0 auto; padding:24px 16px 8px; }
+  h1 { font-size:24px; margin:8px 0 6px; } h2 { font-size:19px; margin:0 0 4px; }
+  h3 { font-size:15px; margin:0 0 6px; } h3 small { color:var(--lime); font-size:12px; margin-left:6px; }
+  p { color:var(--sub); margin:0 0 14px; line-height:1.6; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; }
+  .phone { width:290px; height:560px; background:var(--bg); border-radius:28px; border:1px solid #2A2E36;
+    overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .bar { height:50px; display:flex; align-items:center; gap:10px; padding:0 16px; font-weight:600; flex:none; }
+  .bar .r { margin-left:auto; color:var(--sub); font-size:13px; font-weight:500; }
+  .body { padding:4px 14px 14px; flex:1; overflow:hidden; }
+  .label { color:var(--sub); font-size:12px; font-weight:600; margin:14px 4px 8px; display:flex; gap:6px; align-items:center; }
+  .card { background:var(--c); border-radius:16px; }
+  .item { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); font-size:14px; }
+  .item:last-child { border-bottom:0; }
+  .item .t { flex:1; } .item .t i { display:block; font-style:normal; color:var(--sub); font-size:12px; margin-top:2px; }
+  .val { color:var(--sub); font-variant-numeric:tabular-nums; }
+  .chk { width:22px; height:22px; border-radius:7px; border:2px solid var(--sub); flex:none; }
+  .chk.on { background:var(--lime); border-color:var(--lime); position:relative; }
+  .chk.on::after { content:"✓"; color:var(--onlime); font-size:14px; font-weight:900; position:absolute; left:4px; top:-1px; }
+  .pill { font-size:11px; padding:3px 8px; border-radius:99px; background:var(--high); color:var(--sub); }
+  .btn { background:var(--lime); color:var(--onlime); font-weight:700; text-align:center; border-radius:14px; padding:14px; margin-top:12px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--high); border-radius:24px 24px 0 0; padding:10px 16px 16px; }
+  .handle { width:36px; height:4px; border-radius:2px; background:#3A3F48; margin:0 auto 12px; }
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.55); }
+  .deck { display:flex; gap:10px; margin:6px -40px 0; justify-content:center; }
+  .sc { width:200px; flex:none; background:var(--c); border-radius:20px; padding:16px; border:2px solid var(--lime); }
+  .sc.side { width:44px; opacity:.35; border-color:transparent; }
+  .info { display:inline-flex; width:16px; height:16px; border-radius:50%; border:1.5px solid var(--lime); color:var(--lime);
+    font-size:10px; font-weight:800; align-items:center; justify-content:center; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  th { color:var(--sub); font-weight:600; text-align:right; padding:8px 10px; font-size:11px; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:9px 10px; border-top:1px solid var(--line); text-align:right; }
+  td.best { color:var(--lime); font-weight:700; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { font-size:12px; padding:6px 10px; border-radius:99px; background:var(--low); color:var(--sub); }
+  .chip.on { background:var(--lime); color:var(--onlime); font-weight:700; }
+  .cap { color:var(--sub); font-size:12px; text-align:center; margin-top:8px; max-width:290px; }
+  hr { border:0; border-top:1px solid #1E2127; max-width:1200px; margin:20px auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>보조 기능 시안 (C1 · C2 · C4)</h1>
+  <p>세 기능마다 두 가지 배치를 그렸어요. 기능별로 하나씩 골라 주세요.</p>
+</header>
+
+<!-- C1 -->
+<section>
+  <h2>C1 · 보조 운동(Assistance) 체크리스트</h2>
+  <p>Wendler 권장: 메인·보조 세트 뒤에 밀기 / 당기기 / 한 다리·코어를 각각 50~100회. 항목 이름은 설정에서 바꿀 수 있어요.</p>
+  <div class="row">
+    <div>
+      <h3>A · 마지막 카드로 추가 <small>추천</small></h3>
+      <div class="phone">
+        <div class="bar">✕ &nbsp;스쿼트<span class="r">15 / 15</span></div>
+        <div class="body">
+          <div class="deck">
+            <div class="sc side"></div>
+            <div class="sc">
+              <div style="color:var(--sub);font-size:12px">마무리 · 보조 운동</div>
+              <div style="font-size:22px;font-weight:800;margin:6px 0 12px">50~100회씩</div>
+              <div class="item" style="padding:10px 0"><div class="chk on"></div><div class="t">밀기<i>딥스, 푸시업</i></div></div>
+              <div class="item" style="padding:10px 0"><div class="chk on"></div><div class="t">당기기<i>턱걸이, 로우</i></div></div>
+              <div class="item" style="padding:10px 0"><div class="chk"></div><div class="t">한 다리 · 코어<i>런지, 행잉 레그레이즈</i></div></div>
+            </div>
+            <div class="sc side"></div>
+          </div>
+          <div class="btn" style="margin-top:20px">운동 마치기</div>
+        </div>
+      </div>
+      <div class="cap">BBB 다음에 카드 한 장. 체크 안 해도 마칠 수 있음.</div>
+    </div>
+    <div>
+      <h3>B · 결과 시트 안에</h3>
+      <div class="phone">
+        <div class="bar">✕ &nbsp;스쿼트</div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div style="font-size:20px;font-weight:800">스쿼트 완료 🏆</div>
+          <div style="color:var(--sub);font-size:13px;margin:4px 0 12px">PR 120kg × 6 · e1RM 144</div>
+          <div class="label" style="margin:8px 0">보조 운동</div>
+          <div class="card">
+            <div class="item"><div class="chk on"></div><div class="t">밀기</div><span class="pill">딥스</span></div>
+            <div class="item"><div class="chk"></div><div class="t">당기기</div><span class="pill">턱걸이</span></div>
+            <div class="item"><div class="chk"></div><div class="t">한 다리 · 코어</div><span class="pill">런지</span></div>
+          </div>
+          <div class="btn">확인</div>
+        </div>
+      </div>
+      <div class="cap">운동이 끝난 뒤 결과 화면에서 체크.</div>
+    </div>
+  </div>
+</section>
+<hr>
+
+<!-- C2 -->
+<section>
+  <h2>C2 · 종목별 보조 세트(Supplemental)</h2>
+  <p>지금은 FSL/BBB 등이 네 종목 모두 같아요. 종목마다 다르게 고를 수 있게.</p>
+  <div class="row">
+    <div>
+      <h3>A · 프로그램 화면에 종목별 줄 <small>추천</small></h3>
+      <div class="phone">
+        <div class="bar">← &nbsp;프로그램</div>
+        <div class="body">
+          <div class="label">보조 세트 <span class="info">i</span></div>
+          <div class="card">
+            <div class="item"><div class="t">스쿼트</div><span class="val">B.B.B ›</span></div>
+            <div class="item"><div class="t">벤치프레스</div><span class="val">F.S.L ›</span></div>
+            <div class="item"><div class="t">데드리프트</div><span class="val">F.S.L ›</span></div>
+            <div class="item"><div class="t">밀리터리프레스</div><span class="val">B.B.B ›</span></div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="item"><div class="t">디로딩 주 <span class="info">i</span></div><span class="val">켜짐</span></div>
+            <div class="item"><div class="t">운동 순서</div><span class="val">›</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">한눈에 네 종목 비교.</div>
+    </div>
+    <div>
+      <h3>B · "전체 같게" 기본 + 예외만</h3>
+      <div class="phone">
+        <div class="bar">← &nbsp;프로그램</div>
+        <div class="body">
+          <div class="label">보조 세트 <span class="info">i</span></div>
+          <div class="card">
+            <div class="item"><div class="t">기본<i>모든 종목</i></div><span class="val">F.S.L ›</span></div>
+            <div class="item"><div class="t">종목별로 다르게</div><span class="pill" style="background:var(--lime);color:var(--onlime)">켬</span></div>
+            <div class="item" style="padding-left:28px"><div class="t">스쿼트</div><span class="val">B.B.B ›</span></div>
+            <div class="item" style="padding-left:28px"><div class="t">밀리터리프레스</div><span class="val">B.B.B ›</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">대부분 하나로 쓰는 사람에게 단순. 대신 한 단계 더.</div>
+    </div>
+  </div>
+</section>
+<hr>
+
+<!-- C4 -->
+<section>
+  <h2>C4 · 반복 기록표 (무게별 최고 반복)</h2>
+  <p>PR 세트 기록에서 무게별로 가장 많이 한 횟수. "이 무게로 몇 회 했었지?"를 바로 확인.</p>
+  <div class="row">
+    <div>
+      <h3>A · 기록 화면에 종목 칩 + 표 <small>추천</small></h3>
+      <div class="phone">
+        <div class="bar">기록</div>
+        <div class="body">
+          <div class="chips"><span class="chip on">스쿼트</span><span class="chip">벤치</span><span class="chip">데드</span><span class="chip">프레스</span></div>
+          <div class="label">무게별 최고 반복</div>
+          <div class="card">
+            <table>
+              <tr><th>무게</th><th>최고</th><th>e1RM</th><th>날짜</th></tr>
+              <tr><td>120kg</td><td class="best">6회</td><td>144</td><td>12.03</td></tr>
+              <tr><td>117.5</td><td>3회</td><td>129.3</td><td>11.12</td></tr>
+              <tr><td>112.5</td><td>9회</td><td>146.3</td><td>11.05</td></tr>
+              <tr><td>107.5</td><td>11회</td><td>146.9</td><td>10.29</td></tr>
+              <tr><td>100</td><td>12회</td><td>140</td><td>10.08</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="cap">기존 종목 필터 칩과 같이 동작.</div>
+    </div>
+    <div>
+      <h3>B · 최고 기록 카드 탭 → 상세</h3>
+      <div class="phone">
+        <div class="bar">← &nbsp;스쿼트 기록</div>
+        <div class="body">
+          <div class="card" style="padding:14px 16px">
+            <div style="color:var(--sub);font-size:12px">최고 추정 1RM</div>
+            <div style="font-size:30px;font-weight:800">146.9<span style="font-size:13px;color:var(--sub)"> kg</span></div>
+            <div style="color:var(--sub);font-size:12px">107.5kg × 11 · 10.29</div>
+          </div>
+          <div class="label">무게별 최고 반복</div>
+          <div class="card">
+            <table>
+              <tr><th>무게</th><th>최고</th><th>날짜</th></tr>
+              <tr><td>120kg</td><td class="best">6회</td><td>12.03</td></tr>
+              <tr><td>112.5</td><td>9회</td><td>11.05</td></tr>
+              <tr><td>107.5</td><td>11회</td><td>10.29</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="cap">기록 첫 화면은 그대로, 종목 카드를 누르면 열림.</div>
+    </div>
+  </div>
+</section>
+<div style="height:40px"></div>
+</body>
+</html>

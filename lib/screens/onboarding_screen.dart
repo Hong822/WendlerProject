@@ -322,7 +322,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   };
 
   Widget _programStep() => _stepFrame(
-        title: '보조 운동을\n골라 주세요',
+        title: '보조 세트를\n골라 주세요',
         subtitle: '메인 세트 뒤에 하는 볼륨 운동이에요.',
         children: [
           for (final s in Supplemental.values) ...[
@@ -374,7 +374,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const Divider(height: 24),
                 Row(
                   children: [
-                    const Expanded(child: SectionLabel('보조 운동')),
+                    const Expanded(child: SectionLabel('보조 세트')),
                     Text(_supplemental?.id ?? '-',
                         style: theme.textTheme.titleSmall),
                   ],

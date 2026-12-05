@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _plan = WendlerProgram.buildSession(
       tm: _tm,
       week: _progress.week,
-      supplemental: AppSettings.supplemental,
+      supplemental: AppSettings.supplementalFor(_lift),
       step: AppSettings.roundStep,
     );
     final lastPr = await WorkoutDb.lastPr(_lift, _progress.week,
@@ -104,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
         cycle: _progress.cycle,
         week: _progress.week,
         tm: _tm,
-        supplemental: AppSettings.supplemental,
+        supplemental: AppSettings.supplementalFor(_lift),
         bodyweight: AppSettings.bodyweight,
         planned: _plan,
       );
@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
       confirmLabel: '다시 시작',
     );
     if (!ok) return;
+    await AppSettings.clearRest();
     await WorkoutDb.restartSession(_active!);
     await _openTraining(_active!.id!);
   }
@@ -143,6 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
       destructive: true,
     );
     if (!ok) return;
+    await AppSettings.clearRest();
     await WorkoutDb.deleteSession(_active!.id!);
     await _reload();
   }
@@ -217,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _PlanSummaryCard(
               plan: _plan,
               tm: _tm,
-              supplemental: AppSettings.supplemental,
+              supplemental: AppSettings.supplementalFor(_lift),
             ),
             if (hint != null) ...[
               const SizedBox(height: 12),

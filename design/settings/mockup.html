@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 화면 시안</title>
+<style>
+  :root {
+    --bg: #0E0F12; --low: #131519; --c: #17191E; --high: #20232A;
+    --on: #F2F3F5; --sub: #8B9099; --lime: #D4FF3A; --onlime: #0E0F12;
+    --line: #262A31; --err: #FF5A5F;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #08090B; color: var(--on);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  header { max-width: 1200px; margin: 0 auto; padding: 32px 16px 8px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  header p { color: var(--sub); margin: 0; line-height: 1.6; }
+  section.opt { max-width: 1200px; margin: 0 auto; padding: 24px 16px 8px; }
+  section.opt h2 { font-size: 19px; margin: 0 0 4px; }
+  section.opt h2 small { color: var(--lime); font-size: 13px; margin-left: 6px; }
+  section.opt > p { color: var(--sub); margin: 0 0 16px; line-height: 1.6; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .cap { color: var(--sub); font-size: 12px; text-align: center; margin-top: 8px; }
+  .phone { width: 300px; height: 620px; background: var(--bg); border-radius: 28px;
+    border: 1px solid #2A2E36; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .bar { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: 600; flex: none; }
+  .bar .back { color: var(--sub); font-size: 20px; }
+  .body { padding: 4px 14px 16px; overflow: hidden; flex: 1; }
+  .label { color: var(--sub); font-size: 12px; font-weight: 600; letter-spacing: .04em; margin: 14px 4px 8px; display: flex; align-items: center; gap: 6px; }
+  .info { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--lime);
+    color: var(--lime); font-size: 11px; font-weight: 800; align-items: center; justify-content: center; flex: none; }
+  .card { background: var(--c); border-radius: 16px; }
+  .tmgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: 16px; overflow: hidden; }
+  .tm { background: var(--c); padding: 12px 14px; }
+  .tm .n { color: var(--sub); font-size: 12px; }
+  .tm .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tm .v span { font-size: 13px; color: var(--sub); font-weight: 500; margin-left: 2px; }
+  .tm .s { color: var(--sub); font-size: 11px; margin-top: 2px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--high); display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  .item .t { flex: 1; min-width: 0; }
+  .item .t b { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; }
+  .item .t i { display: block; font-style: normal; color: var(--sub); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .val { color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .chev { color: var(--sub); }
+  .switch { width: 40px; height: 24px; border-radius: 12px; background: var(--lime); position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--onlime); }
+  .fold { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; color: var(--sub); font-size: 14px; }
+  .danger b { color: var(--err) !important; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .dlg { background: var(--high); border-radius: 24px; padding: 22px 20px 12px; width: 100%; }
+  .dlg h3 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+  .dlg .k { color: var(--lime); font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+  .dlg p { margin: 0 0 10px; color: #D5D8DD; font-size: 14px; line-height: 1.6; }
+  .dlg .ex { background: var(--c); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--sub); line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .dlg .ex b { color: var(--on); }
+  .dlg .act { text-align: right; color: var(--lime); font-weight: 600; padding: 14px 4px 6px; }
+  .seg { display: flex; background: var(--low); border-radius: 12px; padding: 3px; }
+  .seg div { flex: 1; text-align: center; padding: 8px 0; font-size: 13px; border-radius: 10px; color: var(--sub); }
+  .seg .on { background: var(--lime); color: var(--onlime); font-weight: 700; }
+  .notes { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; color: var(--sub); line-height: 1.7; font-size: 14px; }
+  .notes b { color: var(--on); }
+  @media (max-width: 680px) { .row { justify-content: center; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>설정 화면 시안</h1>
+  <p>지금: 한 화면에 섹션 7개, 항목 약 22개가 길게 이어짐.<br>
+  공통: TM·1RM은 맨 위 카드 하나로 / 어려운 용어 옆에 <span class="info">!</span> → 누르면 설명 팝업.</p>
+</header>
+
+<!-- ============================== 시안 A ============================== -->
+<section class="opt">
+  <h2>시안 A · 카테고리로 나누기 <small>추천</small></h2>
+  <p>첫 화면에는 TM 카드와 메뉴 5개만. 각 메뉴는 오른쪽에 현재 값을 보여주고, 누르면 세부 화면으로.</p>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>설정</div>
+        <div class="body">
+          <div class="label">트레이닝 맥스(TM) <span class="info">!</span></div>
+          <div class="tmgrid">
+            <div class="tm"><div class="n">스쿼트</div><div class="v">125<span>kg</span></div><div class="s">1RM 140</div></div>
+            <div class="tm"><div class="n">벤치프레스</div><div class="v">90<span>kg</span></div><div class="s">1RM 100</div></div>
+            <div class="tm"><div class="n">데드리프트</div><div class="v">160<span>kg</span></div><div class="s">1RM 180</div></div>
+            <div class="tm"><div class="n">밀리터리프레스</div><div class="v">52.5<span>kg</span></div><div class="s">1RM 60</div></div>
+          </div>
+          <div class="label" style="margin-top:18px">메뉴</div>
+          <div class="card">
+            <div class="item"><div class="ico">📋</div><div class="t"><b>프로그램</b><i>B.B.B · 디로딩 사용</i></div><span class="chev">›</span></div>
+            <div class="item"><div class="ico">📅</div><div class="t"><b>진행 상황</b><i>사이클 3 · 2주차 · 다음 벤치</i></div><span class="chev">›</span></div>
+            <div class="item"><div class="ico">⏱</div><div class="t"><b>트레이닝</b><i>휴식 2분 · 바벨 20kg</i></div><span class="chev">›</span></div>
+            <div class="item"><div class="ico">👤</div><div class="t"><b>내 정보</b><i>남성 · 70kg</i></div><span class="chev">›</span></div>
+            <div class="item"><div class="ico">💾</div><div class="t"><b>데이터</b><i>백업 · 가져오기 · 초기화</i></div><span class="chev">›</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">설정 첫 화면 (항목 9개)</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>프로그램</div>
+        <div class="body">
+          <div class="card" style="margin-top:8px">
+            <div class="item"><div class="t"><b>보조 운동 <span class="info">!</span></b><i>메인 후 50% × 10회 × 5세트</i></div><span class="val">B.B.B</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>디로딩 주 <span class="info">!</span></b><i>4주차는 가볍게 회복</i></div><div class="switch"></div></div>
+            <div class="item"><div class="t"><b>운동 순서</b><i>스쿼트 → 벤치 → 데드 → 프레스</i></div><span class="chev">›</span></div>
+          </div>
+          <div class="label" style="margin-top:18px">무게 계산</div>
+          <div class="card">
+            <div class="item"><div class="t"><b>TM 비율 <span class="info">!</span></b><i>1RM의 몇 %로 시작할지</i></div><span class="val">90%</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>반올림 단위</b><i>가진 원판에 맞추기</i></div><span class="val">2.5kg</span><span class="chev">›</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">세부 화면 예 · 프로그램</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>설정</div>
+        <div class="body" style="opacity:.35">
+          <div class="label">트레이닝 맥스(TM) <span class="info">!</span></div>
+          <div class="tmgrid">
+            <div class="tm"><div class="n">스쿼트</div><div class="v">125<span>kg</span></div></div>
+            <div class="tm"><div class="n">벤치프레스</div><div class="v">90<span>kg</span></div></div>
+          </div>
+        </div>
+        <div class="scrim">
+          <div class="dlg">
+            <h3><span class="info">!</span>TM · 트레이닝 맥스</h3>
+            <div class="k">Training Max</div>
+            <p>5/3/1의 <b>모든 세트 무게를 계산하는 기준</b>이에요. 1RM보다 일부러 낮게(보통 90%) 잡아서, 무리하지 않고 오래 꾸준히 늘릴 수 있게 해요.</p>
+            <p>사이클을 마칠 때 PR 세트를 모두 성공하면 상체 +2.5kg, 하체 +5kg 올라가요.</p>
+            <div class="ex">예) 1RM <b>140kg</b> → TM <b>125kg</b><br>3주차 PR 세트 95% = <b>120kg × 1+</b></div>
+            <div class="act">알겠어요</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">! 누르면 설명 팝업</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 시안 B ============================== -->
+<section class="opt">
+  <h2>시안 B · 한 화면 + 접기</h2>
+  <p>화면 이동 없이 한 페이지. 자주 바꾸는 것만 펼쳐 두고, 거의 안 바꾸는 것은 "고급 설정"과 "데이터" 아래로 접어 둠.</p>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>설정</div>
+        <div class="body">
+          <div class="label">트레이닝 맥스(TM) <span class="info">!</span><span style="flex:1"></span>1RM <span class="info">!</span></div>
+          <div class="tmgrid">
+            <div class="tm"><div class="n">스쿼트</div><div class="v">125<span>kg</span></div><div class="s">1RM 140</div></div>
+            <div class="tm"><div class="n">벤치프레스</div><div class="v">90<span>kg</span></div><div class="s">1RM 100</div></div>
+            <div class="tm"><div class="n">데드리프트</div><div class="v">160<span>kg</span></div><div class="s">1RM 180</div></div>
+            <div class="tm"><div class="n">밀리터리프레스</div><div class="v">52.5<span>kg</span></div><div class="s">1RM 60</div></div>
+          </div>
+          <div class="label" style="margin-top:16px">자주 쓰는 설정</div>
+          <div class="card">
+            <div class="item"><div class="t"><b>보조 운동 <span class="info">!</span></b></div><span class="val">B.B.B</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>진행</b></div><span class="val">사이클 3 · 2주차</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>휴식 시간</b></div><span class="val">2분</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>디로딩 주 <span class="info">!</span></b></div><div class="switch"></div></div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="fold"><span>고급 설정 · TM 비율, 반올림, 바벨, 순서, 내 정보</span><span>⌄</span></div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="fold"><span>데이터 · 백업, 초기화</span><span>⌄</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">접힌 상태 (항목 10개)</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>설정</div>
+        <div class="body">
+          <div class="card" style="margin-top:8px">
+            <div class="fold" style="color:var(--on)"><span>고급 설정</span><span>⌃</span></div>
+            <div class="item"><div class="t"><b>TM 비율 <span class="info">!</span></b></div><span class="val">90%</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>반올림 단위</b></div><span class="val">2.5kg</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>바벨 무게</b></div><span class="val">20kg</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>운동 순서</b></div><span class="val">스→벤→데→프</span><span class="chev">›</span></div>
+            <div class="item"><div class="t"><b>성별 · 체중</b></div><span class="val">남성 · 70kg</span><span class="chev">›</span></div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="fold"><span>데이터 · 백업, 초기화</span><span>⌄</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">"고급 설정" 펼친 상태</div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><span class="back">←</span>설정</div>
+        <div class="body" style="opacity:.35">
+          <div class="label">트레이닝 맥스(TM)</div>
+        </div>
+        <div class="scrim">
+          <div class="dlg">
+            <h3><span class="info">!</span>1RM · 1회 최대 중량</h3>
+            <div class="k">One-Rep Max</div>
+            <p><b>한 번만 들 수 있는 가장 무거운 무게</b>예요. 정확히 몰라도 괜찮아요. 최근 3~5회 들었던 무게를 넣으면 앱이 대략 계산해요.</p>
+            <p>앱은 1RM 대신 <b>TM</b>으로 무게를 정하고, 기록 화면에서는 반복 수로 추정한 1RM(e1RM)을 보여줘요.</p>
+            <div class="ex">예) 100kg × 5회 → 추정 1RM 약 <b>117kg</b></div>
+            <div class="act">알겠어요</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">1RM 설명 팝업</div>
+    </div>
+  </div>
+</section>
+
+<div class="notes">
+  <b>! 설명을 붙일 용어</b> (두 시안 공통): TM, 1RM, TM 비율, 보조 운동(FSL·SSL·BBB·DDD 각각 한 줄씩), 디로딩. 운동 화면의 AMRAP "5+"와 기록 화면의 e1RM에도 같은 팝업을 붙일 수 있어요.<br>
+  <b>아이콘 모양</b>: 시안에는 요청하신 대로 "!"를 그렸어요. 보통 앱에서는 "ⓘ"(i)를 더 많이 씁니다. 둘 중 고르시면 돼요.
+</div>
+</body>
+</html>

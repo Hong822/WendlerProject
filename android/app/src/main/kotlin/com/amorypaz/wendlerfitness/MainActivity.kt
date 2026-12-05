@@ -1,4 +1,4 @@
-package com.example.wendler_fitness
+package com.amorypaz.wendlerfitness
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -22,6 +22,9 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
+/// 글자 크기 상한 (시스템 설정 배율)
+const kMaxTextScale = 1.3;
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -33,6 +36,11 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      // 시스템 글꼴을 크게 설정해도 큰 숫자 카드가 깨지지 않도록 상한을 둔다
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: kMaxTextScale,
+        child: child!,
+      ),
       home: const SplashScreen(),
     );
   }

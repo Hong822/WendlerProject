@@ -97,7 +97,8 @@ class SessionRecord {
     this.status = SessionStatus.active,
     this.currentIndex = 0,
     this.sets = const [],
-  });
+    Set<int>? assistanceDone,
+  }) : assistanceDone = assistanceDone ?? {};
 
   int? id;
   final DateTime startedAt;
@@ -111,6 +112,9 @@ class SessionRecord {
   SessionStatus status;
   int currentIndex;
   List<SetRecord> sets;
+
+  /// 체크한 보조 운동(Assistance) 항목 번호 (0 밀기, 1 당기기, 2 한 다리·코어)
+  Set<int> assistanceDone;
 
   bool get isDeload => week == WendlerProgram.deloadWeek;
 
@@ -148,7 +152,12 @@ class SessionRecord {
         bodyweight: (m['bodyweight'] as num).toDouble(),
         status: SessionStatus.values.byName(m['status'] as String),
         currentIndex: m['currentIndex'] as int,
+        assistanceDone: _parseIndices(m['assistance'] as String?),
       );
+
+  static Set<int> _parseIndices(String? v) => v == null || v.isEmpty
+      ? {}
+      : v.split(',').map(int.tryParse).whereType<int>().toSet();
 
   Map<String, Object?> toMap() => {
         if (id != null) 'id': id,
@@ -162,7 +171,35 @@ class SessionRecord {
         'bodyweight': bodyweight,
         'status': status.name,
         'currentIndex': currentIndex,
+        'assistance': (assistanceDone.toList()..sort()).join(','),
       };
+}
+
+/// 무게별 최고 반복 기록
+typedef RepRecord = ({double weight, int reps, double e1rm, DateTime date});
+
+/// PR(+) 세트와 조커 세트에서 무게별 최고 반복 수. 무거운 무게부터.
+List<RepRecord> repRecords(Iterable<SessionRecord> sessions) {
+  final best = <double, RepRecord>{};
+  for (final s in sessions) {
+    for (final set in s.sets) {
+      if (!set.done || (set.kind != SetKind.pr && set.kind != SetKind.joker)) {
+        continue;
+      }
+      final reps = set.actualReps ?? set.targetReps;
+      if (reps <= 0) continue;
+      final cur = best[set.weight];
+      if (cur == null || reps > cur.reps) {
+        best[set.weight] = (
+          weight: set.weight,
+          reps: reps,
+          e1rm: WendlerProgram.estimated1Rm(set.weight, reps),
+          date: s.startedAt,
+        );
+      }
+    }
+  }
+  return best.values.toList()..sort((a, b) => b.weight.compareTo(a.weight));
 }
 
 class WorkoutDb {
@@ -186,7 +223,7 @@ class WorkoutDb {
 
     _db = await openDatabase(
       path ?? p.join(dir, _fileName),
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''
@@ -201,7 +238,8 @@ class WorkoutDb {
             supplemental TEXT NOT NULL,
             bodyweight REAL NOT NULL,
             status TEXT NOT NULL,
-            currentIndex INTEGER NOT NULL DEFAULT 0
+            currentIndex INTEGER NOT NULL DEFAULT 0,
+            assistance TEXT
           )''');
         await db.execute('''
           CREATE TABLE sets(
@@ -219,6 +257,11 @@ class WorkoutDb {
             doneAt TEXT
           )''');
         await db.execute('CREATE INDEX idx_sets_session ON sets(sessionId)');
+      },
+      onUpgrade: (db, from, to) async {
+        if (from < 2) {
+          await db.execute('ALTER TABLE sessions ADD COLUMN assistance TEXT');
+        }
       },
     );
   }

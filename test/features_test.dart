@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -126,5 +128,86 @@ void main() {
       expect(text, contains('B.B.B 50x10x5'));
       expect(text, contains('e1RM 107.5'));
     });
+  });
+
+  group('종목별 보조 세트', () {
+    test('설정이 없으면 기본값, 종목별로 바꾸면 그 종목만', () async {
+      expect(AppSettings.supplementalFor(Lift.bench), Supplemental.bbb);
+      await AppSettings.setSupplementalFor(Lift.bench, Supplemental.fsl);
+      expect(AppSettings.supplementalFor(Lift.bench), Supplemental.fsl);
+      expect(AppSettings.supplementalFor(Lift.squat), Supplemental.bbb);
+      // 전체 변경은 종목별 설정을 덮어씀
+      await AppSettings.setSupplemental(Supplemental.ssl);
+      for (final l in Lift.values) {
+        expect(AppSettings.supplementalFor(l), Supplemental.ssl);
+      }
+    });
+  });
+
+  group('보조 운동 체크리스트', () {
+    test('운동 이름 변경, 빈 값이면 기본값', () async {
+      await AppSettings.setAssistanceName(0, ' 벤치 딥스 ');
+      expect(AppSettings.assistanceNames[0], '벤치 딥스');
+      await AppSettings.setAssistanceName(0, '');
+      expect(AppSettings.assistanceNames[0], '딥스, 푸시업');
+    });
+
+    test('체크 항목 저장·불러오기, 백업 복원에도 유지', () async {
+      final s = await logSession(Lift.squat, cycle: 1, week: 0, prReps: 6);
+      s.assistanceDone.addAll({2, 0});
+      await WorkoutDb.updateSession(s);
+      expect((await WorkoutDb.getSession(s.id!))!.assistanceDone, {0, 2});
+
+      final json = await BackupService.buildBackupJson();
+      await WorkoutDb.clearAll();
+      await BackupService.restore(json);
+      expect((await WorkoutDb.getSession(s.id!))!.assistanceDone, {0, 2});
+    });
+
+    test('v1 DB(assistance 컬럼 없음)를 열면 컬럼 추가', () async {
+      await WorkoutDb.close();
+      final path = '${Directory.systemTemp.createTempSync('w531').path}/v1.db';
+      final old = await databaseFactory.openDatabase(path,
+          options: OpenDatabaseOptions(
+            version: 1,
+            onCreate: (db, _) async {
+              await db.execute('''CREATE TABLE sessions(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, startedAt TEXT NOT NULL,
+                finishedAt TEXT, lift TEXT NOT NULL, cycle INTEGER NOT NULL,
+                week INTEGER NOT NULL, tm REAL NOT NULL,
+                supplemental TEXT NOT NULL, bodyweight REAL NOT NULL,
+                status TEXT NOT NULL, currentIndex INTEGER NOT NULL DEFAULT 0)''');
+              await db.execute('''CREATE TABLE sets(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, sessionId INTEGER NOT NULL,
+                ord INTEGER NOT NULL, kind TEXT NOT NULL,
+                kindIndex INTEGER NOT NULL, percent REAL NOT NULL,
+                weight REAL NOT NULL, targetReps INTEGER NOT NULL,
+                amrap INTEGER NOT NULL, actualReps INTEGER,
+                done INTEGER NOT NULL DEFAULT 0, doneAt TEXT)''');
+              await db.insert('sessions', {
+                'startedAt': DateTime(2026).toIso8601String(),
+                'lift': 'SQUAT', 'cycle': 1, 'week': 0, 'tm': 100,
+                'supplemental': 'B.B.B', 'bodyweight': 70, 'status': 'done',
+              });
+            },
+          ));
+      await old.close();
+
+      await WorkoutDb.open(path: path);
+      final s = await WorkoutDb.getSession(1);
+      expect(s!.assistanceDone, isEmpty);
+      s.assistanceDone.add(1);
+      await WorkoutDb.updateSession(s);
+      expect((await WorkoutDb.getSession(1))!.assistanceDone, {1});
+    });
+  });
+
+  test('무게별 최고 반복: 같은 무게는 최고 반복만, 무거운 무게부터', () async {
+    await logSession(Lift.squat, cycle: 1, week: 0, prReps: 8); // 85kg
+    await logSession(Lift.squat, cycle: 2, week: 0, prReps: 10); // 85kg
+    await logSession(Lift.squat, cycle: 2, week: 1, prReps: 6); // 90kg
+    final recs = repRecords(await WorkoutDb.listFinishedSessions());
+    expect(recs.map((r) => (r.weight, r.reps)), [(90.0, 6), (85.0, 10)]);
+    expect(recs.last.e1rm, closeTo(113.3, 0.1));
   });
 }

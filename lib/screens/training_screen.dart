@@ -10,6 +10,7 @@ import '../services/backup_service.dart';
 import '../services/rest_notifier.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/term_info.dart';
 import '../widgets/plate_view.dart';
 
 class TrainingScreen extends StatefulWidget {
@@ -37,8 +38,13 @@ class _TrainingScreenState extends State<TrainingScreen>
   Timer? _ticker;
   bool _busy = false;
 
+  /// 마지막에 보조 운동 체크리스트 카드를 붙일지 (화면을 열 때 설정 기준)
+  final bool _hasAssist = AppSettings.useAssistance;
+
   List<SetRecord> get _sets => _session!.sets;
-  SetRecord get _current => _sets[_idx];
+  int get _pageCount => _sets.length + (_hasAssist ? 1 : 0);
+  bool get _onAssist => _idx >= _sets.length;
+  SetRecord get _current => _sets[_idx.clamp(0, _sets.length - 1)];
 
   @override
   void initState() {
@@ -67,8 +73,9 @@ class _TrainingScreenState extends State<TrainingScreen>
       final end = _restEnd;
       if (end != null && _session != null) {
         RestNotifier.schedule(end,
-            body:
-                '다음 · ${_current.label} ${formatKg(_current.weight)}kg × ${_current.repsText}');
+            body: _onAssist
+                ? '다음 · 보조 운동'
+                : '다음 · ${_current.label} ${formatKg(_current.weight)}kg × ${_current.repsText}');
       }
     } else if (state == AppLifecycleState.resumed) {
       RestNotifier.cancel();
@@ -87,13 +94,23 @@ class _TrainingScreenState extends State<TrainingScreen>
     var idx = s.currentIndex.clamp(0, s.sets.length - 1);
     if (s.sets[idx].done) {
       final next = s.sets.indexWhere((e) => !e.done, idx);
-      idx = next == -1 ? s.sets.length - 1 : next;
+      idx = next != -1
+          ? next
+          : _hasAssist
+              ? s.sets.length
+              : s.sets.length - 1;
     }
+    final rest = AppSettings.loadRest(s.id!);
     setState(() {
       _session = s;
       _prevBestE1rm = best;
       _page = PageController(initialPage: idx, viewportFraction: 0.8);
       _setIndex(idx, persist: false);
+      if (rest != null) {
+        _restTotal = rest.total;
+        _restEnd = rest.end;
+        _runTicker();
+      }
     });
   }
 
@@ -101,8 +118,10 @@ class _TrainingScreenState extends State<TrainingScreen>
     if (_session == null) return;
     final changed = idx != _idx;
     _idx = idx;
-    _reps = _sets[idx].actualReps ?? _sets[idx].targetReps;
-    if (persist && changed) {
+    if (idx < _sets.length) {
+      _reps = _sets[idx].actualReps ?? _sets[idx].targetReps;
+    }
+    if (persist && changed && idx < _sets.length) {
       _session!.currentIndex = idx;
       WorkoutDb.updateSession(_session!);
     }
@@ -127,6 +146,17 @@ class _TrainingScreenState extends State<TrainingScreen>
     final sec = kind == SetKind.warmup ? (base ~/ 2).clamp(30, base) : base;
     _restTotal = sec;
     _restEnd = DateTime.now().add(Duration(seconds: sec));
+    _saveRest();
+    _runTicker();
+  }
+
+  void _saveRest() {
+    final end = _restEnd;
+    final id = _session?.id;
+    if (end != null && id != null) AppSettings.saveRest(id, end, _restTotal);
+  }
+
+  void _runTicker() {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -143,6 +173,7 @@ class _TrainingScreenState extends State<TrainingScreen>
     _ticker?.cancel();
     _ticker = null;
     _restEnd = null;
+    AppSettings.clearRest();
     RestNotifier.cancel();
   }
 
@@ -152,9 +183,19 @@ class _TrainingScreenState extends State<TrainingScreen>
       _restEnd = _restEnd!.add(Duration(seconds: sec));
       _restTotal += sec;
     });
+    _saveRest();
   }
 
   // ------------------------------------------------------------------ actions
+  void _toggleAssist(int i) {
+    final s = _session!;
+    setState(() {
+      if (!s.assistanceDone.remove(i)) s.assistanceDone.add(i);
+    });
+    HapticFeedback.selectionClick();
+    WorkoutDb.updateSession(s);
+  }
+
   Future<void> _completeCurrent() async {
     if (_busy) return;
     _busy = true;
@@ -208,6 +249,10 @@ class _TrainingScreenState extends State<TrainingScreen>
   Future<bool> _moveNext({required int from}) async {
     final next = from + 1;
     if (next >= _sets.length) {
+      if (_hasAssist) {
+        setState(() => _setIndex(_sets.length, animate: true));
+        return true;
+      }
       await _finish(confirm: false);
       return false;
     }
@@ -226,6 +271,10 @@ class _TrainingScreenState extends State<TrainingScreen>
 
     switch (choice) {
       case _Checkpoint.finish:
+        if (_hasAssist) {
+          setState(() => _setIndex(_sets.length, animate: true));
+          return true;
+        }
         await _finish(confirm: false);
         return false;
       case _Checkpoint.supplemental:
@@ -273,7 +322,7 @@ class _TrainingScreenState extends State<TrainingScreen>
               ),
             ListTile(
               leading: const Icon(Icons.flag_outlined),
-              title: const Text('오늘 운동 종료'),
+              title: Text(_hasAssist ? '마무리 · 보조 운동으로' : '오늘 운동 종료'),
               onTap: () => Navigator.pop(ctx, _Checkpoint.finish),
             ),
             const SizedBox(height: 8),
@@ -363,7 +412,7 @@ class _TrainingScreenState extends State<TrainingScreen>
               Text(session.lift.koName,
                   style: theme.textTheme.labelMedium
                       ?.copyWith(color: cs.onSurfaceVariant)),
-              Text('${_idx + 1} / ${_sets.length}',
+              Text('${_idx + 1} / $_pageCount',
                   style: theme.textTheme.titleMedium.num),
             ],
           ),
@@ -404,7 +453,7 @@ class _TrainingScreenState extends State<TrainingScreen>
             Expanded(
               child: PageView.builder(
                 controller: page,
-                itemCount: _sets.length,
+                itemCount: _pageCount,
                 onPageChanged: (i) => setState(() => _setIndex(i)),
                 itemBuilder: (ctx, i) => AnimatedBuilder(
                   animation: page,
@@ -421,12 +470,18 @@ class _TrainingScreenState extends State<TrainingScreen>
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
-                    child: _SetCard(
-                      set: _sets[i],
-                      focused: i == _idx,
-                      reps: i == _idx ? _reps : null,
-                      onRepsChanged: (v) => setState(() => _reps = v),
-                    ),
+                    child: i >= _sets.length
+                        ? _AssistCard(
+                            focused: i == _idx,
+                            done: session.assistanceDone,
+                            onToggle: _toggleAssist,
+                          )
+                        : _SetCard(
+                            set: _sets[i],
+                            focused: i == _idx,
+                            reps: i == _idx ? _reps : null,
+                            onRepsChanged: (v) => setState(() => _reps = v),
+                          ),
                   ),
                 ),
               ),
@@ -435,11 +490,79 @@ class _TrainingScreenState extends State<TrainingScreen>
         ),
         bottomNavigationBar: SafeArea(
           minimum: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: FilledButton.icon(
-            onPressed: _completeCurrent,
-            icon: const Icon(Icons.check_rounded),
-            label: Text(_current.done ? '다시 기록' : '완료하고 다음'),
-          ),
+          child: _onAssist
+              ? FilledButton.icon(
+                  onPressed: () => _finish(
+                      confirm: _sets
+                          .any((e) => !e.done && e.kind != SetKind.joker)),
+                  icon: const Icon(Icons.flag_rounded),
+                  label: const Text('운동 마치기'),
+                )
+              : FilledButton.icon(
+                  onPressed: _completeCurrent,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(_current.done ? '다시 기록' : '완료하고 다음'),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 마무리 카드: 보조 운동(Assistance) 체크리스트
+class _AssistCard extends StatelessWidget {
+  const _AssistCard({
+    required this.focused,
+    required this.done,
+    required this.onToggle,
+  });
+
+  final bool focused;
+  final Set<int> done;
+  final ValueChanged<int> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final names = AppSettings.assistanceNames;
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: focused
+            ? BorderSide(color: cs.primary, width: 2)
+            : BorderSide(color: cs.outlineVariant),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Text('마무리 · 보조 운동',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(color: cs.onSurfaceVariant)),
+              const InfoButton(Term.assistance, size: 16),
+            ]),
+            Text('50~100회씩',
+                style: theme.textTheme.headlineMedium.num
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            for (var i = 0; i < AppSettings.assistanceCategories.length; i++)
+              CheckboxListTile(
+                value: done.contains(i),
+                onChanged: (_) => onToggle(i),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                title: Text(AppSettings.assistanceCategories[i]),
+                subtitle: Text(names[i],
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            const SizedBox(height: 8),
+            Text('체크하지 않아도 마칠 수 있어요',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant)),
+          ],
         ),
       ),
     );
@@ -561,10 +684,20 @@ class _RepsStepper extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        Text(
-          under ? '최소 ${set.targetReps}회 미달 · TM 유지' : '자세가 무너지기 전까지',
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: under ? cs.error : cs.onSurfaceVariant),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                under
+                    ? '최소 ${set.targetReps}회 미달 · TM 유지'
+                    : '자세가 무너지기 전까지',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: under ? cs.error : cs.onSurfaceVariant),
+              ),
+            ),
+            const InfoButton(Term.amrap, size: 16),
+          ],
         ),
       ],
     );
