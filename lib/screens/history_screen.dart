@@ -96,8 +96,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         const SizedBox(height: 12),
         if (_filter == null)
           _BestGrid(sessions: all)
-        else
+        else ...[
           _E1rmChartCard(sessions: list),
+          const SizedBox(height: 12),
+          _RepTableCard(records: repRecords(list)),
+        ],
         const SizedBox(height: 20),
         SectionLabel(_filter == null ? '전체 세션' : '${_filter!.koName} 세션'),
         const SizedBox(height: 8),
@@ -264,6 +267,92 @@ class _BestGrid extends StatelessWidget {
           tile(Lift.milPress)
         ]),
       ],
+    );
+  }
+}
+
+/// 무게별 최고 반복 표 (종목 선택 시)
+class _RepTableCard extends StatelessWidget {
+  const _RepTableCard({required this.records});
+
+  final List<RepRecord> records;
+
+  static const _maxRows = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    if (records.isEmpty) return const SizedBox.shrink();
+    final top = records
+        .reduce((a, b) => b.e1rm > a.e1rm ? b : a); // 최고 e1RM 행 강조
+    final rows = records.take(_maxRows).toList();
+    final head = theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant);
+    final body = theme.textTheme.bodyMedium.num;
+    final date = DateFormat('MM.dd');
+    TableRow row(List<Widget> cells, {Decoration? deco}) =>
+        TableRow(decoration: deco, children: [
+          for (var i = 0; i < cells.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: Align(
+                alignment:
+                    i == 0 ? Alignment.centerLeft : Alignment.centerRight,
+                child: cells[i],
+              ),
+            ),
+        ]);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionLabel('무게별 최고 반복'),
+            const SizedBox(height: 4),
+            Table(
+              columnWidths: const {
+                0: FlexColumnWidth(1.3),
+                1: FlexColumnWidth(1),
+                2: FlexColumnWidth(1),
+                3: FlexColumnWidth(1),
+              },
+              children: [
+                row([
+                  Text('무게', style: head),
+                  Text('최고', style: head),
+                  Text('e1RM', style: head),
+                  Text('날짜', style: head),
+                ]),
+                for (final r in rows)
+                  row(
+                    [
+                      Text('${formatKg(r.weight)}kg', style: body),
+                      Text('${r.reps}회',
+                          style: r == top
+                              ? body?.copyWith(
+                                  color: cs.primary, fontWeight: FontWeight.w800)
+                              : body),
+                      Text(_kg(r.e1rm), style: body),
+                      Text(date.format(r.date),
+                          style: body?.copyWith(color: cs.onSurfaceVariant)),
+                    ],
+                    deco: BoxDecoration(
+                      border: Border(top: BorderSide(color: cs.outlineVariant)),
+                    ),
+                  ),
+              ],
+            ),
+            if (records.length > _maxRows)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('무거운 무게 $_maxRows개만 표시',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: cs.onSurfaceVariant)),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

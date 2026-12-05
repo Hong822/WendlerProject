@@ -123,6 +123,17 @@ void main() {
     final done = await t.runAsync(WorkoutDb.listFinishedSessions);
     expect(done!.single.prSet!.actualReps, 8);
     expect(done.single.assistanceDone, {0, 1});
+
+    // 기록 화면: 종목 선택 → 무게별 최고 반복 표
+    await t.pumpWidget(app(const HistoryScreen()));
+    await settle(t);
+    await t.tap(find.widgetWithText(ChoiceChip, '스쿼트'));
+    await settle(t);
+    await t.scrollUntilVisible(find.text('무게별 최고 반복'), 200,
+        scrollable: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down));
+    expect(find.text('107.5kg'), findsOneWidget);
+    expect(find.text('8회'), findsOneWidget);
   });
 
   testWidgets('중간에 나가면 이어하기 카드가 보인다', (t) async {

@@ -201,4 +201,13 @@ void main() {
       expect((await WorkoutDb.getSession(1))!.assistanceDone, {1});
     });
   });
+
+  test('무게별 최고 반복: 같은 무게는 최고 반복만, 무거운 무게부터', () async {
+    await logSession(Lift.squat, cycle: 1, week: 0, prReps: 8); // 85kg
+    await logSession(Lift.squat, cycle: 2, week: 0, prReps: 10); // 85kg
+    await logSession(Lift.squat, cycle: 2, week: 1, prReps: 6); // 90kg
+    final recs = repRecords(await WorkoutDb.listFinishedSessions());
+    expect(recs.map((r) => (r.weight, r.reps)), [(90.0, 6), (85.0, 10)]);
+    expect(recs.last.e1rm, closeTo(113.3, 0.1));
+  });
 }

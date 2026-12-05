@@ -175,6 +175,33 @@ class SessionRecord {
       };
 }
 
+/// 무게별 최고 반복 기록
+typedef RepRecord = ({double weight, int reps, double e1rm, DateTime date});
+
+/// PR(+) 세트와 조커 세트에서 무게별 최고 반복 수. 무거운 무게부터.
+List<RepRecord> repRecords(Iterable<SessionRecord> sessions) {
+  final best = <double, RepRecord>{};
+  for (final s in sessions) {
+    for (final set in s.sets) {
+      if (!set.done || (set.kind != SetKind.pr && set.kind != SetKind.joker)) {
+        continue;
+      }
+      final reps = set.actualReps ?? set.targetReps;
+      if (reps <= 0) continue;
+      final cur = best[set.weight];
+      if (cur == null || reps > cur.reps) {
+        best[set.weight] = (
+          weight: set.weight,
+          reps: reps,
+          e1rm: WendlerProgram.estimated1Rm(set.weight, reps),
+          date: s.startedAt,
+        );
+      }
+    }
+  }
+  return best.values.toList()..sort((a, b) => b.weight.compareTo(a.weight));
+}
+
 class WorkoutDb {
   WorkoutDb._();
 
