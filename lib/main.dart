@@ -1,18 +1,23 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:wendler_fitness/loadingScreens/splashScreen.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
+import 'data/app_settings.dart';
+import 'data/workout_db.dart';
+import 'screens/splash_screen.dart';
+import 'theme/app_theme.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+  await AppSettings.init();
+  await WorkoutDb.open();
+  await initializeDateFormatting('ko');
+  // 세로 방향만 허용
+  await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
-    // Only vertical direction of device is possible
-    DeviceOrientation.portraitDown
-    // Only reversed vertical direction of device is possible
-  ]).then((_) => runApp(const MyApp()));
+    DeviceOrientation.portraitDown,
+  ]);
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -20,37 +25,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness:
-          !kIsWeb && Platform.isAndroid ? Brightness.dark : Brightness.light,
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ));
-
     return MaterialApp(
-      title: 'You are Beautiful!',
+      title: 'Wendler 5/3/1',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        // primarySwatch: Colors.blue,
-        // textTheme: AppTheme.textTheme,
-        // platform: TargetPlatform.android,
-        // platform: TargetPlatform.iOS,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.white,
-          primary: Colors.black,
-          // secondary: Colors.blue,
-        ),
-        textTheme: const TextTheme(
-            bodyMedium: TextStyle(
-          fontSize: 20,
-          color: Colors.black,
-          fontWeight: FontWeight.normal,
-        )),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const SplashScreen(),
     );
   }
