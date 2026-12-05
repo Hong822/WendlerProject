@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../core/wendler.dart';
 import '../data/workout_db.dart';
+import '../services/backup_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
 
@@ -425,6 +426,11 @@ class SessionDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(s.lift.koName),
         actions: [
+          IconButton(
+            tooltip: '기록 공유',
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => BackupService.shareSession(s),
+          ),
           IconButton(
             tooltip: '기록 삭제',
             icon: const Icon(Icons.delete_outline),

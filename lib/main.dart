@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'data/app_settings.dart';
 import 'data/workout_db.dart';
 import 'screens/splash_screen.dart';
+import 'services/rest_notifier.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -12,6 +13,7 @@ Future<void> main() async {
   await AppSettings.init();
   await WorkoutDb.open();
   await initializeDateFormatting('ko');
+  await RestNotifier.init();
   // 세로 방향만 허용
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

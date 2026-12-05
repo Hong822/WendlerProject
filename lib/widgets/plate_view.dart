@@ -5,10 +5,16 @@ import '../theme/app_theme.dart';
 
 /// 바벨 한쪽에 꽂을 원판 구성 (무게에 따라 높이·색이 다른 막대)
 class PlateView extends StatelessWidget {
-  const PlateView({super.key, required this.weight, required this.bar});
+  const PlateView({
+    super.key,
+    required this.weight,
+    required this.bar,
+    this.showCaption = true,
+  });
 
   final double weight;
   final double bar;
+  final bool showCaption;
 
   static double _height(double p) => switch (p) {
         >= 20 => 56,
@@ -84,12 +90,14 @@ class PlateView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          '한쪽 기준 · 바 ${formatKg(bar)}kg'
-          '${r.remainder > 0 ? ' · ${formatKg(r.remainder * 2)}kg 부족' : ''}',
-          style: caption,
-        ),
+        if (showCaption || r.remainder > 0) ...[
+          const SizedBox(height: 6),
+          Text(
+            '한쪽 기준 · 바 ${formatKg(bar)}kg'
+            '${r.remainder > 0 ? ' · ${formatKg(r.remainder * 2)}kg 부족' : ''}',
+            style: caption,
+          ),
+        ],
       ],
     );
   }

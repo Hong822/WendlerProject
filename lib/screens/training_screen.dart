@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../core/wendler.dart';
 import '../data/app_settings.dart';
 import '../data/workout_db.dart';
+import '../services/backup_service.dart';
+import '../services/rest_notifier.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/plate_view.dart';
@@ -21,10 +23,14 @@ class TrainingScreen extends StatefulWidget {
 
 enum _Checkpoint { joker, supplemental, finish }
 
-class _TrainingScreenState extends State<TrainingScreen> {
+class _TrainingScreenState extends State<TrainingScreen>
+    with WidgetsBindingObserver {
   SessionRecord? _session;
   int _idx = 0;
   int _reps = 0;
+  double? _prevBestE1rm;
+
+  PageController? _page;
 
   DateTime? _restEnd;
   int _restTotal = 0;
@@ -37,17 +43,42 @@ class _TrainingScreenState extends State<TrainingScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    RestNotifier.keepScreenOn(true);
+    RestNotifier.ensurePermission();
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _page?.dispose();
+    RestNotifier.cancel();
+    RestNotifier.keepScreenOn(false);
     super.dispose();
+  }
+
+  /// 앱이 백그라운드로 가면 휴식 종료 알림 예약, 돌아오면 취소 (앱 안에서는 진동으로 알림)
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      final end = _restEnd;
+      if (end != null && _session != null) {
+        RestNotifier.schedule(end,
+            body:
+                '다음 · ${_current.label} ${formatKg(_current.weight)}kg × ${_current.repsText}');
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      RestNotifier.cancel();
+      if (mounted) setState(() {});
+    }
   }
 
   Future<void> _load() async {
     final s = await WorkoutDb.getSession(widget.sessionId);
+    final best = s == null ? null : await WorkoutDb.bestE1rm(s.lift);
     if (!mounted) return;
     if (s == null || s.sets.isEmpty) {
       Navigator.pop(context);
@@ -60,16 +91,26 @@ class _TrainingScreenState extends State<TrainingScreen> {
     }
     setState(() {
       _session = s;
+      _prevBestE1rm = best;
+      _page = PageController(initialPage: idx, viewportFraction: 0.8);
       _setIndex(idx, persist: false);
     });
   }
 
-  void _setIndex(int idx, {bool persist = true}) {
+  void _setIndex(int idx, {bool persist = true, bool animate = false}) {
+    if (_session == null) return;
+    final changed = idx != _idx;
     _idx = idx;
     _reps = _sets[idx].actualReps ?? _sets[idx].targetReps;
-    if (persist) {
+    if (persist && changed) {
       _session!.currentIndex = idx;
       WorkoutDb.updateSession(_session!);
+    }
+    final page = _page;
+    if (animate && page != null && page.hasClients) {
+      page.animateToPage(idx,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic);
     }
   }
 
@@ -102,6 +143,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     _ticker?.cancel();
     _ticker = null;
     _restEnd = null;
+    RestNotifier.cancel();
   }
 
   void _extendRest(int sec) {
@@ -117,29 +159,49 @@ class _TrainingScreenState extends State<TrainingScreen> {
     if (_busy) return;
     _busy = true;
     try {
+      final from = _idx;
       final s = _current;
+      final before = (done: s.done, reps: s.actualReps, at: s.doneAt);
       s.done = true;
       s.actualReps = s.amrap ? _reps : s.targetReps;
       s.doneAt = DateTime.now();
       await WorkoutDb.updateSet(s);
       HapticFeedback.mediumImpact();
-      final moved = await _moveNext(from: _idx);
-      if (moved) {
+      final moved = await _moveNext(from: from);
+      if (moved && mounted) {
         setState(() => _startRest(s.kind));
+        _showUndo(from, s, before);
       }
     } finally {
       _busy = false;
     }
   }
 
-  Future<void> _skipCurrent() async {
-    if (_busy) return;
-    _busy = true;
-    try {
-      await _moveNext(from: _idx);
-    } finally {
-      _busy = false;
-    }
+  /// 세트 완료 되돌리기 스낵바
+  void _showUndo(
+      int from, SetRecord s, ({bool done, int? reps, DateTime? at}) before) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 4),
+      content: Text('${s.label} 완료'),
+      action: SnackBarAction(
+        label: '되돌리기',
+        onPressed: () async {
+          if (!mounted || _session?.status != SessionStatus.active) return;
+          s
+            ..done = before.done
+            ..actualReps = before.reps
+            ..doneAt = before.at;
+          await WorkoutDb.updateSet(s);
+          if (!mounted) return;
+          setState(() {
+            _stopRest();
+            _setIndex(from, animate: true);
+          });
+        },
+      ),
+    ));
   }
 
   /// 다음 세트로 이동. 세션이 끝났으면 false.
@@ -160,17 +222,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
     } else if (curKind == SetKind.joker && nextKind == SetKind.supplemental) {
       choice = await _askCheckpoint(withJoker: false, hasSupplemental: true);
     }
+    if (!mounted) return false;
 
     switch (choice) {
       case _Checkpoint.finish:
         await _finish(confirm: false);
         return false;
       case _Checkpoint.supplemental:
-        setState(() => _setIndex(suppIdx));
+        setState(() => _setIndex(suppIdx, animate: true));
         return true;
       case _Checkpoint.joker:
       case null:
-        setState(() => _setIndex(next));
+        setState(() => _setIndex(next, animate: true));
         return true;
     }
   }
@@ -234,6 +297,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       if (!ok || !mounted) return;
     }
     _stopRest();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
     if (session.doneCount == 0) {
       await WorkoutDb.deleteSession(session.id!);
@@ -246,118 +310,19 @@ class _TrainingScreenState extends State<TrainingScreen> {
     await WorkoutDb.updateSession(session);
     final tmChanges = await AppSettings.advanceProgress();
     if (!mounted) return;
-    await _showSummary(session, tmChanges);
-    if (mounted) Navigator.pop(context);
-  }
-
-  Future<void> _showSummary(SessionRecord s, List<TmChange>? tmChanges) {
-    final pr = s.prSet;
-    final e1rm = s.estimated1Rm;
-    final next = AppSettings.progress;
-    final missed =
-        pr != null && pr.done && (pr.actualReps ?? 0) < pr.targetReps;
-    double? reducedTo;
-    return showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) {
-          final theme = Theme.of(ctx);
-          final cs = theme.colorScheme;
-          final curTm = AppSettings.tm(s.lift);
-          return AlertDialog(
-            icon: const Icon(Icons.emoji_events_outlined, size: 40),
-            title: const Text('수고하셨습니다!'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${s.lift.koName} · ${s.doneCount}/${s.sets.length} 세트'),
-                  Text('총 볼륨 ${formatKg(s.totalVolume)} kg'),
-                  if (pr != null && pr.done) ...[
-                    const SizedBox(height: 8),
-                    Text('PR ${formatKg(pr.weight)}kg × ${pr.actualReps}회',
-                        style: theme.textTheme.titleMedium),
-                    if (e1rm != null)
-                      Text(
-                          '추정 1RM ${formatKg(WendlerProgram.roundWeight(e1rm, 0.5))} kg'),
-                  ],
-                  if (missed) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      '최소 반복 수(${pr.targetReps}회)에 못 미쳤어요. '
-                      '이 종목은 이번 사이클이 끝나도 TM이 오르지 않아요. '
-                      '크게 실패했다면 TM을 10% 낮춰 다시 쌓는 것을 권장해요.',
-                      style: TextStyle(color: cs.error),
-                    ),
-                    const SizedBox(height: 8),
-                    if (reducedTo == null)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.trending_down),
-                        onPressed: () async {
-                          final v = await AppSettings.reduceTm(s.lift);
-                          setLocal(() => reducedTo = v);
-                        },
-                        label: Text(
-                          'TM 10% 낮추기 (${formatKg(curTm)} → '
-                          '${formatKg(WendlerProgram.reducedTm(curTm, AppSettings.roundStep))}kg)',
-                        ),
-                      )
-                    else
-                      Text('TM을 ${formatKg(reducedTo!)}kg으로 낮췄어요',
-                          style: TextStyle(
-                              color: cs.primary, fontWeight: FontWeight.w700)),
-                  ],
-                  if (tmChanges != null) ...[
-                    const SizedBox(height: 12),
-                    Text('🎉 사이클 완료! 종목별 TM',
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(color: cs.primary)),
-                    const SizedBox(height: 4),
-                    for (final c in tmChanges)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: Text(c.lift.koName)),
-                            Flexible(
-                              child: Text(
-                                c.decision == TmDecision.increase
-                                    ? '${formatKg(c.before)} → ${formatKg(c.after)}kg'
-                                    : '${formatKg(c.after)}kg ${c.decision.koLabel}',
-                                textAlign: TextAlign.end,
-                                style: TextStyle(
-                                  color: c.decision == TmDecision.increase
-                                      ? cs.primary
-                                      : cs.onSurfaceVariant,
-                                  fontWeight: c.decision == TmDecision.increase
-                                      ? FontWeight.w700
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                  const SizedBox(height: 8),
-                  Text('다음 운동: ${AppSettings.liftOrder[next.slot].koName} · '
-                      '${WendlerProgram.weekNames[next.week]}'),
-                ],
-              ),
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('확인'),
-              ),
-            ],
-          );
-        },
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      showDragHandle: true,
+      builder: (_) => _ResultSheet(
+        session: session,
+        prevBestE1rm: _prevBestE1rm,
+        tmChanges: tmChanges,
       ),
     );
+    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _onBack() async {
@@ -374,7 +339,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
   @override
   Widget build(BuildContext context) {
     final session = _session;
-    if (session == null) {
+    final page = _page;
+    if (session == null || page == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final theme = Theme.of(context);
@@ -391,18 +357,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
             icon: const Icon(Icons.close),
             onPressed: _onBack,
           ),
-          titleSpacing: 0,
-          title: Text(
-            '${session.lift.koName} · ${WendlerProgram.weekNames[session.week]}',
-            style: theme.textTheme.titleSmall
-                ?.copyWith(color: cs.onSurfaceVariant),
+          centerTitle: true,
+          title: Column(
+            children: [
+              Text(session.lift.koName,
+                  style: theme.textTheme.labelMedium
+                      ?.copyWith(color: cs.onSurfaceVariant)),
+              Text('${_idx + 1} / ${_sets.length}',
+                  style: theme.textTheme.titleMedium.num),
+            ],
           ),
           actions: [
-            Center(
-              child: Text('${session.doneCount}/${session.sets.length}',
-                  style: theme.textTheme.labelLarge.num
-                      ?.copyWith(color: cs.onSurfaceVariant)),
-            ),
             TextButton(
               onPressed: () => _finish(confirm: true),
               child: const Text('종료'),
@@ -420,58 +385,60 @@ class _TrainingScreenState extends State<TrainingScreen> {
             ),
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+        body: Column(
           children: [
-            _CurrentSetView(
-              set: _current,
-              reps: _reps,
-              onRepsChanged: (v) => setState(() => _reps = v),
-            ),
-            if (_restEnd != null) ...[
-              const SizedBox(height: 16),
-              _RestTimerCard(
-                remaining: _restRemaining,
-                total: _restTotal,
-                onAdd: () => _extendRest(30),
-                onSkip: () => setState(_stopRest),
-              ),
-            ],
-            const SizedBox(height: 24),
-            const SectionLabel('전체 세트'),
-            const SizedBox(height: 6),
-            Card(
-              child: Column(
-                children: [
-                  for (var i = 0; i < _sets.length; i++)
-                    _SetTile(
-                      set: _sets[i],
-                      current: i == _idx,
-                      onTap:
-                          i == _idx ? null : () => setState(() => _setIndex(i)),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: _restEnd == null
+                  ? const SizedBox(height: 12)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: _RestBadge(
+                        remaining: _restRemaining,
+                        total: _restTotal,
+                        onAdd: () => _extendRest(30),
+                        onEnd: () => setState(_stopRest),
+                      ),
                     ),
-                ],
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: page,
+                itemCount: _sets.length,
+                onPageChanged: (i) => setState(() => _setIndex(i)),
+                itemBuilder: (ctx, i) => AnimatedBuilder(
+                  animation: page,
+                  builder: (ctx, child) {
+                    final p = page.hasClients && page.position.haveDimensions
+                        ? page.page ?? _idx.toDouble()
+                        : _idx.toDouble();
+                    final d = (p - i).abs().clamp(0.0, 1.0);
+                    return Opacity(
+                      opacity: 1 - d * 0.65,
+                      child: Transform.scale(scale: 1 - d * 0.1, child: child),
+                    );
+                  },
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
+                    child: _SetCard(
+                      set: _sets[i],
+                      focused: i == _idx,
+                      reps: i == _idx ? _reps : null,
+                      onRepsChanged: (v) => setState(() => _reps = v),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
         bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Row(
-            children: [
-              OutlinedButton(
-                onPressed: _skipCurrent,
-                child: const Text('건너뛰기'),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _completeCurrent,
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(_current.done ? '다시 기록' : '세트 완료'),
-                ),
-              ),
-            ],
+          minimum: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          child: FilledButton.icon(
+            onPressed: _completeCurrent,
+            icon: const Icon(Icons.check_rounded),
+            label: Text(_current.done ? '다시 기록' : '완료하고 다음'),
           ),
         ),
       ),
@@ -479,111 +446,126 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 }
 
-class _CurrentSetView extends StatelessWidget {
-  const _CurrentSetView({
+/// 세트 하나 = 카드 하나
+class _SetCard extends StatelessWidget {
+  const _SetCard({
     required this.set,
+    required this.focused,
     required this.reps,
     required this.onRepsChanged,
   });
 
   final SetRecord set;
-  final int reps;
+  final bool focused;
+  final int? reps; // 현재 카드일 때만
   final ValueChanged<int> onRepsChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return Column(
-      children: [
-        SectionLabel(
-          set.amrap ? '${set.label} · 최소 ${set.targetReps}회 이상' : set.label,
-          color: set.amrap ? cs.primary : null,
-        ),
-        const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
+    final r = reps;
+    final showStepper = set.amrap && focused && r != null;
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: focused
+            ? BorderSide(color: cs.primary, width: 2)
+            : BorderSide(color: cs.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SectionLabel(set.label, color: set.amrap ? cs.primary : null),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
                 formatKg(set.weight),
                 style: theme.textTheme.displayLarge.num?.copyWith(
-                  fontSize: 76,
+                  fontSize: 80,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -2,
-                  height: 1.05,
+                  height: 1.0,
                 ),
               ),
-              Text(' kg',
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(color: cs.onSurfaceVariant)),
-            ],
-          ),
-        ),
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(
-                text: '× ${set.repsText}',
-                style: theme.textTheme.headlineSmall.num
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-            TextSpan(
-                text: '  ·  TM ${(set.percent * 100).round()}%',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: cs.onSurfaceVariant)),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        PlateView(weight: set.weight, bar: AppSettings.barWeight),
-        if (set.amrap) ...[
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _RoundButton(
-                icon: Icons.remove,
-                tooltip: '반복 수 줄이기',
-                onPressed: reps > 0 ? () => onRepsChanged(reps - 1) : null,
-              ),
-              SizedBox(
-                width: 110,
-                child: Column(
-                  children: [
-                    Text('$reps',
-                        style: theme.textTheme.displaySmall.num?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: reps < set.targetReps ? cs.error : null,
-                        )),
-                    Text(
-                      reps > 0
-                          ? 'e1RM ${formatKg(WendlerProgram.roundWeight(WendlerProgram.estimated1Rm(set.weight, reps), 0.5))}kg'
-                          : '반복 수',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              _RoundButton(
-                icon: Icons.add,
-                tooltip: '반복 수 늘리기',
-                onPressed: reps < 50 ? () => onRepsChanged(reps + 1) : null,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            reps < set.targetReps
-                ? '최소 ${set.targetReps}회에 못 미치면 이번 사이클 TM이 유지돼요'
-                : '바 속도가 떨어지거나 자세가 무너지면 멈추세요\n실패할 때까지 하지 않아요',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: reps < set.targetReps ? cs.error : cs.onSurfaceVariant,
             ),
-          ),
-        ],
+            Text('kg',
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            Text(
+              set.done
+                  ? '✓ × ${set.actualReps ?? set.targetReps}'
+                  : '× ${set.repsText}',
+              style: theme.textTheme.headlineMedium.num?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: set.done ? cs.primary : null,
+              ),
+            ),
+            const SizedBox(height: 16),
+            PlateView(
+                weight: set.weight,
+                bar: AppSettings.barWeight,
+                showCaption: false),
+            if (showStepper) ...[
+              const SizedBox(height: 16),
+              _RepsStepper(set: set, reps: r, onChanged: onRepsChanged),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RepsStepper extends StatelessWidget {
+  const _RepsStepper(
+      {required this.set, required this.reps, required this.onChanged});
+
+  final SetRecord set;
+  final int reps;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final under = reps < set.targetReps;
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _RoundButton(
+              icon: Icons.remove,
+              tooltip: '반복 수 줄이기',
+              onPressed: reps > 0 ? () => onChanged(reps - 1) : null,
+            ),
+            SizedBox(
+              width: 72,
+              child: Text('$reps',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineLarge.num?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: under ? cs.error : null,
+                  )),
+            ),
+            _RoundButton(
+              icon: Icons.add,
+              tooltip: '반복 수 늘리기',
+              onPressed: reps < 50 ? () => onChanged(reps + 1) : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          under ? '최소 ${set.targetReps}회 미달 · TM 유지' : '자세가 무너지기 전까지',
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: under ? cs.error : cs.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -603,143 +585,238 @@ class _RoundButton extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      iconSize: 28,
+      iconSize: 26,
       style: IconButton.styleFrom(
         backgroundColor: cs.surfaceContainerHigh,
         foregroundColor: cs.onSurface,
-        minimumSize: const Size(56, 56),
+        minimumSize: const Size(52, 52),
       ),
       icon: Icon(icon),
     );
   }
 }
 
-final _compact = TextButton.styleFrom(
-  visualDensity: VisualDensity.compact,
-  padding: const EdgeInsets.symmetric(horizontal: 8),
-  minimumSize: const Size(48, 40),
-);
-
-class _RestTimerCard extends StatelessWidget {
-  const _RestTimerCard({
+/// 카드 위 작은 휴식 배지
+class _RestBadge extends StatelessWidget {
+  const _RestBadge({
     required this.remaining,
     required this.total,
     required this.onAdd,
-    required this.onSkip,
+    required this.onEnd,
   });
 
   final int remaining;
   final int total;
   final VoidCallback onAdd;
-  final VoidCallback onSkip;
+  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final mm = (remaining ~/ 60).toString().padLeft(2, '0');
+    final mm = (remaining ~/ 60).toString();
     final ss = (remaining % 60).toString().padLeft(2, '0');
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: CircularProgressIndicator(
-                value: total == 0 ? 0 : remaining / total,
-                strokeWidth: 4,
-                strokeCap: StrokeCap.round,
-                backgroundColor: cs.outlineVariant,
-              ),
+    final compact = TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      minimumSize: const Size(48, 40),
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              value: total == 0 ? 0 : remaining / total,
+              strokeWidth: 3,
+              backgroundColor: cs.outlineVariant,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('휴식',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant)),
-                    Text('$mm:$ss',
-                        style: theme.textTheme.titleLarge.num
-                            ?.copyWith(fontWeight: FontWeight.w800)),
-                  ],
-                ),
-              ),
-            ),
-            TextButton(
-              style: _compact,
-              onPressed: onAdd,
-              child: const Text('+30초'),
-            ),
-            TextButton(
-              style: _compact,
-              onPressed: onSkip,
-              child: const Text('건너뛰기'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 10),
+          Text('휴식 ', style: theme.textTheme.bodyMedium),
+          Expanded(
+            child: Text('$mm:$ss',
+                style: theme.textTheme.titleMedium.num
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          TextButton(
+              style: compact, onPressed: onAdd, child: const Text('+30초')),
+          TextButton(style: compact, onPressed: onEnd, child: const Text('끝')),
+        ],
       ),
     );
   }
 }
 
-class _SetTile extends StatelessWidget {
-  const _SetTile({required this.set, required this.current, this.onTap});
+/// 운동 결과 바텀시트
+class _ResultSheet extends StatefulWidget {
+  const _ResultSheet({
+    required this.session,
+    required this.prevBestE1rm,
+    required this.tmChanges,
+  });
 
-  final SetRecord set;
-  final bool current;
-  final VoidCallback? onTap;
+  final SessionRecord session;
+  final double? prevBestE1rm;
+  final List<TmChange>? tmChanges;
+
+  @override
+  State<_ResultSheet> createState() => _ResultSheetState();
+}
+
+class _ResultSheetState extends State<_ResultSheet> {
+  double? _reducedTo;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final Color? fg = set.done
-        ? cs.onSurfaceVariant
-        : current
-            ? cs.primary
-            : null;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: current ? cs.primary.withValues(alpha: 0.10) : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              set.done
-                  ? Icons.check_circle
-                  : current
-                      ? Icons.play_circle_fill
-                      : Icons.circle_outlined,
-              size: 20,
-              color: set.done || current ? cs.primary : cs.outlineVariant,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(set.label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: fg,
-                    fontWeight: current ? FontWeight.w800 : null,
-                  )),
-            ),
-            Text(
-              '${formatKg(set.weight)}kg × '
-              '${set.done && set.actualReps != null ? set.actualReps : set.repsText}',
-              style: theme.textTheme.bodyMedium.num?.copyWith(
-                color: fg,
-                fontWeight: current ? FontWeight.w800 : null,
+    final s = widget.session;
+    final pr = s.prSet;
+    final e1rm = s.estimated1Rm;
+    final prev = widget.prevBestE1rm;
+    final isRecord = e1rm != null && (prev == null || e1rm > prev + 1e-9);
+    final missed =
+        pr != null && pr.done && (pr.actualReps ?? 0) < pr.targetReps;
+    final next = AppSettings.progress;
+    final curTm = AppSettings.tm(s.lift);
+    final volume = s.totalVolume;
+
+    Widget row(String label, Widget value) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: cs.onSurfaceVariant)),
               ),
-            ),
-          ],
+              value,
+            ],
+          ),
+        );
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${s.lift.koName} 완료 🏆',
+                  style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              if (pr != null && pr.done)
+                row(
+                  'PR',
+                  Text('${formatKg(pr.weight)} × ${pr.actualReps}',
+                      style: theme.textTheme.headlineSmall.num
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+              if (e1rm != null)
+                row(
+                  '추정 1RM',
+                  Text(
+                    '${formatKg(WendlerProgram.roundWeight(e1rm, 0.5))}kg'
+                    '${isRecord ? (prev == null ? ' · 첫 기록' : ' ▲ 신기록') : ''}',
+                    style: theme.textTheme.titleMedium.num?.copyWith(
+                      color: isRecord ? cs.primary : null,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              row(
+                '세트 · 볼륨',
+                Text(
+                  '${s.doneCount}/${s.sets.length} · '
+                  '${volume >= 1000 ? '${(volume / 1000).toStringAsFixed(1)}t' : '${formatKg(volume)}kg'}',
+                  style: theme.textTheme.titleSmall.num,
+                ),
+              ),
+              if (missed) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '최소 반복 수(${pr.targetReps}회) 미달 · 이번 사이클 TM은 오르지 않아요. '
+                  '크게 실패했다면 TM을 10% 낮춰 다시 쌓으세요.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: cs.error),
+                ),
+                const SizedBox(height: 8),
+                if (_reducedTo == null)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.trending_down),
+                    onPressed: () async {
+                      final v = await AppSettings.reduceTm(s.lift);
+                      if (mounted) setState(() => _reducedTo = v);
+                    },
+                    label: Text(
+                      'TM 10% 낮추기 (${formatKg(curTm)} → '
+                      '${formatKg(WendlerProgram.reducedTm(curTm, AppSettings.roundStep))}kg)',
+                    ),
+                  )
+                else
+                  Text('TM을 ${formatKg(_reducedTo!)}kg으로 낮췄어요',
+                      style: TextStyle(
+                          color: cs.primary, fontWeight: FontWeight.w700)),
+              ],
+              if (widget.tmChanges != null) ...[
+                const Divider(height: 28),
+                Text('🎉 사이클 완료 · 종목별 TM',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(color: cs.primary)),
+                const SizedBox(height: 4),
+                for (final c in widget.tmChanges!)
+                  row(
+                    c.lift.koName,
+                    Text(
+                      c.decision == TmDecision.increase
+                          ? '${formatKg(c.before)} → ${formatKg(c.after)}kg'
+                          : '${formatKg(c.after)}kg ${c.decision.koLabel}',
+                      style: TextStyle(
+                        color: c.decision == TmDecision.increase
+                            ? cs.primary
+                            : cs.onSurfaceVariant,
+                        fontWeight: c.decision == TmDecision.increase
+                            ? FontWeight.w700
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 12),
+              Text(
+                '다음 · ${AppSettings.liftOrder[next.slot].koName} '
+                '${WendlerProgram.weekNames[next.week]}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => BackupService.shareSession(s),
+                    icon: const Icon(Icons.ios_share),
+                    label: const Text('공유'),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('확인'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
