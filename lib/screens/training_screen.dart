@@ -10,6 +10,7 @@ import '../services/backup_service.dart';
 import '../services/rest_notifier.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/term_info.dart';
 import '../widgets/plate_view.dart';
 
 class TrainingScreen extends StatefulWidget {
@@ -580,10 +581,20 @@ class _RepsStepper extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        Text(
-          under ? '최소 ${set.targetReps}회 미달 · TM 유지' : '자세가 무너지기 전까지',
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: under ? cs.error : cs.onSurfaceVariant),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                under
+                    ? '최소 ${set.targetReps}회 미달 · TM 유지'
+                    : '자세가 무너지기 전까지',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: under ? cs.error : cs.onSurfaceVariant),
+              ),
+            ),
+            const InfoButton(Term.amrap, size: 16),
+          ],
         ),
       ],
     );

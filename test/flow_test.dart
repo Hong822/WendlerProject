@@ -265,9 +265,48 @@ void main() {
 
     await t.pumpWidget(app(const SettingsScreen()));
     await settle(t);
-    expect(find.text('1RM / 트레이닝 맥스(TM)'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('초기 설정 다시 하기'), 300);
+    expect(find.text('트레이닝 맥스(TM)'), findsOneWidget);
+    expect(find.text('데이터'), findsOneWidget);
+  });
+
+  testWidgets('설정: 카테고리 메뉴 → 세부 화면, ⓘ 용어 설명 팝업', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(app(const SettingsScreen()));
+    await settle(t);
+
+    // 첫 화면: TM 카드 + 메뉴 5개
+    expect(find.text('125 kg', findRichText: true), findsOneWidget); // 스쿼트 TM (140 × 0.9 → 125)
+    expect(find.text('1RM 140'), findsOneWidget);
+    for (final m in ['프로그램', '진행 상황', '트레이닝', '내 정보', '데이터']) {
+      expect(find.text(m), findsOneWidget);
+    }
+    expect(find.text('B.B.B · 디로딩 사용'), findsOneWidget);
+
+    // TM ⓘ → 설명 팝업
+    await t.tap(find.byTooltip('TM · 트레이닝 맥스 설명'));
+    await t.pumpAndSettle();
+    expect(find.text('Training Max'), findsOneWidget);
+    await t.tap(find.text('알겠어요'));
+    await t.pumpAndSettle();
+
+    // 프로그램 → 디로딩 끄기 → 돌아오면 요약 갱신
+    await t.tap(find.text('프로그램'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('보조 운동 설명'), findsOneWidget);
+    await t.tap(find.byType(Switch));
+    await settle(t);
+    expect(AppSettings.useDeload, isFalse);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('B.B.B · 디로딩 안 함'), findsOneWidget);
+
+    // 데이터 → 초기화 항목
+    await t.tap(find.text('데이터'));
+    await t.pumpAndSettle();
     expect(find.text('초기 설정 다시 하기'), findsOneWidget);
+    expect(find.text('기록 백업 내보내기'), findsOneWidget);
   });
 
   testWidgets('라이트 테마에서도 홈/트레이닝 렌더링 오류 없음', (t) async {

@@ -8,6 +8,7 @@ import '../data/workout_db.dart';
 import '../services/backup_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/term_info.dart';
 
 final _dateFmt = DateFormat('yyyy.MM.dd (E)', 'ko');
 final _shortDateFmt = DateFormat('MM.dd (E)', 'ko');
@@ -245,8 +246,11 @@ class _BestGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('종목별 최고 추정 1RM'),
-        const SizedBox(height: 8),
+        const Row(children: [
+          SectionLabel('종목별 최고 추정 1RM'),
+          InfoButton(Term.e1rm, size: 16),
+        ]),
+        const SizedBox(height: 4),
         Row(children: [
           tile(Lift.squat),
           const SizedBox(width: 8),
@@ -284,8 +288,10 @@ class _E1rmChartCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('추정 1RM'),
-            const SizedBox(height: 2),
+            const Row(children: [
+              SectionLabel('추정 1RM'),
+              InfoButton(Term.e1rm, size: 16),
+            ]),
             Text.rich(TextSpan(children: [
               TextSpan(
                 text: latest == null ? '-' : _kg(latest),
