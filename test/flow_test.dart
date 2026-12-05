@@ -23,6 +23,18 @@ Future<void> settle(WidgetTester t) async {
   }
 }
 
+/// 보조 운동 카드에서 '운동 마치기' → (남은 세트 확인) → 결과 시트
+Future<void> finishWorkout(WidgetTester t) async {
+  await t.tap(find.text('운동 마치기'));
+  await settle(t);
+  final confirm = find.descendant(
+      of: find.byType(AlertDialog), matching: find.text('종료'));
+  if (confirm.evaluate().isNotEmpty) {
+    await t.tap(confirm);
+    await settle(t);
+  }
+}
+
 void main() {
   setUpAll(() async {
     sqfliteFfiInit();
@@ -88,10 +100,16 @@ void main() {
     await t.tap(find.text('완료하고 다음'));
     await settle(t);
 
-    // 체크포인트 시트 → 운동 종료
+    // 체크포인트 시트 → 마무리(보조 운동 카드)
     expect(find.text('조커 세트 진행'), findsOneWidget);
-    await t.tap(find.text('오늘 운동 종료'));
+    await t.tap(find.text('마무리 · 보조 운동으로'));
     await settle(t);
+    expect(find.text('마무리 · 보조 운동'), findsOneWidget);
+    expect(find.text('15 / 15'), findsOneWidget);
+    await t.tap(find.text('밀기'));
+    await t.tap(find.text('당기기'));
+    await settle(t);
+    await finishWorkout(t);
     expect(find.text('스쿼트 완료 🏆'), findsOneWidget);
     expect(find.text('107.5 × 8'), findsOneWidget);
     expect(find.textContaining('첫 기록'), findsOneWidget);
@@ -104,6 +122,7 @@ void main() {
 
     final done = await t.runAsync(WorkoutDb.listFinishedSessions);
     expect(done!.single.prSet!.actualReps, 8);
+    expect(done.single.assistanceDone, {0, 1});
   });
 
   testWidgets('중간에 나가면 이어하기 카드가 보인다', (t) async {
@@ -142,8 +161,9 @@ void main() {
     expect(find.text('최소 5회 미달 · TM 유지'), findsOneWidget);
     await t.tap(find.text('완료하고 다음'));
     await settle(t);
-    await t.tap(find.text('오늘 운동 종료'));
+    await t.tap(find.text('마무리 · 보조 운동으로'));
     await settle(t);
+    await finishWorkout(t);
 
     expect(find.textContaining('최소 반복 수(5회) 미달'), findsOneWidget);
     await t.tap(find.text('TM 10% 낮추기 (125 → 112.5kg)'));
@@ -162,18 +182,18 @@ void main() {
     await settle(t);
     await t.tap(find.text('완료하고 다음'));
     await settle(t);
-    expect(find.text('2 / 14'), findsOneWidget);
+    expect(find.text('2 / 15'), findsOneWidget);
     expect(find.text('워밍업 1세트 완료'), findsOneWidget);
     await t.tap(find.text('되돌리기'));
     await settle(t);
-    expect(find.text('1 / 14'), findsOneWidget);
+    expect(find.text('1 / 15'), findsOneWidget);
     var s = await t.runAsync(WorkoutDb.getActiveSession);
     expect(s!.doneCount, 0);
 
     // 스와이프로 다음 카드 보기 → 기록되지 않음
     await t.drag(find.byType(PageView), const Offset(-160, 0));
     await settle(t);
-    expect(find.text('2 / 14'), findsOneWidget);
+    expect(find.text('2 / 15'), findsOneWidget);
     s = await t.runAsync(WorkoutDb.getActiveSession);
     expect(s!.doneCount, 0);
   });
@@ -196,7 +216,7 @@ void main() {
     await t.pumpWidget(app(TrainingScreen(sessionId: s!.id!)));
     await settle(t);
     expect(find.text('+30초'), findsOneWidget);
-    expect(find.text('2 / 14'), findsOneWidget);
+    expect(find.text('2 / 15'), findsOneWidget);
 
     // 휴식을 끝내면 저장된 상태도 지워짐
     await t.tap(find.text('끝'));
@@ -294,13 +314,20 @@ void main() {
     // 프로그램 → 디로딩 끄기 → 돌아오면 요약 갱신
     await t.tap(find.text('프로그램'));
     await t.pumpAndSettle();
-    expect(find.byTooltip('보조 운동 설명'), findsOneWidget);
-    await t.tap(find.byType(Switch));
+    expect(find.byTooltip('보조 세트 설명'), findsOneWidget);
+    await t.tap(find.widgetWithText(SwitchListTile, '디로딩 주'));
     await settle(t);
     expect(AppSettings.useDeload, isFalse);
+    // 종목별 보조 세트
+    await t.tap(find.text('벤치 프레스'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('F.S.L  ·'));
+    await settle(t);
+    expect(AppSettings.supplementalFor(Lift.bench), Supplemental.fsl);
+    expect(AppSettings.supplementalFor(Lift.squat), Supplemental.bbb);
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.text('B.B.B · 디로딩 안 함'), findsOneWidget);
+    expect(find.text('종목별 보조 세트 · 디로딩 안 함'), findsOneWidget);
 
     // 데이터 → 초기화 항목
     await t.tap(find.text('데이터'));

@@ -51,7 +51,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.assignment_outlined,
                   title: '프로그램',
                   summary:
-                      '${AppSettings.supplemental.id} · 디로딩 ${AppSettings.useDeload ? '사용' : '안 함'}',
+                      '${_suppSummary()} · 디로딩 ${AppSettings.useDeload ? '사용' : '안 함'}',
                   onTap: () => _open('프로그램', _programPage),
                 ),
                 _MenuTile(
@@ -91,22 +91,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // ------------------------------------------------------------ 프로그램
   static List<Widget> _programPage(BuildContext context, _Refresh update) => [
+        const _InfoLabel([('보조 세트', Term.supplemental)]),
         _Group(children: [
-          ListTile(
-            title: const LabelWithInfo('보조 운동', Term.supplemental),
-            subtitle: Text(AppSettings.supplemental.description),
-            trailing: _Value(AppSettings.supplemental.id),
-            onTap: () async {
-              final v = await showChoiceDialog<Supplemental>(context,
-                  title: '보조 운동',
-                  current: AppSettings.supplemental,
-                  options: [
-                    for (final s in Supplemental.values)
-                      (s, '${s.id}  ·  ${s.description}')
-                  ]);
-              if (v != null) update(() => AppSettings.setSupplemental(v));
-            },
-          ),
+          for (final l in Lift.values)
+            ListTile(
+              title: Text(l.koName),
+              subtitle: Text(AppSettings.supplementalFor(l).description),
+              trailing: _Value(AppSettings.supplementalFor(l).id),
+              onTap: () async {
+                final v = await showChoiceDialog<Supplemental>(context,
+                    title: '${l.koName} 보조 세트',
+                    current: AppSettings.supplementalFor(l),
+                    options: [
+                      for (final s in Supplemental.values)
+                        (s, '${s.id}  ·  ${s.description}')
+                    ]);
+                if (v != null) {
+                  update(() => AppSettings.setSupplementalFor(l, v));
+                }
+              },
+            ),
+        ]),
+        const SizedBox(height: 12),
+        _Group(children: [
           SwitchListTile(
             title: const LabelWithInfo('디로딩 주', Term.deload),
             subtitle: Text(AppSettings.useDeload
@@ -131,6 +138,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onTap: () => update(() => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const _LiftOrderScreen()))),
           ),
+        ]),
+        const _InfoLabel([('보조 운동', Term.assistance)]),
+        _Group(children: [
+          SwitchListTile(
+            title: const Text('마무리 체크리스트'),
+            subtitle: const Text('운동 마지막에 체크 카드 표시'),
+            value: AppSettings.useAssistance,
+            onChanged: (v) => update(() => AppSettings.setUseAssistance(v)),
+          ),
+          if (AppSettings.useAssistance)
+            for (var i = 0; i < AppSettings.assistanceCategories.length; i++)
+              ListTile(
+                title: Text(AppSettings.assistanceCategories[i]),
+                subtitle: Text(AppSettings.assistanceNames[i]),
+                trailing: const Icon(Icons.edit_outlined, size: 20),
+                onTap: () async {
+                  final v = await _showTextDialog(context,
+                      title: '${AppSettings.assistanceCategories[i]} 운동',
+                      initial: AppSettings.assistanceNames[i]);
+                  if (v != null) {
+                    update(() => AppSettings.setAssistanceName(i, v));
+                  }
+                },
+              ),
         ]),
         const _GroupLabel('무게 계산'),
         _Group(children: [
@@ -375,6 +406,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!ok) return;
     await BackupService.restore(json);
     messenger.showSnackBar(const SnackBar(content: Text('백업을 가져왔어요')));
+  }
+
+  static Future<String?> _showTextDialog(BuildContext context,
+      {required String title, required String initial}) {
+    final c = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLength: 40,
+          decoration: const InputDecoration(hintText: '예) 딥스, 푸시업'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, c.text),
+              child: const Text('저장')),
+        ],
+      ),
+    );
+  }
+
+  /// 모두 같으면 "B.B.B", 다르면 "종목별 보조 세트"
+  static String _suppSummary() {
+    final ids = {for (final l in Lift.values) AppSettings.supplementalFor(l).id};
+    return ids.length == 1 ? ids.first : '종목별 보조 세트';
   }
 
   static String _formatSec(int s) =>

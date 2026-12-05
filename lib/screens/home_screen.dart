@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _plan = WendlerProgram.buildSession(
       tm: _tm,
       week: _progress.week,
-      supplemental: AppSettings.supplemental,
+      supplemental: AppSettings.supplementalFor(_lift),
       step: AppSettings.roundStep,
     );
     final lastPr = await WorkoutDb.lastPr(_lift, _progress.week,
@@ -104,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
         cycle: _progress.cycle,
         week: _progress.week,
         tm: _tm,
-        supplemental: AppSettings.supplemental,
+        supplemental: AppSettings.supplementalFor(_lift),
         bodyweight: AppSettings.bodyweight,
         planned: _plan,
       );
@@ -219,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _PlanSummaryCard(
               plan: _plan,
               tm: _tm,
-              supplemental: AppSettings.supplemental,
+              supplemental: AppSettings.supplementalFor(_lift),
             ),
             if (hint != null) ...[
               const SizedBox(height: 12),

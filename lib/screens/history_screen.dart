@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../core/wendler.dart';
+import '../data/app_settings.dart';
 import '../data/workout_db.dart';
 import '../services/backup_service.dart';
 import '../theme/app_theme.dart';
@@ -526,6 +527,29 @@ class SessionDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (s.assistanceDone.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            const SectionLabel('보조 운동'),
+            const SizedBox(height: 6),
+            Card(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final i in s.assistanceDone.toList()..sort())
+                      if (i < AppSettings.assistanceCategories.length)
+                        Chip(
+                          avatar: Icon(Icons.check, size: 16, color: cs.primary),
+                          label: Text(AppSettings.assistanceCategories[i]),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

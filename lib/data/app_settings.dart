@@ -33,6 +33,8 @@ class AppSettings {
   static const _kRestState = 'REST_STATE';
   static const _kBarWeight = 'BAR_WEIGHT';
   static const _kUseDeload = 'USE_DELOAD';
+  static const _kUseAssist = 'USE_ASSISTANCE';
+  static const _kAssistNames = 'ASSISTANCE_NAMES';
   static String _tmKey(Lift l) => 'TM_${l.id}';
 
   static double _parseDouble(String? s, double def) =>
@@ -86,10 +88,28 @@ class AppSettings {
   static Future<void> setRoundStep(double v) => _p.setDouble(_kRoundStep, v);
 
   // ---- program
+  /// 기본 보조 세트 (종목별 설정이 없을 때)
   static Supplemental get supplemental =>
       Supplemental.fromId(_p.getString(_kProgram) ?? 'F.S.L');
-  static Future<void> setSupplemental(Supplemental s) =>
-      _p.setString(_kProgram, s.id);
+
+  /// 모든 종목을 [s]로 (종목별 설정 초기화)
+  static Future<void> setSupplemental(Supplemental s) async {
+    await _p.setString(_kProgram, s.id);
+    for (final l in Lift.values) {
+      await _p.remove(_suppKey(l));
+    }
+  }
+
+  static String _suppKey(Lift l) => 'PROGRAM_${l.id}';
+
+  /// 종목별 보조 세트
+  static Supplemental supplementalFor(Lift l) {
+    final id = _p.getString(_suppKey(l));
+    return id == null ? supplemental : Supplemental.fromId(id);
+  }
+
+  static Future<void> setSupplementalFor(Lift l, Supplemental s) =>
+      _p.setString(_suppKey(l), s.id);
 
   static List<String> get liftOrderRaw => _p.getStringList(_kOrder) ?? [];
 
@@ -155,6 +175,27 @@ class AppSettings {
   static bool get useDeload => _p.getBool(_kUseDeload) ?? true;
   static Future<void> setUseDeload(bool v) => _p.setBool(_kUseDeload, v);
   static int get weeksPerCycle => useDeload ? 4 : 3;
+
+  // ---- assistance (마무리 보조 운동 체크리스트)
+  static const assistanceCategories = ['밀기', '당기기', '한 다리 · 코어'];
+  static const _assistDefaults = ['딥스, 푸시업', '턱걸이, 로우', '런지, 행잉 레그레이즈'];
+
+  static bool get useAssistance => _p.getBool(_kUseAssist) ?? true;
+  static Future<void> setUseAssistance(bool v) => _p.setBool(_kUseAssist, v);
+
+  /// 분류별로 내가 하는 운동 이름
+  static List<String> get assistanceNames {
+    final v = _p.getStringList(_kAssistNames);
+    return v != null && v.length == assistanceCategories.length
+        ? v
+        : _assistDefaults;
+  }
+
+  static Future<void> setAssistanceName(int i, String name) {
+    final list = [...assistanceNames];
+    list[i] = name.trim().isEmpty ? _assistDefaults[i] : name.trim();
+    return _p.setStringList(_kAssistNames, list);
+  }
 
   // ---- training
   static int get restSeconds => _p.getInt(_kRestSec) ?? 120;
