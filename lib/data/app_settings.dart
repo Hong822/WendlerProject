@@ -31,6 +31,7 @@ class AppSettings {
   static const _kSlot = 'PROGRESS_SLOT';
   static const _kRestSec = 'REST_SECONDS';
   static const _kBarWeight = 'BAR_WEIGHT';
+  static const _kUseDeload = 'USE_DELOAD';
   static String _tmKey(Lift l) => 'TM_${l.id}';
 
   static double _parseDouble(String? s, double def) =>
@@ -122,7 +123,7 @@ class AppSettings {
   /// 그 결과를 반환한다. 사이클이 끝나지 않았으면 null.
   static Future<List<TmChange>?> advanceProgress() async {
     final cur = progress;
-    final r = cur.advance();
+    final r = cur.advance(weeksPerCycle: weeksPerCycle);
     List<TmChange>? changes;
     if (r.cycleCompleted) {
       final results = await WorkoutDb.prResultsForCycle(cur.cycle);
@@ -147,6 +148,12 @@ class AppSettings {
     await setTm(l, v);
     return v;
   }
+
+  // ---- deload
+  /// 4주차 디로딩 사용 여부. 끄면 3주 웨이브로 사이클이 끝난다.
+  static bool get useDeload => _p.getBool(_kUseDeload) ?? true;
+  static Future<void> setUseDeload(bool v) => _p.setBool(_kUseDeload, v);
+  static int get weeksPerCycle => useDeload ? 4 : 3;
 
   // ---- training
   static int get restSeconds => _p.getInt(_kRestSec) ?? 120;

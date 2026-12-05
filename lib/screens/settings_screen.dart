@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../core/wendler.dart';
 import '../data/app_settings.dart';
 import '../data/workout_db.dart';
+import '../services/backup_service.dart';
 import 'onboarding_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogs.dart';
@@ -123,6 +124,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               setState(() {});
             },
           ),
+          SwitchListTile(
+            title: const Text('디로딩 주 사용'),
+            subtitle: Text(AppSettings.useDeload
+                ? '4주차는 디로딩 (40/50/60% × 5)'
+                : '디로딩 없이 3주마다 사이클 종료'),
+            value: AppSettings.useDeload,
+            onChanged: (v) => _update(() async {
+              await AppSettings.setUseDeload(v);
+              // 디로딩을 끄는 시점에 4주차였다면 다음 사이클 1주차로
+              final p = AppSettings.progress;
+              if (!v && p.week >= 3) {
+                await AppSettings.setProgress(
+                    Progress(cycle: p.cycle + 1, week: 0, slot: 0));
+              }
+            }),
+          ),
           const _Section('진행 상황'),
           ListTile(
             title: Text(
@@ -138,7 +155,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: '주차 선택',
                   current: progress.week,
                   options: [
-                    for (var i = 0; i < 4; i++) (i, WendlerProgram.weekNames[i])
+                    for (var i = 0; i < AppSettings.weeksPerCycle; i++)
+                      (i, WendlerProgram.weekNames[i])
                   ]);
               if (v != null) {
                 _update(() => AppSettings.setProgress(
@@ -198,6 +216,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const _Section('데이터'),
           ListTile(
+            leading: const Icon(Icons.upload_file_outlined),
+            title: const Text('기록 백업 내보내기'),
+            subtitle: const Text('설정과 모든 기록을 JSON 파일로 저장·공유'),
+            onTap: () async {
+              try {
+                await BackupService.exportBackup();
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text('내보내기에 실패했어요: $e')));
+                }
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: const Text('백업 가져오기'),
+            subtitle: const Text('백업 파일로 설정과 기록을 교체'),
+            onTap: () => _importBackup(context),
+          ),
+          ListTile(
             leading: const Icon(Icons.delete_sweep_outlined),
             title: const Text('운동 기록 전체 삭제'),
             onTap: () async {
@@ -239,6 +278,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _importBackup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? json;
+    try {
+      json = await BackupService.pickBackupFile();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('파일을 열 수 없어요: $e')));
+      return;
+    }
+    if (json == null || !context.mounted) return;
+    final err = BackupService.validate(json);
+    if (err != null) {
+      messenger.showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    final ok = await showConfirmDialog(
+      context,
+      title: '백업 가져오기',
+      message: '현재 설정과 모든 운동 기록이 백업 내용으로 바뀝니다. 되돌릴 수 없어요.',
+      confirmLabel: '가져오기',
+      destructive: true,
+    );
+    if (!ok) return;
+    await BackupService.restore(json);
+    if (!mounted) return;
+    setState(() {});
+    messenger.showSnackBar(const SnackBar(content: Text('백업을 가져왔어요')));
   }
 
   static String _formatSec(int s) =>

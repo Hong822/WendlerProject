@@ -325,6 +325,57 @@ class WorkoutDb {
     return result;
   }
 
+  /// 같은 종목·같은 주차의 가장 최근(이번 사이클 이전) PR 세트 기록
+  static Future<SetRecord?> lastPr(Lift lift, int week,
+      {required int beforeCycle}) async {
+    final rows = await db.rawQuery('''
+      SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
+      WHERE s.lift = ? AND s.week = ? AND s.cycle < ? AND s.status = ?
+        AND st.kind = ? AND st.done = 1 AND st.actualReps IS NOT NULL
+      ORDER BY s.cycle DESC, s.startedAt DESC LIMIT 1
+    ''',
+        [lift.id, week, beforeCycle, SessionStatus.done.name, SetKind.pr.name]);
+    return rows.isEmpty ? null : SetRecord.fromMap(rows.first);
+  }
+
+  /// 종목의 최고 추정 1RM (PR 세트 기준). 기록 없으면 null.
+  static Future<double?> bestE1rm(Lift lift) async {
+    final rows = await db.rawQuery('''
+      SELECT st.weight AS w, st.actualReps AS r
+      FROM sets st JOIN sessions s ON st.sessionId = s.id
+      WHERE s.lift = ? AND s.status = ? AND st.kind = ?
+        AND st.done = 1 AND st.actualReps > 0
+    ''', [lift.id, SessionStatus.done.name, SetKind.pr.name]);
+    double? best;
+    for (final r in rows) {
+      final e = WendlerProgram.estimated1Rm(
+          (r['w'] as num).toDouble(), r['r'] as int);
+      if (best == null || e > best) best = e;
+    }
+    return best;
+  }
+
+  /// 백업용: 전체 테이블 원본 행
+  static Future<Map<String, List<Map<String, Object?>>>> dumpAll() async => {
+        'sessions': await db.query('sessions', orderBy: 'id'),
+        'sets': await db.query('sets', orderBy: 'id'),
+      };
+
+  /// 백업 복원: 기존 기록을 모두 지우고 [sessions]/[sets] 행으로 교체
+  static Future<void> restoreAll(List<Map<String, Object?>> sessions,
+      List<Map<String, Object?>> sets) async {
+    await db.transaction((txn) async {
+      await txn.delete('sets');
+      await txn.delete('sessions');
+      for (final r in sessions) {
+        await txn.insert('sessions', r);
+      }
+      for (final r in sets) {
+        await txn.insert('sets', r);
+      }
+    });
+  }
+
   static Future<void> updateSet(SetRecord s) =>
       db.update('sets', s.toMap(), where: 'id = ?', whereArgs: [s.id]);
 

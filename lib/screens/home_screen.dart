@@ -26,6 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
   late Lift _lift;
   late double _tm;
   late List<PlannedSet> _plan;
+  SetRecord? _lastPr; // 지난 사이클 같은 주차 PR
+  double? _bestE1rm;
 
   @override
   void initState() {
@@ -45,9 +47,14 @@ class _HomeScreenState extends State<HomeScreen> {
       supplemental: AppSettings.supplemental,
       step: AppSettings.roundStep,
     );
+    final lastPr = await WorkoutDb.lastPr(_lift, _progress.week,
+        beforeCycle: _progress.cycle);
+    final best = await WorkoutDb.bestE1rm(_lift);
     if (!mounted) return;
     setState(() {
       _active = active;
+      _lastPr = lastPr;
+      _bestE1rm = best;
       _loading = false;
     });
   }
@@ -59,6 +66,20 @@ class _HomeScreenState extends State<HomeScreen> {
       slot: _order.indexOf(lift),
     ));
     await _reload();
+  }
+
+  Future<void> _pickLift() async {
+    if (_active != null) return;
+    final v = await showChoiceDialog<Lift>(
+      context,
+      title: '오늘 할 종목',
+      current: _lift,
+      options: [
+        for (var i = 0; i < _order.length; i++)
+          (_order[i], '${_order[i].koName}${i < _progress.slot ? '  ✓' : ''}'),
+      ],
+    );
+    if (v != null && v != _lift) await _selectLift(v);
   }
 
   Future<void> _startNew() async {
@@ -131,12 +152,28 @@ class _HomeScreenState extends State<HomeScreen> {
     await _reload();
   }
 
+  String? get _recordHint {
+    final last = _lastPr;
+    final pr = _plan.where((s) => s.kind == SetKind.pr).firstOrNull;
+    final parts = <String>[];
+    if (last != null) {
+      parts.add('지난 사이클 PR · ${formatKg(last.weight)}kg × ${last.actualReps}');
+    }
+    final best = _bestE1rm;
+    if (pr != null && best != null) {
+      final r = WendlerProgram.repsToBeat(pr.weight, best);
+      if (r != null) parts.add('$r회면 신기록');
+    }
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final theme = Theme.of(context);
+    final hint = _recordHint;
     return Scaffold(
       appBar: AppBar(
         title: Text('5/3/1',
@@ -161,8 +198,13 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-            _ProgressCard(progress: _progress, order: _order),
-            const SizedBox(height: 16),
+            _TodayCard(
+              progress: _progress,
+              lift: _lift,
+              liftsPerWeek: _order.length,
+              onChangeLift: _active == null ? _pickLift : null,
+            ),
+            const SizedBox(height: 12),
             if (_active != null) ...[
               _ActiveSessionCard(
                 session: _active!,
@@ -170,31 +212,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 onRestart: _restartActive,
                 onDiscard: _discardActive,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
             ],
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final l in _order) ...[
-                    ChoiceChip(
-                      label: Text(l.koName),
-                      selected: l == _lift,
-                      onSelected:
-                          _active != null ? null : (_) => _selectLift(l),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _PlanCard(
-              lift: _lift,
-              tm: _tm,
+            _PlanSummaryCard(
               plan: _plan,
+              tm: _tm,
               supplemental: AppSettings.supplemental,
             ),
+            if (hint != null) ...[
+              const SizedBox(height: 12),
+              Text(hint,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
           ],
         ),
       ),
@@ -205,56 +236,77 @@ class _HomeScreenState extends State<HomeScreen> {
               child: FilledButton.icon(
                 onPressed: _startNew,
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: Text('${_lift.koName} 시작'),
+                label: const Text('시작'),
               ),
             ),
     );
   }
 }
 
-class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.progress, required this.order});
+/// 이번 주 진행 링 + 오늘 종목
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({
+    required this.progress,
+    required this.lift,
+    required this.liftsPerWeek,
+    required this.onChangeLift,
+  });
 
   final Progress progress;
-  final List<Lift> order;
+  final Lift lift;
+  final int liftsPerWeek;
+  final VoidCallback? onChangeLift;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final done = progress.slot;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionLabel('사이클 ${progress.cycle}'),
-            const SizedBox(height: 2),
-            Text(WendlerProgram.weekNames[progress.week],
-                style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 12),
-            SegmentBar(
-              count: WendlerProgram.weeksPerCycle,
-              done: progress.week,
-              currentFraction: (progress.slot + 0.5) / order.length,
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 14,
-              runSpacing: 4,
-              children: [
-                for (var i = 0; i < order.length; i++)
-                  Text(
-                    '${i < progress.slot ? '✓' : '○'} ${order[i].koName}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color:
-                          i < progress.slot ? cs.primary : cs.onSurfaceVariant,
-                      fontWeight: i < progress.slot ? FontWeight.w700 : null,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onChangeLift,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 56,
+                height: 56,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: done / liftsPerWeek,
+                        strokeWidth: 6,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: cs.outlineVariant,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                    Text('$done/$liftsPerWeek',
+                        style: theme.textTheme.labelMedium.num
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionLabel(
+                        '사이클 ${progress.cycle} · ${WendlerProgram.weekNames[progress.week]}'),
+                    const SizedBox(height: 2),
+                    Text('오늘은 ${lift.koName}',
+                        style: theme.textTheme.titleLarge),
+                  ],
+                ),
+              ),
+              if (onChangeLift != null)
+                Icon(Icons.swap_horiz, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );
@@ -288,16 +340,18 @@ class _ActiveSessionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionLabel('진행 중', color: cs.primary),
-            const SizedBox(height: 2),
-            Text(session.lift.koName, style: theme.textTheme.titleLarge),
-            Text(
-              '${WendlerProgram.weekNames[session.week]} · '
-              '${session.doneCount}/${session.sets.length} 세트 완료',
-              style: theme.textTheme.bodyMedium.num
-                  ?.copyWith(color: cs.onSurfaceVariant),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('${session.lift.koName} 진행 중',
+                      style: theme.textTheme.titleMedium),
+                ),
+                Text('${session.doneCount}/${session.sets.length}',
+                    style: theme.textTheme.titleMedium.num
+                        ?.copyWith(color: cs.primary)),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             LinearProgressIndicator(
               value: session.doneCount / session.sets.length,
               minHeight: 6,
@@ -331,119 +385,106 @@ class _ActiveSessionCard extends StatelessWidget {
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.lift,
-    required this.tm,
+/// 세트 구성을 그룹별 한 줄로 요약
+class _PlanSummaryCard extends StatelessWidget {
+  const _PlanSummaryCard({
     required this.plan,
+    required this.tm,
     required this.supplemental,
   });
 
-  final Lift lift;
-  final double tm;
   final List<PlannedSet> plan;
+  final double tm;
   final Supplemental supplemental;
+
+  /// 같은 그룹 세트들을 짧은 문장으로: "50 → 75kg · 3세트", "80 · 92.5kg × 5"
+  static String summarize(List<PlannedSet> sets) {
+    if (sets.length == 1) {
+      final s = sets.first;
+      return '${formatKg(s.weight)}kg × ${s.reps}${s.amrap ? '+' : ''}';
+    }
+    final sameWeight = sets.every((s) => s.weight == sets.first.weight);
+    final sameReps = sets.every((s) => s.reps == sets.first.reps);
+    if (sameWeight) {
+      return '${formatKg(sets.first.weight)}kg  ${sets.length}×${sets.first.reps}';
+    }
+    if (sets.length > 2) {
+      return '${formatKg(sets.first.weight)} → ${formatKg(sets.last.weight)}kg'
+          '${sameReps ? ' × ${sets.first.reps}' : ''} · ${sets.length}세트';
+    }
+    if (sameReps) {
+      return '${sets.map((s) => formatKg(s.weight)).join(' · ')}kg × ${sets.first.reps}';
+    }
+    return sets.map((s) => '${formatKg(s.weight)}×${s.reps}').join(' · ');
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    if (tm <= 0) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text('1RM이 입력되지 않았어요. 설정에서 입력해 주세요.',
+              style: TextStyle(color: cs.error)),
+        ),
+      );
+    }
     final groups = <SetKind, List<PlannedSet>>{};
     for (final s in plan) {
       groups.putIfAbsent(s.kind, () => []).add(s);
     }
-    final supp = groups[SetKind.supplemental];
+    final rows = <Widget>[];
+    groups.forEach((kind, sets) {
+      final isPr = kind == SetKind.pr;
+      final isJoker = kind == SetKind.joker;
+      final label = switch (kind) {
+        SetKind.supplemental => supplemental.id,
+        SetKind.joker => '조커',
+        _ => kind.koName,
+      };
+      rows.add(Opacity(
+        opacity: isJoker ? 0.6 : 1,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: isPr ? 14 : 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 64,
+                child: Text(label,
+                    style: isPr
+                        ? theme.textTheme.titleSmall?.copyWith(
+                            color: cs.primary, fontWeight: FontWeight.w900)
+                        : theme.textTheme.bodyMedium
+                            ?.copyWith(color: cs.onSurfaceVariant)),
+              ),
+              Expanded(
+                child: Text(
+                  isJoker ? '선택' : summarize(sets),
+                  textAlign: TextAlign.end,
+                  style: isPr
+                      ? theme.textTheme.titleLarge.num?.copyWith(
+                          color: cs.primary, fontWeight: FontWeight.w800)
+                      : theme.textTheme.bodyLarge.num,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ));
+    });
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(
-                  child: Text(lift.koName, style: theme.textTheme.titleLarge),
-                ),
-                Text('TM ${formatKg(tm)}kg',
-                    style: theme.textTheme.labelLarge.num?.copyWith(
-                        color: cs.primary, fontWeight: FontWeight.w800)),
-              ],
-            ),
-            if (tm <= 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('1RM이 입력되지 않았어요. 설정에서 입력해 주세요.',
-                    style: TextStyle(color: cs.error)),
-              ),
-            for (final entry in groups.entries)
-              if (entry.key != SetKind.supplemental) ...[
-                const SizedBox(height: 14),
-                SectionLabel(
-                    entry.key == SetKind.joker ? '조커 (선택)' : entry.key.koName),
-                const SizedBox(height: 2),
-                for (var i = 0; i < entry.value.length; i++)
-                  _SetRow(
-                    set: entry.value[i],
-                    last: i == entry.value.length - 1,
-                  ),
-              ],
-            if (supp != null) ...[
-              const SizedBox(height: 14),
-              SectionLabel('보조 · ${supplemental.id}'),
-              const SizedBox(height: 2),
-              _SetRow(set: supp.first, last: true, setCount: supp.length),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              rows[i],
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SetRow extends StatelessWidget {
-  const _SetRow({required this.set, required this.last, this.setCount});
-
-  final PlannedSet set;
-  final bool last;
-  final int? setCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final hi = set.amrap;
-    final color = hi ? cs.primary : null;
-    final style = theme.textTheme.bodyLarge.num?.copyWith(
-      color: color,
-      fontWeight: hi ? FontWeight.w800 : null,
-    );
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: last
-            ? null
-            : Border(
-                bottom: BorderSide(
-                    color: cs.outlineVariant.withValues(alpha: 0.6))),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 52,
-            child: Text('${(set.percent * 100).round()}%',
-                style: theme.textTheme.bodySmall.num
-                    ?.copyWith(color: color ?? cs.onSurfaceVariant)),
-          ),
-          Expanded(child: Text('${formatKg(set.weight)} kg', style: style)),
-          Text(
-            setCount != null
-                ? '$setCount × ${set.reps}'
-                : (hi ? '× ${set.reps}+' : '× ${set.reps}'),
-            style: style,
-          ),
-        ],
       ),
     );
   }

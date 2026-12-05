@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가독성 개선 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --page:#ECEEF2; --ink:#1B1F27; --muted:#5C6370; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--page); color:var(--ink); font-family:'Noto Sans KR',system-ui,sans-serif; padding:32px 16px 64px; }
+  h1 { font-size:26px; font-weight:900; text-align:center; }
+  .lead { text-align:center; color:var(--muted); margin:8px auto 36px; font-size:14px; max-width:760px; line-height:1.6; }
+  section { max-width:1600px; margin:0 auto 64px; }
+  .head { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .head h2 { font-size:22px; font-weight:900; }
+  .tag { font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; background:#1B1F27; color:#fff; }
+  .tag.rec { background:#D4FF3A; color:#111; } .tag.now { background:#9AA1AD; }
+  .desc { color:var(--muted); font-size:14px; margin-bottom:6px; max-width:920px; line-height:1.6; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+  .chips span { font-size:12px; background:#fff; border:1px solid #D8DCE3; border-radius:6px; padding:3px 8px; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
+  .shot { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .shot > b { font-size:13px; color:var(--muted); font-weight:500; }
+  .shot > i { font-size:12px; color:#8a6; font-style:normal; font-weight:700; }
+  .phone { width:300px; height:620px; border-radius:36px; padding:10px; background:#111; box-shadow:0 18px 40px rgba(0,0,0,.18); }
+  .phone.sm { transform:scale(.86); transform-origin:top center; margin-bottom:-86px; }
+  .scr { width:100%; height:100%; border-radius:28px; overflow:hidden; position:relative; display:flex; flex-direction:column; font-size:13px; background:#0E0F12; color:#F2F3F5; }
+  .status { height:26px; display:flex; justify-content:space-between; align-items:center; padding:0 18px; font-size:11px; font-weight:700; flex:none; }
+  .num { font-family:'Inter','Noto Sans KR',sans-serif; font-variant-numeric:tabular-nums; }
+  .muted { color:#8B9099; } .volt { color:#D4FF3A; } .err { color:#FF5A5F; }
+  .card { background:#17191E; border-radius:18px; padding:14px; }
+  .btn { background:#D4FF3A; color:#0E0F12; font-weight:800; border-radius:16px; height:52px; display:flex; align-items:center; justify-content:center; font-size:15px; flex:none; }
+  .ghost { border:1.5px solid #2C3038; border-radius:16px; height:52px; display:flex; align-items:center; justify-content:center; font-weight:700; padding:0 14px; }
+  .bar { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; flex:none; }
+  .label { font-size:10.5px; letter-spacing:.08em; font-weight:700; color:#8B9099; }
+  .body { flex:1; overflow:hidden; padding:0 16px; display:flex; flex-direction:column; gap:12px; }
+  .grow { flex:1; }
+  .seg { flex:1; height:6px; border-radius:3px; background:#2C3038; }
+  .seg.done { background:#D4FF3A; }
+  .chip { padding:6px 11px; border-radius:99px; background:#20232A; font-size:12px; white-space:nowrap; }
+  .chip.on { background:#D4FF3A; color:#0E0F12; font-weight:800; }
+  .plate { display:inline-flex; align-items:center; justify-content:center; border-radius:4px; font-size:9px; font-weight:900; color:#0E0F12; width:22px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#2C3038; flex:none; }
+  .dot.d { background:#D4FF3A; } .dot.c { background:#0E0F12; border:2.5px solid #D4FF3A; width:14px; height:14px; } .dot.pr { border-radius:3px; }
+  .grp { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .grp small { font-size:9px; color:#8B9099; }
+  .rowline { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #20232A; font-size:12px; }
+  .snack { position:absolute; left:12px; right:12px; bottom:84px; background:#F2F3F5; color:#0E0F12; border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; font-size:12px; font-weight:500; }
+  .snack b { color:#4F6F00; }
+  .compare { max-width:1100px; margin:0 auto 40px; background:#fff; border-radius:16px; padding:24px; }
+  .compare h2 { font-size:18px; margin-bottom:12px; }
+  .compare table { width:100%; border-collapse:collapse; font-size:14px; }
+  .compare th, .compare td { text-align:left; padding:10px; border-bottom:1px solid #EEF0F3; vertical-align:top; line-height:1.5; }
+  .compare th { color:var(--muted); font-weight:500; width:20%; }
+  .ideas { max-width:1100px; margin:0 auto; background:#fff; border-radius:16px; padding:24px; }
+  .ideas h2 { font-size:18px; margin-bottom:4px; }
+  .ideas ol { padding-left:20px; font-size:14px; line-height:1.7; }
+  .ideas li { margin-bottom:6px; } .ideas em { font-style:normal; font-size:12px; padding:1px 7px; border-radius:5px; background:#EEF0F3; margin-left:6px; }
+  .ideas em.in { background:#E6F7C0; }
+</style>
+</head>
+<body>
+<h1>가독성 개선 · 시안</h1>
+<p class="lead">"한 화면에 글자가 너무 많다"를 해결하는 두 가지 방향입니다. 공통 원칙: <b>한 화면 = 한 가지 질문</b>(홈은 "오늘 뭘 하지?", 트레이닝은 "지금 몇 kg 몇 번?"), 숫자는 크게, 부가 정보는 접어서 필요할 때만.</p>
+
+<!-- ============================== 현재 ============================== -->
+<section>
+  <div class="head"><h2>현재</h2><span class="tag now">비교용</span></div>
+  <p class="desc">홈 약 47개, 트레이닝 약 50개 텍스트 요소. 홈은 10개 세트 행(%·kg·횟수)이 모두 펼쳐져 있고, 진행 카드와 종목 칩이 같은 정보(4종목)를 두 번 보여줍니다. 트레이닝은 14줄 세트 목록이 화면 절반을 차지합니다.</p>
+  <div class="row">
+    <div class="shot"><b>홈 (현재)</b><i>텍스트 ≈ 47</i>
+    <div class="phone sm"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><b class="volt" style="font-size:17px">5/3/1</b><span>⟲ ⚙</span></div>
+      <div class="body" style="gap:8px">
+        <div class="card" style="padding:10px 12px"><div class="label">사이클 1</div><b style="font-size:16px">1주차 · 5s</b><div style="display:flex;gap:4px;margin:6px 0"><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div><div class="muted" style="font-size:10px">○ 스쿼트 ○ 밀리터리 프레스 ○ 데드리프트 ○ 벤치 프레스</div></div>
+        <div style="display:flex;gap:4px;overflow:hidden"><span class="chip on">스쿼트</span><span class="chip">밀리터리 프레스</span><span class="chip">데드리프트</span></div>
+        <div class="card" style="padding:10px 12px;font-size:11px">
+          <div style="display:flex;justify-content:space-between"><b style="font-size:14px">스쿼트</b><b class="volt num">TM 125kg</b></div>
+          <div class="label" style="margin-top:6px">워밍업</div>
+          <div class="rowline num"><span class="muted">40%</span><span>50 kg</span><span>× 5</span></div><div class="rowline num"><span class="muted">50%</span><span>62.5 kg</span><span>× 5</span></div><div class="rowline num"><span class="muted">60%</span><span>75 kg</span><span>× 3</span></div>
+          <div class="label" style="margin-top:6px">메인</div>
+          <div class="rowline num"><span class="muted">65%</span><span>80 kg</span><span>× 5</span></div><div class="rowline num"><span class="muted">75%</span><span>92.5 kg</span><span>× 5</span></div>
+          <div class="label" style="margin-top:6px">PR</div>
+          <div class="rowline num volt"><span>85%</span><b>107.5 kg</b><b>× 5+</b></div>
+          <div class="label" style="margin-top:6px">조커 (선택)</div>
+          <div class="rowline num"><span class="muted">95%</span><span>117.5 kg</span><span>× 5</span></div><div class="rowline num"><span class="muted">105%</span><span>130 kg</span><span>× 5</span></div>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="shot"><b>트레이닝 (현재)</b><i>텍스트 ≈ 50</i>
+    <div class="phone sm"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><span>✕</span><span class="muted" style="font-size:11px">스쿼트 · 1주차 · 5s</span><span class="muted num" style="font-size:11px">3/14 <span class="volt">종료</span></span></div>
+      <div class="body" style="align-items:center;gap:6px">
+        <div class="label">메인 1세트</div>
+        <div class="num" style="font-size:52px;font-weight:800;line-height:1">80<span class="muted" style="font-size:16px"> kg</span></div>
+        <div class="num">× 5 <span class="muted" style="font-size:11px">· TM 65%</span></div>
+        <div style="display:flex;gap:2px;align-items:center"><span class="plate" style="height:40px;background:#F5C518">15</span><span class="plate" style="height:30px;background:#F2F3F5">10</span><span class="plate" style="height:22px;background:#8B9099">5</span></div>
+        <div class="muted" style="font-size:10px">한쪽 기준 · 바 20kg</div>
+        <div class="card" style="width:100%;padding:6px 10px;font-size:11px">
+          <div class="rowline"><span class="volt">✓ 워밍업 1세트</span><span class="num muted">50kg × 5</span></div><div class="rowline"><span class="volt">✓ 워밍업 2세트</span><span class="num muted">62.5kg × 5</span></div><div class="rowline"><span class="volt">✓ 워밍업 3세트</span><span class="num muted">75kg × 3</span></div><div class="rowline volt"><b>▶ 메인 1세트</b><b class="num">80kg × 5</b></div><div class="rowline"><span>○ 메인 2세트</span><span class="num">92.5kg × 5</span></div><div class="rowline"><span>○ PR 세트</span><span class="num">107.5kg × 5+</span></div><div class="rowline"><span>○ 조커 1세트</span><span class="num">117.5kg × 5</span></div><div class="rowline"><span>○ 조커 2세트</span><span class="num">130kg × 5</span></div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<!-- ============================== 시안 1 ============================== -->
+<section>
+  <div class="head"><h2>시안 1 · 포커스</h2><span class="tag rec">추천</span></div>
+  <p class="desc">홈은 <b>"오늘의 목표"(PR 세트) 하나만 크게</b>, 나머지 세트는 구성 요약 한 줄로 접습니다(탭하면 펼침). 지난 사이클 같은 주차 기록을 보여줘 "깰 목표"를 줍니다. 트레이닝은 14줄 목록 대신 <b>점(●)으로 된 진행 스트립</b>과 "다음 세트" 한 줄만 표시. 운동 결과는 팝업 대신 전체 화면.</p>
+  <div class="chips"><span>홈 텍스트 ≈ 15</span><span>트레이닝 텍스트 ≈ 16</span><span>세트 목록 → 진행 점 스트립 (탭하면 해당 세트로 이동)</span><span>지난 기록 비교</span><span>세트 완료 되돌리기</span><span>결과 전체 화면</span></div>
+  <div class="row">
+
+    <div class="shot"><b>홈</b><i>텍스트 ≈ 15</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><b class="volt" style="font-size:17px">5/3/1</b><span style="display:flex;gap:16px;font-size:16px">⟲ ⚙</span></div>
+      <div class="body">
+        <!-- week strip: lift chips with state -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:15px">1주차 · 5s</b><span class="muted num" style="font-size:11px">사이클 2</span></div>
+          <div style="display:flex;gap:6px">
+            <span class="chip" style="flex:1;text-align:center;padding:8px 0"><span class="volt">✓</span> 밀프</span>
+            <span class="chip on" style="flex:1;text-align:center;padding:8px 0">스쿼트</span>
+            <span class="chip" style="flex:1;text-align:center;padding:8px 0;opacity:.6">데드</span>
+            <span class="chip" style="flex:1;text-align:center;padding:8px 0;opacity:.6">벤치</span>
+          </div>
+        </div>
+        <!-- hero -->
+        <div class="card" style="padding:18px 16px">
+          <div class="label volt">오늘의 목표 · PR 세트</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+            <span class="num" style="font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1">107.5</span><span class="muted">kg</span>
+            <span class="num volt" style="font-size:28px;font-weight:800;margin-left:auto">× 5+</span>
+          </div>
+          <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:#20232A;display:flex;justify-content:space-between;align-items:center">
+            <span class="muted" style="font-size:12px">지난 사이클 · 102.5kg</span><b class="num">× 8</b>
+          </div>
+          <div class="muted" style="font-size:11px;margin-top:6px">→ <b style="color:#F2F3F5">9회</b>면 추정 1RM 신기록</div>
+        </div>
+        <!-- composition summary -->
+        <div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+          <div><div class="label">세트 구성</div><div style="font-size:13px;margin-top:2px">워밍업 3 · 메인 2 · PR · BBB 5×10</div></div><span class="muted" style="font-size:18px">⌄</span>
+        </div>
+        <div class="grow"></div>
+        <div class="btn" style="margin-bottom:16px">▶ 스쿼트 시작</div>
+      </div>
+    </div></div></div>
+
+    <div class="shot"><b>트레이닝</b><i>텍스트 ≈ 16</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><span style="font-size:18px">✕</span><b style="font-size:14px">스쿼트</b><span class="volt" style="font-weight:700;font-size:13px">종료</span></div>
+      <!-- dot strip -->
+      <div style="padding:2px 16px 0;display:flex;gap:10px;align-items:flex-end;justify-content:center">
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot d"></span><span class="dot d"></span><span class="dot d"></span></div><small>워밍업</small></div>
+        <div class="grp"><div style="display:flex;gap:4px;align-items:center"><span class="dot c"></span><span class="dot"></span></div><small>메인</small></div>
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot pr" style="background:#3A4710"></span></div><small>PR</small></div>
+        <div class="grp" style="opacity:.55"><div style="display:flex;gap:4px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><small>조커</small></div>
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><small>BBB</small></div>
+      </div>
+      <div class="body" style="align-items:center;justify-content:center;gap:10px">
+        <div class="label">메인 1세트</div>
+        <div class="num" style="font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1">80<span class="muted" style="font-size:22px;font-weight:500;letter-spacing:0"> kg</span></div>
+        <div class="num" style="font-size:30px;font-weight:800">× 5</div>
+        <div style="display:flex;gap:2px;align-items:center;margin-top:6px"><span style="width:16px;height:7px;background:#5A606B;border-radius:2px"></span><span class="plate" style="height:48px;background:#F5C518">15</span><span class="plate" style="height:40px;background:#F2F3F5">10</span><span class="plate" style="height:32px;background:#22C55E">5</span><span style="width:8px;height:7px;background:#5A606B;border-radius:2px"></span></div>
+        <div class="grow"></div>
+        <div class="card" style="width:100%;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+          <span class="muted" style="font-size:12px">다음</span><span class="num" style="font-weight:700">92.5kg × 5</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;padding:10px 16px 16px"><div class="ghost">건너뛰기</div><div class="btn" style="flex:1">✓ 세트 완료</div></div>
+      <div class="snack" style="display:none"></div>
+    </div></div></div>
+
+    <div class="shot"><b>트레이닝 · 휴식 중</b><i>타이머가 무게 자리를 대신</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><span style="font-size:18px">✕</span><b style="font-size:14px">스쿼트</b><span class="volt" style="font-weight:700;font-size:13px">종료</span></div>
+      <div style="padding:2px 16px 0;display:flex;gap:10px;align-items:flex-end;justify-content:center">
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot d"></span><span class="dot d"></span><span class="dot d"></span></div><small>워밍업</small></div>
+        <div class="grp"><div style="display:flex;gap:4px;align-items:center"><span class="dot d"></span><span class="dot c"></span></div><small>메인</small></div>
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot pr" style="background:#3A4710"></span></div><small>PR</small></div>
+        <div class="grp" style="opacity:.55"><div style="display:flex;gap:4px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><small>조커</small></div>
+        <div class="grp"><div style="display:flex;gap:4px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><small>BBB</small></div>
+      </div>
+      <div class="body" style="align-items:center;justify-content:center;gap:14px">
+        <div class="label">휴식</div>
+        <div style="position:relative;width:190px;height:190px">
+          <svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="84" stroke="#20232A" stroke-width="10" fill="none"/><circle cx="95" cy="95" r="84" stroke="#D4FF3A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="528" stroke-dashoffset="200" transform="rotate(-90 95 95)"/></svg>
+          <div class="num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800">1:14</div>
+        </div>
+        <div style="display:flex;gap:8px"><span class="chip" style="padding:9px 16px">+30초</span><span class="chip" style="padding:9px 16px">휴식 끝</span></div>
+        <div class="grow"></div>
+        <div class="card" style="width:100%;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+          <span class="muted" style="font-size:12px">다음 · 메인 2세트</span><span class="num" style="font-weight:800;font-size:16px">92.5kg × 5</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;padding:10px 16px 16px"><div class="ghost">건너뛰기</div><div class="btn" style="flex:1">✓ 세트 완료</div></div>
+      <div class="snack"><span>메인 1세트 완료</span><b>되돌리기</b></div>
+    </div></div></div>
+
+    <div class="shot"><b>운동 결과 (전체 화면)</b><i>팝업 대신</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="body" style="padding-top:28px;gap:14px">
+        <div style="font-size:30px">🏆</div>
+        <div style="font-size:24px;font-weight:900;line-height:1.25">스쿼트<br>완료!</div>
+        <div class="card" style="padding:16px">
+          <div class="label volt">PR 세트</div>
+          <div class="num" style="font-size:34px;font-weight:800">107.5 × 9</div>
+          <div class="volt" style="font-size:13px;font-weight:700;margin-top:2px">추정 1RM 139.5kg · 신기록 ▲2.5</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="card" style="padding:12px"><div class="muted" style="font-size:11px">세트</div><b class="num" style="font-size:20px">14/14</b></div>
+          <div class="card" style="padding:12px"><div class="muted" style="font-size:11px">볼륨</div><b class="num" style="font-size:20px">5.4t</b></div>
+        </div>
+        <div class="grow"></div>
+        <div class="muted" style="text-align:center;font-size:12px">다음 · 데드리프트 1주차</div>
+        <div class="btn" style="margin-bottom:16px">홈으로</div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<!-- ============================== 시안 2 ============================== -->
+<section>
+  <div class="head"><h2>시안 2 · 카드 스와이프</h2><span class="tag">대안</span></div>
+  <p class="desc">홈은 세트를 <b>그룹 단위 한 줄</b>(예: "워밍업 · 50 → 75kg · 3세트")로 요약해 표 대신 짧은 문장으로 보여줍니다. 트레이닝은 <b>세트 하나 = 카드 하나</b>, 좌우로 넘기며 이전/다음 카드가 살짝 보입니다. 정보는 시안 1보다 조금 더 남기되 정리된 형태.</p>
+  <div class="chips"><span>홈 텍스트 ≈ 22</span><span>트레이닝 텍스트 ≈ 14</span><span>좌우 스와이프로 세트 이동</span><span>그룹 요약 줄</span><span>결과는 바텀시트</span></div>
+  <div class="row">
+
+    <div class="shot"><b>홈</b><i>텍스트 ≈ 22</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><b class="volt" style="font-size:17px">5/3/1</b><span style="display:flex;gap:16px;font-size:16px">⟲ ⚙</span></div>
+      <div class="body">
+        <div class="card" style="display:flex;align-items:center;gap:14px">
+          <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="#2C3038" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="22" stroke="#D4FF3A" stroke-width="6" fill="none" stroke-dasharray="138" stroke-dashoffset="104" transform="rotate(-90 27 27)" stroke-linecap="round"/></svg>
+          <div><div class="label">사이클 2 · 1주차</div><b style="font-size:18px">오늘은 스쿼트</b><div class="muted" style="font-size:11px">이번 주 1/4 완료</div></div>
+        </div>
+        <div class="card" style="padding:6px 14px">
+          <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #20232A"><span class="muted">워밍업</span><span class="num">50 → 75kg <span class="muted">· 3</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #20232A"><span class="muted">메인</span><span class="num">80 · 92.5kg <span class="muted">× 5</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #20232A;align-items:center"><b class="volt">PR</b><b class="num volt" style="font-size:20px">107.5kg × 5+</b></div>
+          <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #20232A;opacity:.6"><span class="muted">조커</span><span class="num">선택</span></div>
+          <div style="display:flex;justify-content:space-between;padding:11px 0"><span class="muted">BBB</span><span class="num">62.5kg <span class="muted">5×10</span></span></div>
+        </div>
+        <div class="muted" style="font-size:11px;text-align:center">지난 사이클 PR · 102.5kg × 8</div>
+        <div class="grow"></div>
+        <div class="btn" style="margin-bottom:16px">▶ 시작</div>
+      </div>
+    </div></div></div>
+
+    <div class="shot"><b>트레이닝</b><i>텍스트 ≈ 14</i>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="bar"><span style="font-size:18px">✕</span><span class="num muted" style="font-size:12px">4 / 14</span><span class="volt" style="font-weight:700;font-size:13px">종료</span></div>
+      <div style="padding:0 16px"><div style="height:3px;background:#2C3038;border-radius:2px"><div style="width:28%;height:100%;background:#D4FF3A;border-radius:2px"></div></div></div>
+      <div style="flex:1;display:flex;align-items:center;gap:10px;margin:0 -40px;padding:20px 0">
+        <div class="card" style="flex:none;width:200px;height:330px;opacity:.35;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="label">워밍업 3</div><div class="num" style="font-size:36px;font-weight:800">75</div><div class="volt">✓ × 3</div></div>
+        <div class="card" style="flex:none;width:232px;height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px solid #D4FF3A">
+          <div class="label">메인 1세트</div>
+          <div class="num" style="font-size:72px;font-weight:800;letter-spacing:-2px;line-height:1">80</div>
+          <div class="muted">kg</div>
+          <div class="num" style="font-size:28px;font-weight:800">× 5</div>
+          <div style="display:flex;gap:2px;align-items:center;margin-top:6px"><span class="plate" style="height:44px;background:#F5C518">15</span><span class="plate" style="height:36px;background:#F2F3F5">10</span><span class="plate" style="height:28px;background:#22C55E">5</span></div>
+        </div>
+        <div class="card" style="flex:none;width:200px;height:330px;opacity:.35;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="label">메인 2</div><div class="num" style="font-size:36px;font-weight:800">92.5</div><div>× 5</div></div>
+      </div>
+      <div style="display:flex;gap:8px;padding:0 16px 16px"><div class="btn" style="flex:1">✓ 완료하고 다음</div></div>
+    </div></div></div>
+
+    <div class="shot"><b>운동 결과 (바텀시트)</b>
+    <div class="phone"><div class="scr">
+      <div class="status num"><span>9:41</span><span>100%</span></div>
+      <div class="body" style="opacity:.25;padding-top:40px"><div class="card" style="height:300px"></div></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;background:#17191E;border-radius:24px 24px 0 0;padding:12px 18px 18px;display:flex;flex-direction:column;gap:12px">
+        <div style="width:36px;height:4px;border-radius:2px;background:#2C3038;align-self:center"></div>
+        <b style="font-size:20px">스쿼트 완료 🏆</b>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted">PR</span><b class="num" style="font-size:24px">107.5 × 9</b></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">추정 1RM</span><b class="num volt">139.5kg ▲</b></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">세트 · 볼륨</span><span class="num">14/14 · 5.4t</span></div>
+        <div class="btn">확인</div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<div class="compare">
+  <h2>한눈에 비교</h2>
+  <table>
+    <tr><th></th><th>시안 1 · 포커스 (추천)</th><th>시안 2 · 카드 스와이프</th></tr>
+    <tr><th>홈 핵심</th><td>PR 목표 하나를 크게 + 지난 기록 비교. 나머지는 접힘</td><td>그룹별 요약 5줄(표 대신 문장)</td></tr>
+    <tr><th>트레이닝 세트 목록</th><td>점 스트립(그룹 라벨) + "다음 세트" 한 줄. 점을 탭하면 이동</td><td>좌우 스와이프 카드. 이전/다음 카드가 옆에 보임</td></tr>
+    <tr><th>휴식 타이머</th><td>무게 자리를 큰 원형 타이머가 대신 (휴식 중엔 다음 세트를 미리 보여줌)</td><td>현재 카드 위에 작은 배지</td></tr>
+    <tr><th>운동 결과</th><td>전체 화면</td><td>바텀시트</td></tr>
+    <tr><th>장점</th><td>텍스트가 가장 적음, 멀리서도 읽힘, 동기부여(지난 기록)</td><td>세트 이동이 직관적, 홈에서 전체 구성을 계속 볼 수 있음</td></tr>
+    <tr><th>단점</th><td>전체 세트 무게를 보려면 펼쳐야 함</td><td>스와이프 실수로 세트가 넘어갈 수 있음, 구현량 더 큼</td></tr>
+  </table>
+</div>
+
+<div class="ideas">
+  <h2>그 밖의 개선 후보</h2>
+  <p class="desc" style="margin-bottom:12px">시안에 포함된 것은 <em class="in">시안 포함</em>으로 표시. 나머지는 선택해서 함께 진행할 수 있습니다.</p>
+  <ol>
+    <li><b>지난 기록 비교 · 렙 기록 목표</b> — 같은 주차 지난 사이클 PR과 "몇 회면 e1RM 신기록"을 미리 계산. 5/3/1의 핵심 동기 장치. <em class="in">시안 포함</em></li>
+    <li><b>세트 완료 되돌리기</b> — 잘못 누른 "세트 완료"를 스낵바에서 즉시 취소. <em class="in">시안 포함</em></li>
+    <li><b>운동 중 화면 꺼짐 방지</b> — 트레이닝 화면에서만 화면이 꺼지지 않게 (wakelock 패키지 추가).</li>
+    <li><b>휴식 종료 알림</b> — 앱이 백그라운드/화면 꺼짐이어도 휴식 끝나면 진동·알림 (로컬 알림 패키지 + 권한).</li>
+    <li><b>디로딩 주 선택 사용</b> — 글에서 언급한 최신 방식처럼 4주차를 끌 수 있는 설정.</li>
+    <li><b>보조 운동 체크리스트</b> — 당기기·코어 등 간단한 체크(세트 수만) 기록.</li>
+    <li><b>기록 백업/내보내기</b> — JSON 파일로 내보내기·가져오기 (폰 교체 시 데이터 보존).</li>
+    <li><b>운동 기록 텍스트 공유</b> — "Squat 80x5, 92.5x5, 107.5x9" 형식 복사.</li>
+  </ol>
+</div>
+</body>
+</html>

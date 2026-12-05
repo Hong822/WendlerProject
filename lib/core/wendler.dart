@@ -168,6 +168,15 @@ class WendlerProgram {
   static double initialTm(double oneRm, double tmPercent, double step) =>
       floorWeight(oneRm * tmPercent, step);
 
+  /// [weight]로 몇 회를 하면 추정 1RM이 [best]를 넘는지 (최소 반복수). 30회 넘으면 null.
+  static int? repsToBeat(double weight, double best) {
+    if (weight <= 0) return null;
+    for (var r = 1; r <= 30; r++) {
+      if (estimated1Rm(weight, r) > best + 1e-9) return r;
+    }
+    return null;
+  }
+
   /// PR 세트에서 크게 실패했을 때: TM을 10% 낮추고 원판 단위로 내림
   static double reducedTm(double tm, double step) =>
       floorWeight(tm * 0.9, step);
@@ -292,13 +301,17 @@ class Progress {
   final int slot; // 0..3 (운동 순서상의 위치)
 
   /// 다음 세션으로 진행. 사이클이 넘어가면 [cycleCompleted]가 true.
-  ({Progress next, bool cycleCompleted}) advance({int liftsPerWeek = 4}) {
+  /// [weeksPerCycle]: 디로딩 사용 시 4, 사용하지 않으면 3.
+  ({Progress next, bool cycleCompleted}) advance({
+    int liftsPerWeek = 4,
+    int weeksPerCycle = WendlerProgram.weeksPerCycle,
+  }) {
     var s = slot + 1, w = week, c = cycle;
     var completed = false;
     if (s >= liftsPerWeek) {
       s = 0;
       w++;
-      if (w >= WendlerProgram.weeksPerCycle) {
+      if (w >= weeksPerCycle) {
         w = 0;
         c++;
         completed = true;
