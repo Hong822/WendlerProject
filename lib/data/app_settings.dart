@@ -1,0 +1,138 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/wendler.dart';
+
+/// 사용자 설정과 프로그램 진행 상태 (SharedPreferences 기반).
+///
+/// 온보딩 화면이 사용하는 기존 문자열 키(SEX, WEIGHT, *_RM, WORKOUTPROGRAM,
+/// ROUTINEORDER)를 그대로 읽는다.
+class AppSettings {
+  AppSettings._();
+
+  static late SharedPreferences _p;
+
+  static Future<void> init() async {
+    _p = await SharedPreferences.getInstance();
+  }
+
+  static SharedPreferences get prefs => _p;
+
+  // ---- keys
+  static const _kSex = 'SEX';
+  static const _kWeight = 'WEIGHT';
+  static const _kProgram = 'WORKOUTPROGRAM';
+  static const _kOrder = 'ROUTINEORDER';
+  static const _kSetupDone = 'SETUP_DONE';
+  static const _kTmPercent = 'TM_PERCENT';
+  static const _kRoundStep = 'ROUND_STEP';
+  static const _kCycle = 'PROGRESS_CYCLE';
+  static const _kWeek = 'PROGRESS_WEEK';
+  static const _kSlot = 'PROGRESS_SLOT';
+  static const _kRestSec = 'REST_SECONDS';
+  static const _kBarWeight = 'BAR_WEIGHT';
+  static String _tmKey(Lift l) => 'TM_${l.id}';
+
+  static double _parseDouble(String? s, double def) =>
+      double.tryParse((s ?? '').trim()) ?? def;
+
+  // ---- setup
+  static bool get isSetupDone =>
+      _p.getBool(_kSetupDone) ??
+      ((_p.getString(_kSex) ?? '').isNotEmpty &&
+          liftOrderRaw.length == 4 &&
+          _p.getString(_kProgram) != null);
+
+  /// 온보딩 완료 시 호출: 진행 상태 초기화, TM을 1RM 기준으로 재계산
+  static Future<void> completeSetup() async {
+    for (final l in Lift.values) {
+      await _p.remove(_tmKey(l));
+    }
+    await setProgress(const Progress(cycle: 1, week: 0, slot: 0));
+    await _p.setBool(_kSetupDone, true);
+  }
+
+  static Future<void> resetAll() async {
+    await _p.clear();
+  }
+
+  // ---- profile
+  static String get sex => _p.getString(_kSex) ?? '';
+  static Future<void> setSex(String v) => _p.setString(_kSex, v);
+
+  static double get bodyweight => _parseDouble(_p.getString(_kWeight), 0);
+  static Future<void> setBodyweight(double v) =>
+      _p.setString(_kWeight, formatKg(v));
+
+  // ---- lifts
+  static double oneRm(Lift l) => _parseDouble(_p.getString(l.rmKey), 0);
+  static Future<void> setOneRm(Lift l, double v) =>
+      _p.setString(l.rmKey, formatKg(v));
+
+  static double tm(Lift l) {
+    final stored = _p.getDouble(_tmKey(l));
+    if (stored != null) return stored;
+    return WendlerProgram.initialTm(oneRm(l), tmPercent, roundStep);
+  }
+
+  static Future<void> setTm(Lift l, double v) => _p.setDouble(_tmKey(l), v);
+
+  static double get tmPercent => _p.getDouble(_kTmPercent) ?? 0.9;
+  static Future<void> setTmPercent(double v) => _p.setDouble(_kTmPercent, v);
+
+  static double get roundStep => _p.getDouble(_kRoundStep) ?? 2.5;
+  static Future<void> setRoundStep(double v) => _p.setDouble(_kRoundStep, v);
+
+  // ---- program
+  static Supplemental get supplemental =>
+      Supplemental.fromId(_p.getString(_kProgram) ?? 'F.S.L');
+  static Future<void> setSupplemental(Supplemental s) =>
+      _p.setString(_kProgram, s.id);
+
+  static List<String> get liftOrderRaw => _p.getStringList(_kOrder) ?? [];
+
+  static List<Lift> get liftOrder {
+    final raw = liftOrderRaw.map(Lift.fromId).toSet().toList();
+    for (final l in Lift.values) {
+      if (!raw.contains(l)) raw.add(l);
+    }
+    return raw;
+  }
+
+  static Future<void> setLiftOrder(List<Lift> order) =>
+      _p.setStringList(_kOrder, order.map((l) => l.id).toList());
+
+  // ---- progress
+  static Progress get progress => Progress(
+        cycle: _p.getInt(_kCycle) ?? 1,
+        week: (_p.getInt(_kWeek) ?? 0).clamp(0, 3),
+        slot: (_p.getInt(_kSlot) ?? 0).clamp(0, 3),
+      );
+
+  static Future<void> setProgress(Progress p) async {
+    await _p.setInt(_kCycle, p.cycle < 1 ? 1 : p.cycle);
+    await _p.setInt(_kWeek, p.week.clamp(0, 3));
+    await _p.setInt(_kSlot, p.slot.clamp(0, 3));
+  }
+
+  static Lift get currentLift => liftOrder[progress.slot];
+
+  /// 세션 완료 처리: 다음 세션으로 진행하고, 사이클이 끝나면 TM 증가.
+  /// 사이클이 끝났으면 true 반환.
+  static Future<bool> advanceProgress() async {
+    final r = progress.advance();
+    if (r.cycleCompleted) {
+      for (final l in Lift.values) {
+        await setTm(l, tm(l) + WendlerProgram.tmIncrement(l));
+      }
+    }
+    await setProgress(r.next);
+    return r.cycleCompleted;
+  }
+
+  // ---- training
+  static int get restSeconds => _p.getInt(_kRestSec) ?? 120;
+  static Future<void> setRestSeconds(int v) => _p.setInt(_kRestSec, v);
+
+  static double get barWeight => _p.getDouble(_kBarWeight) ?? 20;
+  static Future<void> setBarWeight(double v) => _p.setDouble(_kBarWeight, v);
+}

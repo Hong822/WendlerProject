@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:wendler_fitness/core/wendler.dart';
+import 'package:wendler_fitness/data/app_settings.dart';
+import 'package:wendler_fitness/data/workout_db.dart';
+import 'package:wendler_fitness/screens/history_screen.dart';
+import 'package:wendler_fitness/screens/home_screen.dart';
+import 'package:wendler_fitness/screens/onboarding_screen.dart';
+import 'package:wendler_fitness/screens/settings_screen.dart';
+import 'package:wendler_fitness/theme/app_theme.dart';
+
+/// DB(I/O) 작업이 끝날 때까지 실제 시간으로 기다리며 프레임을 진행
+Future<void> settle(WidgetTester t) async {
+  for (var i = 0; i < 5; i++) {
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    await initializeDateFormatting('ko');
+  });
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({
+      'SEX': 'male',
+      'WEIGHT': '70',
+      'SQUAT_RM': '140',
+      'MILITARYPRESS_RM': '60',
+      'DEADLIFT_RM': '180',
+      'BENCHPRESS_RM': '100',
+      'ROUTINEORDER': ['SQUAT', 'BENCHPRESS', 'DEADLIFT', 'MILPRESS'],
+      'WORKOUTPROGRAM': 'B.B.B',
+    });
+    await AppSettings.init();
+    await AppSettings.completeSetup();
+    await WorkoutDb.close();
+    await WorkoutDb.open(path: inMemoryDatabasePath);
+  });
+
+  Widget app(Widget home, {bool dark = true}) => MaterialApp(
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        home: home,
+      );
+
+  testWidgets('홈 → 운동 → 세트 완료 → PR 기록 → 종료 → 진행 증가', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    expect(find.text('스쿼트 시작'), findsOneWidget);
+    expect(find.text('TM 125kg'), findsOneWidget);
+
+    await t.tap(find.text('스쿼트 시작'));
+    await settle(t);
+    expect(find.text('워밍업 1세트'), findsWidgets);
+
+    // 워밍업 3 + 메인 2 완료
+    for (var i = 0; i < 5; i++) {
+      await t.tap(find.text('세트 완료'));
+      await settle(t);
+    }
+    expect(find.text('PR 세트 · 최대한 많이'), findsOneWidget);
+    // PR 반복수 +3 (5 -> 8)
+    for (var i = 0; i < 3; i++) {
+      await t.tap(find.byIcon(Icons.add));
+      await t.pump();
+    }
+    expect(find.text('8'), findsOneWidget);
+    await t.tap(find.text('세트 완료'));
+    await settle(t);
+
+    // 체크포인트 시트 → 운동 종료
+    expect(find.text('조커 세트 진행'), findsOneWidget);
+    await t.tap(find.text('오늘 운동 종료'));
+    await settle(t);
+    expect(find.text('수고하셨습니다!'), findsOneWidget);
+    expect(find.text('PR 107.5kg × 8회'), findsOneWidget);
+    await t.tap(find.text('확인'));
+    await settle(t);
+
+    // 홈으로 복귀, 다음 종목은 벤치
+    expect(find.text('벤치 프레스 시작'), findsOneWidget);
+    expect(AppSettings.progress.slot, 1);
+
+    final done = await t.runAsync(WorkoutDb.listFinishedSessions);
+    expect(done!.single.prSet!.actualReps, 8);
+  });
+
+  testWidgets('중간에 나가면 이어하기 카드가 보인다', (t) async {
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('스쿼트 시작'));
+    await settle(t);
+    await t.tap(find.text('세트 완료'));
+    await settle(t);
+    // 뒤로가기 → 확인
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    nav.maybePop();
+    await settle(t);
+    await t.tap(find.text('나가기'));
+    await settle(t);
+    expect(find.text('진행 중'), findsOneWidget);
+    expect(find.textContaining('1/14 세트 완료'), findsOneWidget);
+  });
+
+  testWidgets('운동 시작 연타해도 세션은 하나만 생성', (t) async {
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('스쿼트 시작'));
+    await t.tap(find.text('스쿼트 시작'), warnIfMissed: false);
+    await settle(t);
+    final count = await t
+        .runAsync(() async => (await WorkoutDb.db.query('sessions')).length);
+    expect(count, 1);
+  });
+
+  testWidgets('1RM이 0이면 운동을 시작하지 않음', (t) async {
+    await AppSettings.setOneRm(Lift.squat, 0);
+    await AppSettings.prefs.remove('TM_SQUAT');
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('스쿼트 시작'));
+    await settle(t);
+    expect(find.text('스쿼트의 1RM/TM을 먼저 설정해 주세요'), findsOneWidget);
+    final count = await t
+        .runAsync(() async => (await WorkoutDb.db.query('sessions')).length);
+    expect(count, 0);
+  });
+
+  testWidgets('기록 화면과 설정 화면 렌더링', (t) async {
+    await t.pumpWidget(app(const HistoryScreen()));
+    await settle(t);
+    expect(find.text('아직 완료한 운동이 없어요'), findsOneWidget);
+
+    await t.pumpWidget(app(const SettingsScreen()));
+    await settle(t);
+    expect(find.text('1RM / 트레이닝 맥스(TM)'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('초기 설정 다시 하기'), 300);
+    expect(find.text('초기 설정 다시 하기'), findsOneWidget);
+  });
+
+  testWidgets('라이트 테마에서도 홈/트레이닝 렌더링 오류 없음', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(app(const HomeScreen(), dark: false));
+    await settle(t);
+    await t.tap(find.text('스쿼트 시작'));
+    await settle(t);
+    for (var i = 0; i < 6; i++) {
+      await t.tap(find.text('세트 완료'));
+      await settle(t);
+    }
+    expect(find.text('조커 세트 진행'), findsOneWidget);
+  });
+
+  testWidgets('온보딩 6단계 → 검증 → 저장 → 홈', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await AppSettings.init();
+    await t.pumpWidget(app(const OnboardingScreen()));
+    await settle(t);
+
+    // 1. 성별: 선택 전에는 다음 비활성
+    final next = find.widgetWithText(FilledButton, '다음');
+    expect(t.widget<FilledButton>(next).onPressed, isNull);
+    await t.tap(find.text('남성'));
+    await t.pump();
+    await t.tap(next);
+    await settle(t);
+
+    // 2. 체중: 빈 값이면 에러
+    await t.tap(next);
+    await t.pump();
+    expect(find.text('값을 입력해 주세요'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '72.5');
+    await t.tap(next);
+    await settle(t);
+
+    // 3. 1RM
+    const rms = {
+      '스쿼트': '140',
+      '벤치 프레스': '100',
+      '데드리프트': '180',
+      '밀리터리 프레스': '60'
+    };
+    for (final e in rms.entries) {
+      await t.enterText(find.widgetWithText(TextField, e.key), e.value);
+    }
+    await t.tap(next);
+    await settle(t);
+
+    // 4. 순서: 벤치만 선택 → 나머지는 기본 순서로 뒤에
+    await t.tap(find.text('벤치 프레스'));
+    await t.pump();
+    await t.tap(next);
+    await settle(t);
+
+    // 뒤로가기 → 이전 단계로
+    await t.tap(find.byTooltip('이전'));
+    await settle(t);
+    expect(find.text('운동 순서를\n정해 주세요'), findsOneWidget);
+    await t.tap(next);
+    await settle(t);
+
+    // 5. 보조 프로그램
+    await t.tap(find.text('B.B.B'));
+    await t.pump();
+    await t.tap(next);
+    await settle(t);
+
+    // 6. 완료
+    expect(find.text('준비 완료!'), findsOneWidget);
+    await t.tap(find.text('트레이닝 시작'));
+    await settle(t);
+
+    expect(AppSettings.isSetupDone, isTrue);
+    expect(AppSettings.bodyweight, 72.5);
+    expect(AppSettings.oneRm(Lift.bench), 100);
+    expect(AppSettings.oneRm(Lift.milPress), 60);
+    expect(AppSettings.liftOrder,
+        [Lift.bench, Lift.squat, Lift.milPress, Lift.deadlift]);
+    expect(AppSettings.supplemental, Supplemental.bbb);
+    expect(find.text('벤치 프레스 시작'), findsOneWidget);
+  });
+}

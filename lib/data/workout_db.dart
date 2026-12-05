@@ -1,0 +1,339 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import '../core/wendler.dart';
+
+class SetRecord {
+  SetRecord({
+    this.id,
+    required this.sessionId,
+    required this.order,
+    required this.kind,
+    required this.kindIndex,
+    required this.percent,
+    required this.weight,
+    required this.targetReps,
+    required this.amrap,
+    this.actualReps,
+    this.done = false,
+    this.doneAt,
+  });
+
+  int? id;
+  int sessionId;
+  final int order;
+  final SetKind kind;
+  final int kindIndex;
+  final double percent;
+  final double weight;
+  final int targetReps;
+  final bool amrap;
+  int? actualReps;
+  bool done;
+  DateTime? doneAt;
+
+  String get label =>
+      kind == SetKind.pr ? 'PR 세트' : '${kind.koName} ${kindIndex + 1}세트';
+
+  String get repsText => amrap ? '$targetReps+' : '$targetReps';
+
+  factory SetRecord.fromPlanned(int sessionId, int order, PlannedSet s) =>
+      SetRecord(
+        sessionId: sessionId,
+        order: order,
+        kind: s.kind,
+        kindIndex: s.kindIndex,
+        percent: s.percent,
+        weight: s.weight,
+        targetReps: s.reps,
+        amrap: s.amrap,
+      );
+
+  factory SetRecord.fromMap(Map<String, Object?> m) => SetRecord(
+        id: m['id'] as int,
+        sessionId: m['sessionId'] as int,
+        order: m['ord'] as int,
+        kind: SetKind.fromName(m['kind'] as String),
+        kindIndex: m['kindIndex'] as int,
+        percent: (m['percent'] as num).toDouble(),
+        weight: (m['weight'] as num).toDouble(),
+        targetReps: m['targetReps'] as int,
+        amrap: (m['amrap'] as int) == 1,
+        actualReps: m['actualReps'] as int?,
+        done: (m['done'] as int) == 1,
+        doneAt:
+            m['doneAt'] == null ? null : DateTime.parse(m['doneAt'] as String),
+      );
+
+  Map<String, Object?> toMap() => {
+        if (id != null) 'id': id,
+        'sessionId': sessionId,
+        'ord': order,
+        'kind': kind.name,
+        'kindIndex': kindIndex,
+        'percent': percent,
+        'weight': weight,
+        'targetReps': targetReps,
+        'amrap': amrap ? 1 : 0,
+        'actualReps': actualReps,
+        'done': done ? 1 : 0,
+        'doneAt': doneAt?.toIso8601String(),
+      };
+}
+
+enum SessionStatus { active, done }
+
+class SessionRecord {
+  SessionRecord({
+    this.id,
+    required this.startedAt,
+    this.finishedAt,
+    required this.lift,
+    required this.cycle,
+    required this.week,
+    required this.tm,
+    required this.supplemental,
+    required this.bodyweight,
+    this.status = SessionStatus.active,
+    this.currentIndex = 0,
+    this.sets = const [],
+  });
+
+  int? id;
+  final DateTime startedAt;
+  DateTime? finishedAt;
+  final Lift lift;
+  final int cycle;
+  final int week;
+  final double tm;
+  final Supplemental supplemental;
+  final double bodyweight;
+  SessionStatus status;
+  int currentIndex;
+  List<SetRecord> sets;
+
+  bool get isDeload => week == WendlerProgram.deloadWeek;
+
+  SetRecord? get prSet {
+    for (final s in sets) {
+      if (s.kind == SetKind.pr) return s;
+    }
+    return null;
+  }
+
+  /// PR 세트 기반 추정 1RM (기록 없으면 null)
+  double? get estimated1Rm {
+    final pr = prSet;
+    if (pr == null || !pr.done || (pr.actualReps ?? 0) <= 0) return null;
+    return WendlerProgram.estimated1Rm(pr.weight, pr.actualReps!);
+  }
+
+  int get doneCount => sets.where((s) => s.done).length;
+
+  double get totalVolume => sets
+      .where((s) => s.done)
+      .fold(0.0, (sum, s) => sum + s.weight * (s.actualReps ?? s.targetReps));
+
+  factory SessionRecord.fromMap(Map<String, Object?> m) => SessionRecord(
+        id: m['id'] as int,
+        startedAt: DateTime.parse(m['startedAt'] as String),
+        finishedAt: m['finishedAt'] == null
+            ? null
+            : DateTime.parse(m['finishedAt'] as String),
+        lift: Lift.fromId(m['lift'] as String),
+        cycle: m['cycle'] as int,
+        week: m['week'] as int,
+        tm: (m['tm'] as num).toDouble(),
+        supplemental: Supplemental.fromId(m['supplemental'] as String),
+        bodyweight: (m['bodyweight'] as num).toDouble(),
+        status: SessionStatus.values.byName(m['status'] as String),
+        currentIndex: m['currentIndex'] as int,
+      );
+
+  Map<String, Object?> toMap() => {
+        if (id != null) 'id': id,
+        'startedAt': startedAt.toIso8601String(),
+        'finishedAt': finishedAt?.toIso8601String(),
+        'lift': lift.id,
+        'cycle': cycle,
+        'week': week,
+        'tm': tm,
+        'supplemental': supplemental.id,
+        'bodyweight': bodyweight,
+        'status': status.name,
+        'currentIndex': currentIndex,
+      };
+}
+
+class WorkoutDb {
+  WorkoutDb._();
+
+  static Database? _db;
+  static const _fileName = 'Wendler531.db';
+  static const _legacyFileName = 'WorkoutHistory.db';
+
+  static Database get db {
+    final d = _db;
+    if (d == null) throw StateError('WorkoutDb.open()을 먼저 호출하세요');
+    return d;
+  }
+
+  static Future<void> open({String? path}) async {
+    if (_db != null) return;
+    final dir = await getDatabasesPath();
+    // 이전 버전 스키마(컬럼 고정형) DB는 호환되지 않으므로 제거
+    await databaseFactory.deleteDatabase(p.join(dir, _legacyFileName));
+
+    _db = await openDatabase(
+      path ?? p.join(dir, _fileName),
+      version: 1,
+      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE sessions(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            startedAt TEXT NOT NULL,
+            finishedAt TEXT,
+            lift TEXT NOT NULL,
+            cycle INTEGER NOT NULL,
+            week INTEGER NOT NULL,
+            tm REAL NOT NULL,
+            supplemental TEXT NOT NULL,
+            bodyweight REAL NOT NULL,
+            status TEXT NOT NULL,
+            currentIndex INTEGER NOT NULL DEFAULT 0
+          )''');
+        await db.execute('''
+          CREATE TABLE sets(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sessionId INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            ord INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            kindIndex INTEGER NOT NULL,
+            percent REAL NOT NULL,
+            weight REAL NOT NULL,
+            targetReps INTEGER NOT NULL,
+            amrap INTEGER NOT NULL,
+            actualReps INTEGER,
+            done INTEGER NOT NULL DEFAULT 0,
+            doneAt TEXT
+          )''');
+        await db.execute('CREATE INDEX idx_sets_session ON sets(sessionId)');
+      },
+    );
+  }
+
+  static Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
+
+  static Future<SessionRecord> createSession({
+    required Lift lift,
+    required int cycle,
+    required int week,
+    required double tm,
+    required Supplemental supplemental,
+    required double bodyweight,
+    required List<PlannedSet> planned,
+  }) async {
+    final session = SessionRecord(
+      startedAt: DateTime.now(),
+      lift: lift,
+      cycle: cycle,
+      week: week,
+      tm: tm,
+      supplemental: supplemental,
+      bodyweight: bodyweight,
+    );
+    await db.transaction((txn) async {
+      session.id = await txn.insert('sessions', session.toMap());
+      final sets = <SetRecord>[];
+      for (var i = 0; i < planned.length; i++) {
+        final s = SetRecord.fromPlanned(session.id!, i, planned[i]);
+        s.id = await txn.insert('sets', s.toMap());
+        sets.add(s);
+      }
+      session.sets = sets;
+    });
+    return session;
+  }
+
+  static Future<List<SetRecord>> _setsOf(DatabaseExecutor ex, int id) async {
+    final rows = await ex.query('sets',
+        where: 'sessionId = ?', whereArgs: [id], orderBy: 'ord');
+    return rows.map(SetRecord.fromMap).toList();
+  }
+
+  static Future<SessionRecord?> getSession(int id) async {
+    final rows = await db.query('sessions', where: 'id = ?', whereArgs: [id]);
+    if (rows.isEmpty) return null;
+    final s = SessionRecord.fromMap(rows.first);
+    s.sets = await _setsOf(db, id);
+    return s;
+  }
+
+  static Future<SessionRecord?> getActiveSession() async {
+    final rows = await db.query('sessions',
+        where: 'status = ?',
+        whereArgs: [SessionStatus.active.name],
+        orderBy: 'id DESC',
+        limit: 1);
+    if (rows.isEmpty) return null;
+    final s = SessionRecord.fromMap(rows.first);
+    s.sets = await _setsOf(db, s.id!);
+    return s;
+  }
+
+  /// 완료된 세션 목록 (최신순, 세트 포함)
+  static Future<List<SessionRecord>> listFinishedSessions({Lift? lift}) async {
+    final rows = await db.query(
+      'sessions',
+      where: lift == null ? 'status = ?' : 'status = ? AND lift = ?',
+      whereArgs: [SessionStatus.done.name, if (lift != null) lift.id],
+      orderBy: 'startedAt DESC, id DESC',
+    );
+    final sessions = rows.map(SessionRecord.fromMap).toList();
+    if (sessions.isEmpty) return sessions;
+    final setRows = await db.query('sets', orderBy: 'sessionId, ord');
+    final byId = <int, List<SetRecord>>{};
+    for (final r in setRows) {
+      final s = SetRecord.fromMap(r);
+      byId.putIfAbsent(s.sessionId, () => []).add(s);
+    }
+    for (final s in sessions) {
+      s.sets = byId[s.id] ?? [];
+    }
+    return sessions;
+  }
+
+  static Future<void> updateSet(SetRecord s) =>
+      db.update('sets', s.toMap(), where: 'id = ?', whereArgs: [s.id]);
+
+  static Future<void> updateSession(SessionRecord s) =>
+      db.update('sessions', s.toMap(), where: 'id = ?', whereArgs: [s.id]);
+
+  /// 세션의 모든 세트를 미완료로 되돌리고 처음부터
+  static Future<void> restartSession(SessionRecord s) async {
+    await db.transaction((txn) async {
+      await txn.update('sets', {'done': 0, 'actualReps': null, 'doneAt': null},
+          where: 'sessionId = ?', whereArgs: [s.id]);
+      await txn.update('sessions', {'currentIndex': 0},
+          where: 'id = ?', whereArgs: [s.id]);
+    });
+  }
+
+  static Future<void> deleteSession(int id) async {
+    await db.transaction((txn) async {
+      await txn.delete('sets', where: 'sessionId = ?', whereArgs: [id]);
+      await txn.delete('sessions', where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  static Future<void> clearAll() async {
+    await db.transaction((txn) async {
+      await txn.delete('sets');
+      await txn.delete('sessions');
+    });
+  }
+}
