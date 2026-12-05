@@ -89,11 +89,17 @@ class _TrainingScreenState extends State<TrainingScreen>
       final next = s.sets.indexWhere((e) => !e.done, idx);
       idx = next == -1 ? s.sets.length - 1 : next;
     }
+    final rest = AppSettings.loadRest(s.id!);
     setState(() {
       _session = s;
       _prevBestE1rm = best;
       _page = PageController(initialPage: idx, viewportFraction: 0.8);
       _setIndex(idx, persist: false);
+      if (rest != null) {
+        _restTotal = rest.total;
+        _restEnd = rest.end;
+        _runTicker();
+      }
     });
   }
 
@@ -127,6 +133,17 @@ class _TrainingScreenState extends State<TrainingScreen>
     final sec = kind == SetKind.warmup ? (base ~/ 2).clamp(30, base) : base;
     _restTotal = sec;
     _restEnd = DateTime.now().add(Duration(seconds: sec));
+    _saveRest();
+    _runTicker();
+  }
+
+  void _saveRest() {
+    final end = _restEnd;
+    final id = _session?.id;
+    if (end != null && id != null) AppSettings.saveRest(id, end, _restTotal);
+  }
+
+  void _runTicker() {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -143,6 +160,7 @@ class _TrainingScreenState extends State<TrainingScreen>
     _ticker?.cancel();
     _ticker = null;
     _restEnd = null;
+    AppSettings.clearRest();
     RestNotifier.cancel();
   }
 
@@ -152,6 +170,7 @@ class _TrainingScreenState extends State<TrainingScreen>
       _restEnd = _restEnd!.add(Duration(seconds: sec));
       _restTotal += sec;
     });
+    _saveRest();
   }
 
   // ------------------------------------------------------------------ actions

@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
       confirmLabel: '다시 시작',
     );
     if (!ok) return;
+    await AppSettings.clearRest();
     await WorkoutDb.restartSession(_active!);
     await _openTraining(_active!.id!);
   }
@@ -143,6 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
       destructive: true,
     );
     if (!ok) return;
+    await AppSettings.clearRest();
     await WorkoutDb.deleteSession(_active!.id!);
     await _reload();
   }

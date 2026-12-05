@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -23,7 +25,7 @@ class RestNotifier {
       tzdata.initializeTimeZones();
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('ic_stat_rest'),
         ),
       );
       _ready = true;
@@ -66,6 +68,8 @@ class RestNotifier {
             importance: Importance.high,
             priority: Priority.high,
             category: AndroidNotificationCategory.alarm,
+            icon: 'ic_stat_rest',
+            color: Color(0xFFD4FF3A),
           ),
         ),
         androidScheduleMode: exact

@@ -6,10 +6,12 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wendler_fitness/core/wendler.dart';
 import 'package:wendler_fitness/data/app_settings.dart';
 import 'package:wendler_fitness/data/workout_db.dart';
+import 'package:wendler_fitness/main.dart' show kMaxTextScale;
 import 'package:wendler_fitness/screens/history_screen.dart';
 import 'package:wendler_fitness/screens/home_screen.dart';
 import 'package:wendler_fitness/screens/onboarding_screen.dart';
 import 'package:wendler_fitness/screens/settings_screen.dart';
+import 'package:wendler_fitness/screens/training_screen.dart';
 import 'package:wendler_fitness/theme/app_theme.dart';
 
 /// DB(I/O) 작업이 끝날 때까지 실제 시간으로 기다리며 프레임을 진행
@@ -174,6 +176,62 @@ void main() {
     expect(find.text('2 / 14'), findsOneWidget);
     s = await t.runAsync(WorkoutDb.getActiveSession);
     expect(s!.doneCount, 0);
+  });
+
+  testWidgets('휴식 중 화면을 나갔다 와도 휴식 타이머 복원', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(app(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('시작'));
+    await settle(t);
+    await t.tap(find.text('완료하고 다음'));
+    await settle(t);
+    expect(find.text('+30초'), findsOneWidget);
+
+    // 트레이닝 화면을 완전히 없앤 뒤(앱 종료와 같은 상황) 다시 열기
+    final s = await t.runAsync(WorkoutDb.getActiveSession);
+    await t.pumpWidget(app(const SizedBox()));
+    await t.pumpWidget(app(TrainingScreen(sessionId: s!.id!)));
+    await settle(t);
+    expect(find.text('+30초'), findsOneWidget);
+    expect(find.text('2 / 14'), findsOneWidget);
+
+    // 휴식을 끝내면 저장된 상태도 지워짐
+    await t.tap(find.text('끝'));
+    await settle(t);
+    expect(AppSettings.loadRest(s.id!), isNull);
+  });
+
+  testWidgets('작은 화면 + 큰 글꼴에서도 레이아웃이 넘치지 않음', (t) async {
+    t.view.physicalSize = const Size(720, 1280); // 360×640dp
+    t.view.devicePixelRatio = 2;
+    t.platformDispatcher.textScaleFactorTestValue = 2.0; // 상한(1.3)으로 잘림
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    Widget clamped(Widget home) => MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.dark,
+          builder: (c, child) => MediaQuery.withClampedTextScaling(
+              maxScaleFactor: kMaxTextScale, child: child!),
+          home: home,
+        );
+    await t.pumpWidget(clamped(const HomeScreen()));
+    await settle(t);
+    await t.tap(find.text('시작'));
+    await settle(t);
+    for (var i = 0; i < 6; i++) {
+      await t.tap(find.text('완료하고 다음'));
+      await settle(t);
+    }
+    // 조커 체크포인트 → 건너뛰기 후 BBB까지
+    expect(find.text('조커 세트 진행'), findsOneWidget);
+    await t.pumpWidget(clamped(const SettingsScreen()));
+    await settle(t);
+    await t.pumpWidget(clamped(const HistoryScreen()));
+    await settle(t);
   });
 
   testWidgets('운동 시작 연타해도 세션은 하나만 생성', (t) async {

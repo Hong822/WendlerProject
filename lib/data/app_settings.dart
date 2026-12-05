@@ -30,6 +30,7 @@ class AppSettings {
   static const _kWeek = 'PROGRESS_WEEK';
   static const _kSlot = 'PROGRESS_SLOT';
   static const _kRestSec = 'REST_SECONDS';
+  static const _kRestState = 'REST_STATE';
   static const _kBarWeight = 'BAR_WEIGHT';
   static const _kUseDeload = 'USE_DELOAD';
   static String _tmKey(Lift l) => 'TM_${l.id}';
@@ -161,4 +162,24 @@ class AppSettings {
 
   static double get barWeight => _p.getDouble(_kBarWeight) ?? 20;
   static Future<void> setBarWeight(double v) => _p.setDouble(_kBarWeight, v);
+
+  // ---- 진행 중인 휴식 (앱이 종료돼도 복원)
+  static Future<void> saveRest(int sessionId, DateTime end, int total) =>
+      _p.setString(
+          _kRestState, '$sessionId|${end.millisecondsSinceEpoch}|$total');
+
+  /// [sessionId]의 휴식이 아직 끝나지 않았으면 (종료 시각, 전체 초)
+  static ({DateTime end, int total})? loadRest(int sessionId) {
+    final parts = _p.getString(_kRestState)?.split('|');
+    if (parts == null || parts.length != 3) return null;
+    if (int.tryParse(parts[0]) != sessionId) return null;
+    final ms = int.tryParse(parts[1]);
+    final total = int.tryParse(parts[2]);
+    if (ms == null || total == null) return null;
+    final end = DateTime.fromMillisecondsSinceEpoch(ms);
+    if (!end.isAfter(DateTime.now())) return null;
+    return (end: end, total: total);
+  }
+
+  static Future<void> clearRest() => _p.remove(_kRestState);
 }
